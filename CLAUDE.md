@@ -1,7 +1,7 @@
 # CLAUDE.md — DP Assistant
 
 Outil d'aide au Directeur de Plongée (FFESSM / Code du Sport).
-Frontend : React 19 + esbuild. Backend : PHP 8.5-FPM (pool dédié dp-fede à côté du pool « dive » d'une autre application — ne jamais modifier ce pool ni de réglage global de php8.5-fpm ; cf. `docs/deploy/php85.md`) + MariaDB sur Raspberry Pi. PrestaShop/WordPress restent en PHP 7.4 sur le même Pi. `composer.json` : `php >= 8.5`, `config.platform.php = 8.5.11` ; CI PHPUnit en 8.5.
+Frontend : React 19 + esbuild. Backend : PHP 8.6-FPM depuis le 04/12/2026 (pool dédié dp-fede, socket `/run/php/php8.6-fpm-dp-fede.sock`, à côté des pools « dive » et « shop » d'autres applications — ne jamais modifier ces pools ni de réglage global de php8.6-fpm ; migration précédente : `docs/deploy/php85.md`) + MariaDB sur Raspberry Pi. PrestaShop/WordPress restent en PHP 7.4 sur le même Pi. `composer.json` : `php >= 8.5`, `config.platform.php = 8.5.11` (minimum, PHPUnit vert aussi en 8.6) ; CI PHPUnit en 8.6.
 
 ## Build frontend
 
@@ -110,7 +110,7 @@ bash deploy/deploy-backend.sh --dry-run   # relire ce qui serait envoyé / suppr
 bash deploy/deploy-backend.sh             # release → composer install --no-dev → backup → migrations → bascule
 ```
 
-Recette après déploiement, sur le MariaDB du Pi dans une base jetable (`dp_recette_dives`, jamais `dp_fede`) : `scp deploy/recette-dives.php pi@bullesenvalais.ch:/tmp/ && ssh pi@bullesenvalais.ch sudo php8.5 /tmp/recette-dives.php` (DiveService, verrou de ligne, PDF mPDF réels, purge 5 ans). Le PHP du Pi n'a pas `pdo_sqlite` : PHPUnit (RecordingPdo) tourne en local et en CI, pas sur le Pi.
+Recette après déploiement, sur le MariaDB du Pi dans une base jetable (`dp_recette_dives`, jamais `dp_fede`) : `scp deploy/recette-dives.php pi@bullesenvalais.ch:/tmp/ && ssh pi@bullesenvalais.ch sudo php8.6 /tmp/recette-dives.php` (DiveService, verrou de ligne, PDF mPDF réels, purge 5 ans). Le PHP du Pi n'a pas `pdo_sqlite` : PHPUnit (RecordingPdo) tourne en local et en CI, pas sur le Pi.
 
 Les migrations ne tournent plus à chaque requête : `php backend/bin/migrate.php`
 (appelé par le script de déploiement, `--status` pour l'état). Purge RGPD et
@@ -309,5 +309,5 @@ Une seule appli ; seul le domaine réglementaire est doublé. Textes de référe
 - **`diveMode`** dans `src/app/App.jsx` (`useAppController`) : `'prepare'` (étapes 1-3) ou `'execute'` (étapes 3-5). Check-list filtre les phases selon `mode`.
 - **Outbox kinds** : `dive.create`, `dive.update`, `dive.delete` ; `diver.create`, `diver.update`, `diver.delete` ; `site.create`, `site.update`, `site.delete`. Handlers dans `src/offline/sync.js` (`DEFAULT_HANDLERS`). Chaque item porte `club_id` (club courant à la mise en file, `getCurrentClubId()`) et est rejoué avec l'en-tête **`X-DP-Club`** : il reste dans son club même après un changement de club. Pas de coalesce entre clubs ; la réponse d'un item d'un autre club n'est pas réécrite dans le store local. 403 hors CSRF/origine (rôle insuffisant, club quitté) → item « à revoir », comme 400/404/422.
 - **Synchro terrain** : `outbox.recoverInflight()` au démarrage (items laissés « inflight » par une fermeture d'onglet), pull toutes les 60 s si l'onglet est visible, listes annuaire / sites réconciliées (`listWithFallback` : lignes en attente fusionnées, suppressions en file masquées, lignes supprimées ailleurs purgées). Premier rattachement d'un appareil de l'ancienne version : seules les lignes non envoyées sont gardées (`purgeSyncedClubData`).
-- **APCu** : partagé par tous les pools de php8.5-fpm (dont l'application « dive ») → clés préfixées `dp_fede:`, cache JWKS signé (HMAC).
+- **APCu** : partagé par tous les pools de php8.6-fpm (dont les applications « dive » et « shop ») → clés préfixées `dp_fede:`, cache JWKS signé (HMAC).
 - **Changement de club** : `bindLocalDataToClub` (`src/offline/club-scope.js`, `meta.club`) purge annuaire, sites, plongées et curseurs `?since=` de l'ancien club (outbox conservée) puis émet `dp:clubChanged` (annuaire rechargé, plongée ouverte fermée, retour accueil). Déclenché par `/api/auth/me` (`club_id`), `useClub().switchClub` / `acceptInvitation`, et `GET /api/sync/state` (`club_id`) si le club a changé ailleurs. Le dépôt Google Drive n'est pas un kind d'outbox (jeton Google interactif) : il passe par `finalizePendingDrive` (`src/screens/screen-archive.jsx`), relancé depuis l'accueil.

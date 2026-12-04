@@ -33,9 +33,7 @@
             "profMax": 20,
             "duree": 40,
             "melanges": ["Nx ≤ 40%"],
-            "membres": [
-              { "diverId": "d1", "aptitude": "PE-20" }
-            ]
+            "membres": [{ "diverId": "d1", "aptitude": "PE-20" }]
           }
         ],
         "render_state": {
@@ -44,9 +42,7 @@
           }
         }
       },
-      "expected": [
-        { "diveId": "dive-2", "diverId": "d1", "profMax": 25.5, "duree": 52, "trimix": false }
-      ]
+      "expected": [{ "diveId": "dive-2", "diverId": "d1", "profMax": 25.5, "duree": 52, "trimix": false }]
     },
     {
       "desc": "Exclusion des baptêmes et membres sans diverId",
@@ -67,9 +63,7 @@
           }
         ]
       },
-      "expected": [
-        { "diveId": "dive-3", "diverId": "d3", "profMax": 6, "duree": 20, "trimix": false }
-      ]
+      "expected": [{ "diveId": "dive-3", "diverId": "d3", "profMax": 6, "duree": 20, "trimix": false }]
     },
     {
       "desc": "Trimix détecté via melanges contenant Tx",
@@ -81,15 +75,11 @@
             "profMax": 65,
             "duree": 35,
             "melanges": ["Tx", "Nx > 40%"],
-            "membres": [
-              { "diverId": "d4", "aptitude": "PA-50" }
-            ]
+            "membres": [{ "diverId": "d4", "aptitude": "PA-50" }]
           }
         ]
       },
-      "expected": [
-        { "diveId": "dive-4", "diverId": "d4", "profMax": 65, "duree": 35, "trimix": true }
-      ]
+      "expected": [{ "diveId": "dive-4", "diverId": "d4", "profMax": 65, "duree": 35, "trimix": true }]
     },
     {
       "desc": "render_state sous forme de chaîne JSON",
@@ -101,16 +91,12 @@
             "profMax": 15,
             "duree": 40,
             "melanges": ["Air"],
-            "membres": [
-              { "diverId": "d5", "aptitude": "PE-20" }
-            ]
+            "membres": [{ "diverId": "d5", "aptitude": "PE-20" }]
           }
         ],
         "render_state": "{\"realises\":{\"p1\":{\"profMax\":\"18\",\"duree\":\"45\"}}}"
       },
-      "expected": [
-        { "diveId": "dive-5", "diverId": "d5", "profMax": 18, "duree": 45, "trimix": false }
-      ]
+      "expected": [{ "diveId": "dive-5", "diverId": "d5", "profMax": 18, "duree": 45, "trimix": false }]
     },
     {
       "desc": "Même plongeur présent dans deux palanquées d'une même plongée",
@@ -224,9 +210,7 @@
           }
         ]
       },
-      "otherEntries": [
-        { "diveId": "prev-1", "diverId": "d1", "profMax": 75, "duree": 30, "trimix": true }
-      ],
+      "otherEntries": [{ "diveId": "prev-1", "diverId": "d1", "profMax": 75, "duree": 30, "trimix": true }],
       "expectedCodes": ["PF_QUOTA_TRIMIX"]
     },
     {
@@ -263,9 +247,7 @@
           }
         ]
       },
-      "otherEntries": [
-        { "diveId": "prev-1", "diverId": "d1", "profMax": 50, "duree": 30, "trimix": true }
-      ],
+      "otherEntries": [{ "diveId": "prev-1", "diverId": "d1", "profMax": 50, "duree": 30, "trimix": true }],
       "expectedCodes": ["PF_QUOTA_TRIMIX"]
     },
     {
@@ -282,9 +264,7 @@
           }
         ]
       },
-      "otherEntries": [
-        { "diveId": "prev-1", "diverId": "d1", "profMax": 50, "duree": 30, "trimix": true }
-      ],
+      "otherEntries": [{ "diveId": "prev-1", "diverId": "d1", "profMax": 50, "duree": 30, "trimix": true }],
       "expectedCodes": []
     },
     {

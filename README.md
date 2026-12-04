@@ -43,13 +43,13 @@ Profilage de la plongée, check-list conditionnelle, composition des palanquées
 
 ### Backend
 
-| Technologie     | Usage                           | Version                                |
-| --------------- | ------------------------------- | -------------------------------------- |
+| Technologie     | Usage                           | Version                                           |
+| --------------- | ------------------------------- | ------------------------------------------------- |
 | **PHP**         | API REST                        | 8.6 en production (FPM, pool dédié) ; 8.5 minimum |
-| **MariaDB**     | Persistance                     | 10.x                                   |
-| **wkhtmltopdf** | Génération PDF server-side      | installé sur le Pi                     |
-| **nginx**       | Reverse proxy + CSP headers     | —                                      |
-| **APCu**        | Rate-limiting login (optionnel) | extension PHP                          |
+| **MariaDB**     | Persistance                     | 10.x                                              |
+| **wkhtmltopdf** | Génération PDF server-side      | installé sur le Pi                                |
+| **nginx**       | Reverse proxy + CSP headers     | —                                                 |
+| **APCu**        | Rate-limiting login (optionnel) | extension PHP                                     |
 
 ### Infrastructure
 

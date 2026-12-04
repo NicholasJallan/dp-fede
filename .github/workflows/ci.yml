@@ -32,7 +32,7 @@ jobs:
           fi
 
   backend:
-    name: Backend — PHPUnit (PHP 8.5)
+    name: Backend — PHPUnit (PHP 8.6)
     runs-on: ubuntu-latest
     defaults:
       run:
@@ -42,7 +42,7 @@ jobs:
       - uses: shivammathur/setup-php@v2
         with:
           # Version de production (pool dp-fede sur le Pi) ; composer.json exige >= 8.5.
-          php-version: '8.5'
+          php-version: '8.6'
           extensions: mbstring, gd, pdo_mysql, curl, openssl, xml, intl, apcu
           coverage: none
       # Cache des archives Composer : évite de retélécharger mPDF & co. depuis

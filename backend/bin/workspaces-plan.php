@@ -13,7 +13,7 @@ declare(strict_types=1);
  * workspaces). --verify sort en 1 au moindre écart : deploy/deploy-backend.sh
  * ne bascule alors pas le code (restaurer la sauvegarde prise juste avant).
  *
- * Usage sur le Pi : sudo -u www-data php8.5 /var/www/dp-fede-api-release/bin/workspaces-plan.php
+ * Usage sur le Pi : sudo -u www-data php8.6 /var/www/dp-fede-api-release/bin/workspaces-plan.php
  * Code de sortie : 0 succès, 1 échec ou écart, 2 usage.
  */
 

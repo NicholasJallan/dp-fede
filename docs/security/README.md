@@ -11,7 +11,7 @@ Documentation et procédures sécurité du projet.
 - [../rgpd.md](../rgpd.md) — Registre simplifié des traitements, durées de
   conservation, export / suppression de compte.
 - [../deploy/README.md](../deploy/README.md) — Mise en production, sauvegardes,
-  restauration, nginx, PHP 8.5.
+  restauration, nginx, PHP 8.6.
 
 ## Architecture sécurité
 
@@ -33,10 +33,10 @@ Documentation et procédures sécurité du projet.
 │  - Cross-Origin-Opener-Policy : same-origin-allow-popups     │
 │  - CSP report-uri → /api/csp/report                          │
 └──────────────────────────────────────────────────────────────┘
-                          │ fastcgi_pass /api/* → PHP-FPM 8.5 (pool dp-fede)
+                          │ fastcgi_pass /api/* → PHP-FPM 8.6 (pool dp-fede)
                           ▼
 ┌──────────────────────────────────────────────────────────────┐
-│ PHP 8.5 backend (pool FPM dédié, open_basedir)               │
+│ PHP 8.6 backend (pool FPM dédié, open_basedir)               │
 │  - Auth::verifyGoogleToken : JWKS local (RS256) + fallback   │
 │    tokeninfo. Audience + issuer + exp toujours revalidés.    │
 │  - Rate-limit MariaDB : login 10/15min ; writes 120/min/IP ; │
@@ -97,7 +97,7 @@ ssh pi@bullesenvalais.ch "ls -la /etc/dp-fede/"
 
 En place (`.github/workflows/ci.yml`) :
 
-- `composer audit` + PHPUnit (PHP 8.5)
+- `composer audit` + PHPUnit (PHP 8.6)
 
 À venir :
 

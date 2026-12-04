@@ -13,7 +13,7 @@ class Auth {
     private const SLIDE_THRESHOLD = 302400; // 3,5 jours
     private const GOOGLE_TOKENINFO = 'https://oauth2.googleapis.com/tokeninfo?id_token=';
     private const GOOGLE_JWKS      = 'https://www.googleapis.com/oauth2/v3/certs';
-    // APCu est partagé par tous les pools de php8.5-fpm (dont une autre
+    // APCu est partagé par tous les pools de php8.6-fpm (dont une autre
     // application) : clé préfixée ET entrée signée (HMAC, secret lu dans la
     // config, illisible par les autres pools) — des clés JWKS injectées
     // permettraient sinon de forger un jeton Google.

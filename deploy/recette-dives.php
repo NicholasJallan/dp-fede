@@ -8,7 +8,7 @@ declare(strict_types=1);
 // du PDF), purge à 5 ans (Retention / ClubRetention).
 //
 // Sur le Pi, avec le code déployé (vendor/ compris) :
-//   sudo php8.5 deploy/recette-dives.php [/var/www/dp-fede-api]
+//   sudo php8.6 deploy/recette-dives.php [/var/www/dp-fede-api]
 //
 // Connexion root par socket Unix (sudo) ; crée puis supprime la base
 // dp_recette_dives et un dossier de documents temporaire.

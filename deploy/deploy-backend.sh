@@ -35,8 +35,8 @@
 #   DP_FEDE_DOMAIN=dp-fede.bullesenvalais.ch
 #   DP_FEDE_APP_DIR=/var/www/dp-fede-api
 #   DP_FEDE_STAGE_DIR=/var/www/dp-fede-api-release
-#   DP_FEDE_PHP=php8.5
-#   DP_FEDE_FPM_SERVICE=php8.5-fpm
+#   DP_FEDE_PHP=php8.6
+#   DP_FEDE_FPM_SERVICE=php8.6-fpm
 #   DP_FEDE_BACKUP_CMD=/usr/local/sbin/dp-fede-backup
 
 set -euo pipefail
@@ -45,8 +45,8 @@ REMOTE="${DP_FEDE_REMOTE:-pi@bullesenvalais.ch}"
 DOMAIN="${DP_FEDE_DOMAIN:-dp-fede.bullesenvalais.ch}"
 APP_DIR="${DP_FEDE_APP_DIR:-/var/www/dp-fede-api}"
 STAGE_DIR="${DP_FEDE_STAGE_DIR:-/var/www/dp-fede-api-release}"
-PHP_BIN="${DP_FEDE_PHP:-php8.5}"
-FPM_SERVICE="${DP_FEDE_FPM_SERVICE:-php8.5-fpm}"
+PHP_BIN="${DP_FEDE_PHP:-php8.6}"
+FPM_SERVICE="${DP_FEDE_FPM_SERVICE:-php8.6-fpm}"
 BACKUP_CMD="${DP_FEDE_BACKUP_CMD:-/usr/local/sbin/dp-fede-backup}"
 
 DRY_RUN=0

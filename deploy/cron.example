@@ -9,6 +9,6 @@ MAILTO=""
 # Sauvegarde des fiches PDF archivées (hors base, A322-72), 30 jours
 45 2 * * * root tar czf /var/backups/dp-fede/documents-$(date +\%Y\%m\%d).tgz -C /var/lib/dp-fede documents && find /var/backups/dp-fede -name 'documents-*.tgz' -mtime +30 -delete
 # Purge RGPD / sessions expirées
-15 3 * * * www-data /usr/bin/php8.5 /var/www/dp-fede-api/bin/purge.php >> /var/log/dp-fede-purge.log 2>&1
+15 3 * * * www-data /usr/bin/php8.6 /var/www/dp-fede-api/bin/purge.php >> /var/log/dp-fede-purge.log 2>&1
 # Reprise des PDF d'archive en échec ou interrompus
-40 * * * * www-data /usr/bin/php8.5 /var/www/dp-fede-api/bin/documents.php --retry >> /var/log/dp-fede-documents.log 2>&1
+40 * * * * www-data /usr/bin/php8.6 /var/www/dp-fede-api/bin/documents.php --retry >> /var/log/dp-fede-documents.log 2>&1

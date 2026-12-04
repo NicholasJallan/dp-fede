@@ -5,6 +5,13 @@ Dates en ISO 8601.
 
 ## [Unreleased]
 
+### Production en PHP 8.6 (04/12/2026)
+
+- Le Pi passe de PHP 8.5 à **PHP 8.6** (pool `dp-fede` sur `php8.6-fpm`, socket `/run/php/php8.6-fpm-dp-fede.sock`,
+  crons en `/usr/bin/php8.6`) : `deploy/` (pool, nginx, cron, `deploy-backend.sh` → `php8.6` / `php8.6-fpm`), docs et
+  CI (PHPUnit sous 8.6). `composer.json` inchangé (`php >= 8.5`, plateforme 8.5.11) : 839 tests verts sous PHP 8.6,
+  dépréciations comprises.
+
 ### Revue de code du 25/10/2026 — numéro d'urgence
 
 - Numéro d'urgence (bouton URGENCE, fiche, PDF) : il suit le pays du site, y compris après un changement de site (18 en France, 144 en Suisse, sinon numéro du club ou 112) ; il était figé à l'ouverture d'une nouvelle plongée, avant le choix du site (« 18 » sur un lac suisse). Modifiable dans la section Sécurité surface (`urgence_num`, `urgence_manuel`), retour au numéro du pays en un clic.

@@ -25,7 +25,7 @@ secret** ; les secrets vivent uniquement sur le Pi :
 | `restore.md`                                                | Procédure de restauration + journal des exercices                                                                                                                                         | —                                                            |
 | `cron.example`                                              | Sauvegarde 02:30, purge 03:15                                                                                                                                                             | `/etc/cron.d/dp-fede`                                        |
 | `logrotate-dp-fede`                                         | Rotation de `/var/log/dp-fede*.log` (12 semaines)                                                                                                                                         | `/etc/logrotate.d/dp-fede`                                   |
-| `php-fpm-dp-fede.conf`                                      | Pool PHP 8.5 dédié (php8.5-fpm partagé avec l'application « dive », jamais modifiée)                                                                                                      | `/etc/php/8.5/fpm/pool.d/dp-fede.conf`                       |
+| `php-fpm-dp-fede.conf`                                      | Pool PHP 8.6 dédié (php8.6-fpm partagé avec l'application « dive », jamais modifiée)                                                                                                      | `/etc/php/8.6/fpm/pool.d/dp-fede.conf`                       |
 | `nginx-dp-fede.conf`, `nginx-dp-fede-security-headers.conf` | Bloc serveur + en-têtes (CSP…)                                                                                                                                                            | `/etc/nginx/sites-available/dp-fede`, `/etc/nginx/snippets/` |
 
 ## Première mise en production — ordre des opérations
@@ -51,7 +51,7 @@ Optionnel, tout de suite ou plus tard : hooks rclone et e-mail (voir les
 en-têtes des deux scripts), puis `BACKUP_UPLOAD_HOOK` / `BACKUP_NOTIFY_HOOK`
 dans `backup.env`.
 
-### 2. PHP 8.5 + pool dédié
+### 2. PHP 8.6 + pool dédié
 
 Suivre [php85.md](php85.md) §1 à §5 (extensions, pool `[dp-fede]` à côté du
 pool « dive », Composer).
@@ -76,8 +76,8 @@ Ensuite :
 
 ```bash
 # Pi
-sudo -u www-data php8.5 /var/www/dp-fede-api/bin/migrate.php --status   # tout « appliquée »
-sudo -u www-data php8.5 /var/www/dp-fede-api/bin/purge.php --dry-run
+sudo -u www-data php8.6 /var/www/dp-fede-api/bin/migrate.php --status   # tout « appliquée »
+sudo -u www-data php8.6 /var/www/dp-fede-api/bin/purge.php --dry-run
 ```
 
 ### 4. Tâches planifiées et journaux

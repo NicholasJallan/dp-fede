@@ -1,5 +1,9 @@
 # Backend DP Assistant sur PHP 8.5 (pool PHP-FPM dédié) et bascule de production
 
+> **Historique.** Depuis le 2026-12-04, le Pi est passé à **PHP 8.6** pour toutes ses applications (pools `dive`,
+> `dp-fede` et `shop` sur `php8.6-fpm`, sockets `/run/php/php8.6-fpm-<pool>.sock`, `php` → 8.6) : dans les commandes
+> ci-dessous, lire 8.6 à la place de 8.5. Procédure actuelle : [README.md](README.md).
+
 Le Raspberry Pi fait déjà tourner **PHP 8.5-FPM** pour une autre application
 (pool **« dive »**, utilisateur `bulles-php`) ; PrestaShop et WordPress
 restent en **PHP 7.4**. La production actuelle de DP Assistant (branche

@@ -83,11 +83,11 @@ sur portable ; cartes compactées selon leur largeur.
 Déjà couvert : `PdfRender::h()` accepte tout scalaire (`PdfRenderTest`) ;
 le test de rendu de `fiche.php` passe un `distance_cote` entier.
 
-## PHP 8.5
+## PHP 8.5, puis 8.6 en production
 
 `composer.json` : `php >= 8.5`, `config.platform.php = 8.5.11` ;
-CI 8.5 ; pool `[dp-fede]` de php8.5-fpm à côté du pool
-« dive » (jamais modifié, plus de réglage global) ; APCu partagé entre
+CI 8.6 ; pool `[dp-fede]` de php8.6-fpm depuis le 04/12/2026, à côté des pools
+« dive » et « shop » (jamais modifiés, plus de réglage global) ; APCu partagé entre
 pools → clés préfixées et cache JWKS signé. Voir [deploy/php85.md](deploy/php85.md).
 
 ## Vérifications

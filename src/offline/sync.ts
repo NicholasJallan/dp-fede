@@ -21,7 +21,7 @@
 // Handlers d'outbox : sync.ts dispatche les kinds HTTP purs
 // (dive.create/update/delete, diver.*, site.*). Le dépôt Google Drive n'est
 // PAS un kind d'outbox : il exige un jeton Google interactif et passe par
-// finalizePendingDrive (src/screens/screen-archive.tsx), relancé depuis
+// finalizePendingDrive (src/screens/archive/finalize-pending-drive.ts), relancé depuis
 // l'accueil. Un ancien item 'dive.drive' resterait sans handler (aucun code
 // ne l'enqueue plus) ; registerHandler reste disponible pour un kind futur.
 

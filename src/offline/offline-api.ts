@@ -10,7 +10,7 @@
 //   dive.create  → POST   /api/dives  (status='prepared' par défaut)
 //   dive.update  → PATCH  /api/dives/:id  (transitions + auto-save)
 //   dive.delete  → DELETE /api/dives/:id  (suppression logique)
-//   Drive        → hors outbox : finalizePendingDrive (src/screens/screen-archive.tsx)
+//   Drive        → hors outbox : finalizePendingDrive (src/screens/archive/finalize-pending-drive.ts)
 
 import { errorMessage } from '../api/errors.ts';
 import type { Api } from '../api/api.ts';

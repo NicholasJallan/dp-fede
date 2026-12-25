@@ -7,7 +7,8 @@ import { Dialog } from './dialog.tsx';
 import { api } from '../api/api.ts';
 import { emptyDiver, formToPayload } from './diver-payload.ts';
 
-import { BaptemeFields, DiverFormFields, useDiverForm } from './diver-form.tsx';
+import { BaptemeFields, DiverFormFields } from './diver-form.tsx';
+import { useDiverForm } from './use-diver-form.ts';
 import { validateDiverForm } from './diver-form-rules.ts';
 import { useClub } from '../club/club-context.tsx';
 

@@ -15,12 +15,12 @@ import {
   diverToForm,
   emptyDiver,
   formToPayload,
-  useDiverForm,
   validateDiverForm,
   NIVEAUX_PLONGEUR,
   NIVEAUX_ENCADRANT,
   sourceLabel,
 } from '../components/diver-form.tsx';
+import { useDiverForm } from '../components/use-diver-form.ts';
 import { DiveListSkeleton } from './home-parts.tsx';
 import { AlertsPanel } from './alerts/club-alerts.tsx';
 import { api } from '../api/api.ts';

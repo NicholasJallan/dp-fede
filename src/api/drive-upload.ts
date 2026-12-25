@@ -1,13 +1,5 @@
-// DP Assistant — Helpers Google Drive REST.
-//
-// Avant : driveGetOrCreateFolder + driveUploadFile étaient dupliqués dans
-// screen-archive.tsx (proceedWithToken ET finalizePendingDrive). Toute
-// modification (timeout, headers, gestion erreur) devait être propagée à
-// la main.
-//
-// Maintenant : un seul module. Utilisé par :
-//   - ScreenArchive.proceedWithToken (premier archivage)
-//   - finalizePendingDrive (reprise après reconnexion)
+// DP Assistant — Google Drive par son API REST : dossier et dépôt d'un fichier.
+// Seul appelant : src/screens/archive/finalize-pending-drive.ts.
 
 import { timeoutSignal } from './fetch-timeout.ts';
 

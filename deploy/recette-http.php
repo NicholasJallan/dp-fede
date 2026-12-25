@@ -220,6 +220,16 @@ try {
     foreach ([1, 2] as $_) call('chef', 'DELETE', "/api/dives/{$draft}");
     foreach (['/api/club', '/api/club/stats', '/api/club/alerts', '/api/sync/state', '/api/account/export?download=1'] as $path) call('chef', 'GET', $path);
 
+    // Contenu des PDF (HTML remis à mPDF) : Code du sport, puis Polynésie
+    $pfSite = (string)(call('chef', 'POST', '/api/sites', ['nom' => 'Passe recette', 'milieu' => 'En mer', 'pays' => 'Polynésie française', 'pays_code' => 'PF', 'depart_bateau' => true] + $site)['id'] ?? '');
+    $pfDive = (string)(call('chef', 'POST', '/api/dives', ['client_uuid' => Db::uuid(), 'site_nom' => 'Passe recette', 'answers' => ['site_id' => $pfSite, 'milieu' => 'En mer', 'site_nom' => 'Passe recette'] + $answers] + $new)['id'] ?? '');
+    foreach ([$dive, $pfDive] as $id) {
+        foreach (['fiche', 'checklist'] as $type) {
+            $row = DivePdf::loadForClub($id, $club) ?? throw new RuntimeException('Plongée absente');
+            $transcript[] = stable("## PDF {$type} {$id}\n" . DivePdf::html($row, $type, DivePdf::clubProfile($club)) . "\n");
+        }
+    }
+
     // Comptes, puis suppressions
     foreach (['/api/users', '/api/users/stats'] as $path) call('super', 'GET', $path);
     foreach ([[3, 'admin'], [3, 'x'], [5, 'user'], [99, 'user']] as [$id, $role]) call('super', 'PATCH', "/api/users/{$id}/role", ['role' => $role]);
@@ -246,5 +256,5 @@ try {
 
 file_put_contents($output, implode("\n", $transcript));
 $errors = count((array)preg_grep('/^500 /m', $transcript));
-echo count($transcript) - 1, " appels, {$errors} réponse(s) 500\n";
+echo count((array)preg_grep('/^## \S+ (GET|POST|PUT|PATCH|DELETE) /', $transcript)), " appels, {$errors} réponse(s) 500\n";
 exit($errors === 0 ? 0 : 1);

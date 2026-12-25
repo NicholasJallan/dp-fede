@@ -2,10 +2,14 @@
 // palanquées. Construire dist/ d'abord ; aucun réseau, API simulée.
 //
 //   npm run build && node tests-e2e/captures.js <dossier>
+//
+// Horloge figée à 14 h ce jour, sans animation : deux versions de l'application
+// se comparent octet par octet (`cmp`).
 
 const { spawn } = require('child_process');
 const fs = require('fs');
 const path = require('path');
+const { mock } = require('node:test');
 const { chromium } = require('@playwright/test');
 const { newState, mockBackend } = require('./local-fixtures.js');
 const { busyDive } = require('./busy-dive.js');
@@ -19,9 +23,13 @@ const SIZES = {
   pc: { width: 1440, height: 900, hasTouch: false },
 };
 
+const FIXED_TIME = new Date();
+FIXED_TIME.setHours(14, 0, 0, 0);
+mock.timers.enable({ apis: ['Date'], now: FIXED_TIME });
+
 async function shoot(page, size, name) {
   await page.waitForTimeout(250);
-  await page.screenshot({ path: path.join(OUT, `${name}-${size}.png`) });
+  await page.screenshot({ path: path.join(OUT, `${name}-${size}.png`), animations: 'disabled', caret: 'hide' });
   const overflow = await page.evaluate(() => ({
     hauteur: document.documentElement.scrollHeight - window.innerHeight,
     largeur: document.documentElement.scrollWidth - window.innerWidth,
@@ -36,6 +44,7 @@ async function captureSize(browser, size) {
   state.dives = state.dives.map((d) => (d.status === 'in_progress' ? busyDive(d) : d));
   await mockBackend(context, state);
   const page = await context.newPage();
+  await page.clock.setFixedTime(FIXED_TIME);
   page.setDefaultTimeout(5000);
   await page.goto(`http://127.0.0.1:${PORT}/`);
   await page.getByRole('button', { name: 'Commencer' }).click();

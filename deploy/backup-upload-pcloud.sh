@@ -44,7 +44,14 @@ PCLOUD_FOLDER_ID="$(pcloud_call createfolderifnotexists "folderid=${PCLOUD_FOLDE
   | jq -er 'select(.result == 0) | .metadata.folderid')" || die "dossier pCloud ${SUBFOLDER} inaccessible"
 id="$(pcloud_upload "$encrypted")" || die "envoi refusé par pCloud"
 
-# L'empreinte distante doit être celle du fichier envoyé.
-remote="$(pcloud_call checksumfile "fileid=${id}" | jq -er '.sha256')" || die "empreinte distante illisible"
-[[ "$remote" == "$(sha256sum "$encrypted" | cut -d' ' -f1)" ]] || die "copie distante différente de l'original"
+# L'empreinte distante doit être celle du fichier envoyé. Juste après un
+# remplacement, pCloud peut encore renvoyer l'ancienne : quelques essais.
+expected="$(sha256sum "$encrypted" | cut -d' ' -f1)"
+remote=""
+for delay in 0 2 4 8 16; do
+  sleep "$delay"
+  remote="$(pcloud_call checksumfile "fileid=${id}" | jq -er '.sha256')" || remote=""
+  [[ "$remote" == "$expected" ]] && break
+done
+[[ "$remote" == "$expected" ]] || die "copie distante différente de l'original"
 echo "pCloud : ${SUBFOLDER}/$(basename "$encrypted") vérifié"

@@ -4,7 +4,7 @@
 // chronomètre, pressions de sortie). Le tableau complet de la fiche reste
 // disponible (repliable) et est toujours imprimé (A4, noir et blanc).
 
-import React, { useState, useMemo, useEffect } from 'react';
+import React, { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { useAuth } from '../auth/auth-context.jsx';
 import { useToasts } from '../components/toast.jsx';
 import { Alert, CdsLink } from '../components/components.jsx';
@@ -13,6 +13,7 @@ import { Icon } from '../components/icons.jsx';
 import { initialPaliers, isBassinDerogation, minDtr } from '../domain/index.js';
 import { api } from '../api/api.js';
 import { exitProgress } from '../app/derive.js';
+import { useWakeLock } from '../app/hooks/use-wake-lock.js';
 import { Cadran, ExecSummary, pressureKey } from './fiche/execution-board.jsx';
 import { FinDialog } from './fiche/fin-dialog.jsx';
 import { FicheDocument } from './fiche/fiche-document.jsx';
@@ -152,6 +153,22 @@ function usePdfDownload({
   return { busy, download };
 }
 
+const NO_PRESSURES = {};
+
+// Gestionnaires d'identité stable pour les cartes (memo) : ils lisent toujours
+// la dernière version du suivi.
+function useCardHandlers(track, setPressions) {
+  const latest = useRef(track);
+  useLayoutEffect(() => {
+    latest.current = track;
+  });
+  return {
+    onStart: useCallback((palId) => latest.current.start(palId), []),
+    onEnd: useCallback((pal) => latest.current.openFin(pal), []),
+    onPressure: useCallback((key, v) => setPressions((prev) => ({ ...prev, [key]: v })), [setPressions]),
+  };
+}
+
 function ScreenFiche(props) {
   const { answers, palanquees, divers, setAnswer, pressions, setPressions, realises, heuresDebut, departs, heuresFin } =
     props;
@@ -161,7 +178,10 @@ function ScreenFiche(props) {
   const [showDoc, setShowDoc] = useState(false);
   const track = useDiveTracking(props);
   const pdf = usePdfDownload(props);
+  const handlers = useCardHandlers(track, setPressions);
   const exit = exitProgress(palanquees, heuresDebut, heuresFin);
+  const started = exit.water + exit.out > 0;
+  useWakeLock(started && exit.out < exit.total);
 
   useEffect(() => {
     if (setAnswer) setAnswer('fiche_observations', obs);
@@ -172,7 +192,7 @@ function ScreenFiche(props) {
   const bassin = isBassinDerogation(answers, Math.max(0, ...palanquees.map((p) => Number(p.profMax) || 0)));
 
   return (
-    <div className="fiche-screen">
+    <div className={`fiche-screen ${started ? 'is-live' : ''}`}>
       <div className="page-head">
         <p className="step-tag">
           <span className="num">4</span>Suivi des palanquées
@@ -185,15 +205,16 @@ function ScreenFiche(props) {
           an.
         </p>
         <div className="page-head-actions no-print">
-          <button type="button" className="btn" onClick={pdf.download} disabled={pdf.busy}>
+          <button type="button" className="btn" title="Télécharger le PDF" onClick={pdf.download} disabled={pdf.busy}>
             <Icon.Download />
-            {pdf.busy ? 'Génération du PDF…' : 'Télécharger le PDF'}
+            <span className="label">{pdf.busy ? 'Génération du PDF…' : 'Télécharger le PDF'}</span>
           </button>
-          <button type="button" className="btn ghost" onClick={() => window.print()}>
+          <button type="button" className="btn ghost" title="Imprimer" onClick={() => window.print()}>
             <Icon.Print />
-            Imprimer
+            <span className="label">Imprimer</span>
           </button>
         </div>
+        <ExecSummary exit={exit} />
       </div>
 
       {bassin && (
@@ -204,7 +225,6 @@ function ScreenFiche(props) {
       )}
 
       <section className="exec-board" aria-label="Suivi des palanquées">
-        <ExecSummary exit={exit} />
         {palanquees.length === 0 && (
           <div className="empty-state">
             <b>Aucune palanquée</b>
@@ -222,10 +242,8 @@ function ScreenFiche(props) {
               departAt={departs[p.id]}
               fin={heuresFin[p.id]}
               real={realises[p.id]}
-              pressions={pressions}
-              onStart={() => track.start(p.id)}
-              onEnd={() => track.openFin(p)}
-              onPressure={(key, v) => setPressions((prev) => ({ ...prev, [key]: v }))}
+              pressions={heuresFin[p.id] ? pressions : NO_PRESSURES}
+              {...handlers}
             />
           ))}
         </div>

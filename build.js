@@ -3,7 +3,8 @@
 //         node build.js --watch   → dev watch mode
 //
 // Entrées :
-//   src/app/main.jsx        → dist/app.js     (tout le JS applicatif, modules ES)
+//   src/app/main.jsx        → dist/app.js + dist/chunks/*.js (modules ES ; écrans
+//                             d'administration chargés à part, src/app/lazy-screens.js)
 //   src/styles/styles.css   → dist/styles.css
 //   index.html              → dist/index.html (template copié tel quel)
 //   public/**               → dist/**         (icônes, manifest, sw.js, inline-boot.js)
@@ -62,9 +63,18 @@ function stampServiceWorker() {
     hash.update(fs.readFileSync(file));
   }
   const version = `dp-${hash.digest('hex').slice(0, 12)}`;
+  const chunks = listFiles(path.join(DIST, 'chunks'))
+    .filter((f) => f.endsWith('.js'))
+    .map((f) => `/chunks/${path.basename(f)}`)
+    .sort();
   const sw = fs.readFileSync(swPath, 'utf8');
-  if (!sw.includes('__SW_VERSION__')) throw new Error('sw.js : marqueur __SW_VERSION__ introuvable');
-  fs.writeFileSync(swPath, sw.replace('__SW_VERSION__', version));
+  for (const marker of ['__SW_VERSION__', "'__SW_CHUNKS__'"]) {
+    if (sw.split(marker).length !== 2) throw new Error(`sw.js : marqueur ${marker} absent ou répété`);
+  }
+  fs.writeFileSync(
+    swPath,
+    sw.replace('__SW_VERSION__', version).replace("'__SW_CHUNKS__'", chunks.map((c) => JSON.stringify(c)).join(', ')),
+  );
   return version;
 }
 
@@ -83,7 +93,11 @@ const jsOptions = {
   entryPoints: [path.join(ROOT, 'src/app/main.jsx')],
   target: 'es2020',
   loader: { '.jsx': 'jsx', '.js': 'jsx' },
-  outfile: path.join(DIST, 'app.js'),
+  outdir: DIST,
+  entryNames: 'app',
+  chunkNames: 'chunks/[name]-[hash]',
+  format: 'esm',
+  splitting: true,
   define: { 'process.env.NODE_ENV': isProd ? '"production"' : '"development"' },
   jsx: 'automatic',
   jsxImportSource: 'react',
@@ -104,12 +118,29 @@ async function watch() {
   console.log('[DP] Watching for changes… (Ctrl+C to stop) — public/ et index.html : relancer pour recopier');
 }
 
+// Poids de app.js et de ses imports statiques : ce qu'il faut pour démarrer.
+function startupKb({ outputs }) {
+  const seen = new Set();
+  const visit = (name) => {
+    if (seen.has(name)) return;
+    seen.add(name);
+    outputs[name].imports.filter((i) => i.kind === 'import-statement').forEach((i) => visit(i.path));
+  };
+  visit(Object.keys(outputs).find((n) => n.endsWith('app.js')));
+  return [...seen].reduce((n, name) => n + outputs[name].bytes, 0) / 1024;
+}
+
 async function build() {
   copyStatic();
-  await Promise.all([esbuild.build(jsOptions), esbuild.build(cssOptions)]);
-  const stat = fs.statSync(path.join(DIST, 'app.js'));
+  const [{ metafile: meta }] = await Promise.all([
+    esbuild.build({ ...jsOptions, metafile: true }),
+    esbuild.build(cssOptions),
+  ]);
+  const total = [path.join(DIST, 'app.js'), ...listFiles(path.join(DIST, 'chunks'))]
+    .map((f) => fs.statSync(f).size / 1024)
+    .reduce((a, b) => a + b, 0);
   const version = stampServiceWorker();
-  console.log(`[DP] Build OK — dist/app.js ${(stat.size / 1024).toFixed(1)} KB — SW ${version}`);
+  console.log(`[DP] Build OK — démarrage ${startupKb(meta).toFixed(0)} Ko sur ${total.toFixed(0)} Ko — SW ${version}`);
 }
 
 (isWatch ? watch() : build()).catch((err) => {

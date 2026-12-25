@@ -106,9 +106,9 @@ describe('Ma nouvelle règle', () => {
 
 ## Couverture
 
-État actuel : **960 tests JS** (node 20+), **860 tests PHPUnit** (PHP 8.6 en CI), **59 tests e2e locaux** (Playwright, API simulée, 4 en parallèle).
+État actuel : **960 tests JS** (node 20+), **860 tests PHPUnit** (PHP 8.6 en CI), **63 tests e2e locaux** (Playwright, API simulée, 4 en parallèle).
 
-Fiche commencée jamais perdue : `tests/dive-safety.test.js`, `DiveSafetyTest.php`, `local-dive-safety.spec.js`, et `deploy/recette-dives.php` sur MariaDB (base jetable). Drive du club : `drive-state.test.js`, `ClubDriveTest.php`, `local-club-drive.spec.js`, `deploy/recette-drive.php`. Fermeture d’un club sur copie de la production : `deploy/recette-fermeture.sh`.
+Fiche commencée jamais perdue : `tests/dive-safety.test.js`, `DiveSafetyTest.php`, `local-dive-safety.spec.js`, et `deploy/recette-dives.php` sur MariaDB (base jetable). Tablette de bord : `local-tablet.spec.js`, captures aux quatre tailles `node tests-e2e/captures.js <dossier>`, processeur ralenti `node tests-e2e/mesure-lente.js`. Drive du club : `drive-state.test.js`, `ClubDriveTest.php`, `local-club-drive.spec.js`, `deploy/recette-drive.php`. Fermeture d’un club sur copie de la production : `deploy/recette-fermeture.sh`.
 
 Recette de la migration des structures de production en clubs, sur un MariaDB jetable : `php deploy/recette-migration-clubs.php` (variables `DP_RECETTE_DSN`, `DP_RECETTE_USER`, `DP_RECETTE_PASS`).
 

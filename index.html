@@ -38,9 +38,9 @@
   <script src="https://maps.googleapis.com/maps/api/js?key=__GOOGLE_MAPS_API_KEY__&libraries=places&loading=async&callback=__gmapsReady" async defer></script>
 
   <!-- Bundle applicatif (esbuild : src/app/main.jsx → dist/app.js).
-       React, la couche offline (store, outbox, sync), l'API et les règles
-       métier sont tous des modules ES compilés dans ce fichier. -->
-  <script src="app.js" defer></script>
+       Le code commun et les écrans d'administration sont dans chunks/,
+       tous précachés par le Service Worker. -->
+  <script type="module" src="app.js"></script>
 
   <!-- Service Worker enregistré par inline-boot.js -->
 </body>

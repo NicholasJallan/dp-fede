@@ -1,20 +1,22 @@
 // Aiguillage de l'écran courant (étapes de plongée et écrans d'administration).
 
-import React from 'react';
+import React, { Suspense } from 'react';
 import { ScreenHome } from '../../screens/screen-home.jsx';
 import { ScreenProfil } from '../../screens/screen-profil.jsx';
 import { ScreenPalanquees } from '../../screens/screen-palanquees.jsx';
 import { ScreenChecklist } from '../../screens/screen-checklist.jsx';
 import { ScreenFiche } from '../../screens/screen-fiche.jsx';
 import { ScreenArchive } from '../../screens/screen-archive.jsx';
-import { ScreenArchives } from '../../screens/screen-archives.jsx';
-import { ScreenAccount } from '../../screens/screen-account.jsx';
-import { ScreenAdminDivers } from '../../screens/screen-admin-divers.jsx';
-import { ScreenAdminSites } from '../../screens/screen-admin-sites.jsx';
-import { ScreenAdminUsers } from '../../screens/screen-admin-users.jsx';
-import { ScreenClub } from '../../screens/club/screen-club.jsx';
-import { ScreenStats } from '../../screens/stats/screen-stats.jsx';
-import { ScreenImport } from '../../screens/import/screen-import.jsx';
+import {
+  ScreenAccount,
+  ScreenAdminDivers,
+  ScreenAdminSites,
+  ScreenAdminUsers,
+  ScreenArchives,
+  ScreenClub,
+  ScreenImport,
+  ScreenStats,
+} from '../lazy-screens.js';
 import { isSuperAdmin } from '../../auth/super-admin.js';
 import { ADMIN_SCREENS } from '../constants.js';
 import { api } from '../../api/api.js';
@@ -166,6 +168,12 @@ export function ScreenRouter(props) {
       />
     );
   }
-  if (ADMIN_SCREENS.includes(screen)) return <AdminScreen {...props} />;
+  if (ADMIN_SCREENS.includes(screen)) {
+    return (
+      <Suspense fallback={<p role="status">Chargement…</p>}>
+        <AdminScreen {...props} />
+      </Suspense>
+    );
+  }
   return <DiveStepScreen {...props} />;
 }

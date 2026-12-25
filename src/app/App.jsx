@@ -301,7 +301,9 @@ function AppOverlays({ ctl }) {
 
 function AppShell({ ctl }) {
   const { screen, session, flags } = ctl;
-  const wide = useMediaQuery('(min-width: 980px)');
+  // Palanquées : la largeur d'une tablette couchée sert aux cartes (deux
+  // colonnes) ; la synthèse y reste repliée au-dessus.
+  const wide = useMediaQuery(screen === 'palanquees' ? '(min-width: 1360px)' : '(min-width: 980px)');
   const useSide = flags.isStepScreen && screen !== 'fiche' && screen !== 'archive';
   const summaryProps = { answers: session.answers, palanquees: session.palanquees, sites: ctl.directory.sites };
   return (

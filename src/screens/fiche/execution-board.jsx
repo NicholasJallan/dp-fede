@@ -2,7 +2,7 @@
 // palanquée (prévu en gros chiffres, chronomètre, ENTRÉE / SORTIE,
 // pressions de sortie).
 
-import React from 'react';
+import React, { memo } from 'react';
 import { diverFullName } from '../../components/format.js';
 import { Icon, StatusIcon } from '../../components/icons.jsx';
 import { formatPaliers, getPalType, PAL_TYPE_LABELS, sortMembresForFiche } from '../../domain/index.js';
@@ -93,6 +93,7 @@ function PressureRow({ pal, m, diversById, value, onChange }) {
   return (
     <div className={`pressure-row ${airOut ? 'is-air-out' : ''}`}>
       <label className="who" htmlFor={id}>
+        <span className="who-apt">{m.aptitude || '—'}</span>
         {name}
         {sub && <small>{sub}</small>}
       </label>
@@ -126,7 +127,21 @@ function stateOf(debut, fin, over) {
   return { cls: 'is-surface', tone: 'muted', label: 'En surface' };
 }
 
-export function Cadran({ pal, index, diversById, debut, departAt, fin, real, pressions, onStart, onEnd, onPressure }) {
+// memo : une saisie ou un départ ne redessine que la carte concernée (tablettes
+// modestes) ; les gestionnaires reçus sont stables et prennent la palanquée.
+export const Cadran = memo(function Cadran({
+  pal,
+  index,
+  diversById,
+  debut,
+  departAt,
+  fin,
+  real,
+  pressions,
+  onStart,
+  onEnd,
+  onPressure,
+}) {
   const membres = sortMembresForFiche(pal.membres || []);
   const now = useNow(15_000, !!debut && !fin);
   const over =
@@ -169,12 +184,12 @@ export function Cadran({ pal, index, diversById, debut, departAt, fin, real, pre
       {!fin && (
         <div className="cadran-actions">
           {!debut ? (
-            <button type="button" className="btn go block" onClick={onStart}>
+            <button type="button" className="btn go block" onClick={() => onStart(pal.id)}>
               <Icon.Play />
               ENTRÉE
             </button>
           ) : (
-            <button type="button" className="btn exit block" onClick={onEnd}>
+            <button type="button" className="btn exit block" onClick={() => onEnd(pal)}>
               <Icon.Stop />
               SORTIE
             </button>
@@ -209,7 +224,7 @@ export function Cadran({ pal, index, diversById, debut, departAt, fin, real, pre
       )}
     </article>
   );
-}
+});
 
 export function ExecSummary({ exit }) {
   return (

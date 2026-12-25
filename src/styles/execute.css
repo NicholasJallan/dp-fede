@@ -5,7 +5,7 @@
   flex-wrap: wrap;
   gap: var(--sp-2) var(--sp-5);
   align-items: baseline;
-  margin-bottom: var(--sp-4);
+  margin-top: var(--sp-5);
   padding: var(--sp-3) var(--sp-4);
   border: 2px solid var(--c-line-strong);
   border-radius: var(--r-1);
@@ -28,11 +28,6 @@
   grid-template-columns: minmax(0, 1fr);
   align-items: start;
   gap: var(--sp-4);
-}
-@media (min-width: 1100px) {
-  .cadran-list {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
 }
 
 .cadran {
@@ -444,5 +439,265 @@
   }
   .cadran-members li {
     grid-template-columns: 4.5em minmax(0, 1fr);
+  }
+}
+
+/* ── Tablette et PC : tableau de bord ───────────────────────────────────
+   Six palanquées côte à côte sans défilement sur 10 pouces, en portrait
+   (2 colonnes) comme en paysage (3). L'ordre des cartes ne change jamais. */
+.who-apt {
+  display: none;
+}
+@media (min-width: 768px) {
+  .main:has(.fiche-screen.is-live) {
+    padding-top: var(--sp-3);
+  }
+  .fiche-screen .page-head {
+    display: flex;
+    flex-wrap: wrap;
+    max-width: none;
+    align-items: center;
+    gap: var(--sp-2) var(--sp-4);
+    margin-bottom: var(--sp-3);
+  }
+  .fiche-screen .page-head > * {
+    margin: 0;
+  }
+  .fiche-screen .page-head > p {
+    flex: 1 0 100%;
+  }
+  .fiche-screen .page-head h1 {
+    font-size: var(--fs-lg);
+  }
+  .fiche-screen .page-head > .step-tag,
+  .fiche-screen.is-live .page-head > p {
+    display: none;
+  }
+  .fiche-screen .exec-summary {
+    order: 1;
+    margin-left: auto;
+    padding: var(--sp-1) var(--sp-3);
+    gap: var(--sp-4);
+  }
+  .fiche-screen .page-head-actions {
+    order: 2;
+    flex-wrap: nowrap;
+    gap: var(--sp-1);
+  }
+
+  .cadran-list {
+    grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+    align-items: stretch;
+    gap: var(--sp-3);
+  }
+  .cadran {
+    grid-template-columns: minmax(0, 1fr) 152px;
+    grid-template-rows: auto auto auto 1fr;
+  }
+  .cadran > * {
+    grid-column: 1 / -1;
+  }
+  .cadran-head {
+    flex-wrap: nowrap;
+    min-height: 44px;
+    padding: var(--sp-1) var(--sp-3);
+    gap: var(--sp-2);
+  }
+  .cadran-head h2 {
+    display: -webkit-box;
+    flex: 1 1 0;
+    overflow: hidden;
+    font-size: var(--fs-base);
+    line-height: 1.1;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    overflow-wrap: break-word;
+  }
+  .cadran-head .cadran-type {
+    padding: 2px 5px;
+    font-size: 0.75rem;
+  }
+  .cadran-id {
+    padding-right: var(--sp-2);
+  }
+  .cadran-state {
+    gap: var(--sp-1);
+    padding: 2px 6px;
+    font-size: var(--fs-xs);
+  }
+  .cadran-members {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-content: start;
+    gap: var(--sp-1) var(--sp-2);
+    padding: var(--sp-2) var(--sp-3);
+  }
+  .cadran-members li {
+    grid-template-columns: 3.4em minmax(0, 1fr);
+    gap: var(--sp-2);
+    line-height: 1.2;
+  }
+  .cadran-members .apt {
+    padding: 1px 2px;
+    font-size: var(--fs-xs);
+  }
+
+  .gauges {
+    border-width: 1px 0;
+  }
+  .gauge {
+    padding: var(--sp-1) var(--sp-3) 6px;
+  }
+  .gauge + .gauge {
+    border-left-width: 1px;
+  }
+  .gauge-label {
+    font-size: var(--fs-xs);
+  }
+  .gauge-value {
+    font-size: var(--fs-xl);
+  }
+  .gauge-real {
+    font-family: var(--font-text);
+    white-space: nowrap;
+  }
+
+  /* Chronomètre à gauche, ENTRÉE / SORTIE à droite, sur la même ligne. */
+  .cadran:not(.is-out) .chrono {
+    grid-column: 1;
+    align-content: center;
+  }
+  .cadran:not(.is-out) .cadran-actions {
+    grid-column: 2;
+    padding: var(--sp-2);
+    background: var(--c-sunken);
+  }
+  .cadran-actions .btn {
+    width: 100%;
+    height: 100%;
+    padding: 0 var(--sp-1);
+    font-size: var(--fs-md);
+  }
+  .chrono {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 2px var(--sp-3);
+    padding: var(--sp-2) var(--sp-3);
+  }
+  .chrono-label {
+    display: none;
+  }
+  .chrono-value {
+    font-size: 2.125rem;
+  }
+  .chrono-times {
+    grid-auto-flow: column;
+    justify-content: start;
+    gap: var(--sp-3);
+    text-align: left;
+    font-size: var(--fs-xs);
+  }
+  .chrono-bar {
+    height: 8px;
+    margin-top: 2px;
+  }
+  .chrono-alert {
+    font-size: var(--fs-sm);
+    line-height: 1.2;
+  }
+
+  /* Palanquée sortie : les noms sont sur les lignes de pression. */
+  .cadran.is-out .cadran-members,
+  .cadran.is-out .chrono-bar,
+  .cadran-done-head {
+    display: none;
+  }
+  .cadran.is-out .chrono {
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: center;
+    padding: var(--sp-1) var(--sp-3);
+  }
+  .cadran.is-out .chrono-value {
+    font-size: var(--fs-md);
+  }
+  .cadran.is-out .chrono-times {
+    justify-content: end;
+  }
+  .cadran.is-out .gauge-value {
+    font-size: var(--fs-lg);
+  }
+  .cadran-done {
+    align-content: start;
+    gap: var(--sp-2);
+    padding: var(--sp-2) var(--sp-3) var(--sp-3);
+  }
+  .pressure-list {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--sp-2) var(--sp-3);
+  }
+  .pressure-row {
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 2px var(--sp-1);
+  }
+  .pressure-row .who {
+    grid-column: 1 / -1;
+    font-size: var(--fs-sm);
+    line-height: 1.2;
+  }
+  .pressure-row .who small {
+    display: none;
+  }
+  .pressure-row .who-apt {
+    display: inline;
+    margin-right: var(--sp-1);
+    font-family: var(--font-num);
+    font-size: var(--fs-xs);
+  }
+  .pressure-row .unit-input,
+  .pressure-row .btn {
+    min-height: var(--touch);
+  }
+  .pressure-row .btn {
+    width: 56px;
+    padding: 0 var(--sp-1);
+    font-size: var(--fs-xs);
+    line-height: 1.1;
+    white-space: normal;
+  }
+  .pressure-row .unit-input input {
+    padding-left: var(--sp-1);
+  }
+  .pressure-row .unit-input .unit {
+    padding: 0 var(--sp-2) 0 0;
+  }
+}
+/* Portrait : pendant le suivi, PDF et impression réduits à leur icône. */
+@media (min-width: 768px) and (max-width: 1099px) {
+  .fiche-screen.is-live .page-head-actions .label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+  }
+  .fiche-screen .exec-summary {
+    gap: var(--sp-3);
+    padding: var(--sp-1) var(--sp-2);
+  }
+}
+/* Paysage : le motif du verrou passe sous l'avancement, sans ligne de plus. */
+@media (min-width: 1100px) {
+  .footnav.is-execute {
+    grid-template-areas: 'prev status urgence next' 'prev hint urgence next';
+    row-gap: 2px;
+  }
+  .footnav.is-execute .footnav-hint {
+    justify-self: center;
+    text-align: center;
+  }
+}
+/* Tablette couchée : les étapes, verrouillées pendant la plongée, laissent
+   leur place à la deuxième rangée de palanquées. */
+@media (min-width: 1100px) and (max-height: 860px) {
+  .app:has(.fiche-screen.is-live) .stepper {
+    display: none;
   }
 }

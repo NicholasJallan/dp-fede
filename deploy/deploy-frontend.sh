@@ -49,7 +49,12 @@ if (( DRY_RUN == 1 )); then
   exit 0
 fi
 
-rsync -av --rsync-path="sudo rsync" dist/ "${REMOTE}:${WEB_DIR}/"
+# Morceaux d'abord, puis les fichiers qui les importent, sw.js en dernier : une
+# page chargée pendant l'envoi trouve toujours un ensemble complet. Les anciens
+# morceaux restent (pages encore ouvertes sur la version précédente).
+rsync -av --rsync-path="sudo rsync" dist/chunks "${REMOTE}:${WEB_DIR}/"
+rsync -av --rsync-path="sudo rsync" --exclude=/sw.js dist/ "${REMOTE}:${WEB_DIR}/"
+rsync -av --rsync-path="sudo rsync" dist/sw.js "${REMOTE}:${WEB_DIR}/"
 ssh "$REMOTE" "sudo chown -R www-data:www-data '${WEB_DIR}'"
 
 log "Frontend déployé — sw.js VERSION=${VERSION:-inconnue}"

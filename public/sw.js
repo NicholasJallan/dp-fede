@@ -18,14 +18,13 @@ const RUNTIME_CACHE = `${VERSION}-runtime`;
 
 // Précache : app shell local. Toute requête à la racine du domaine doit
 // pouvoir être servie depuis ce cache après install.
-// Tout le JS applicatif (React, écrans, couche offline, API, règles métier)
-// est compilé dans app.js — plus aucun /lib/*.js, /data.js ni /api.js.
+// Indispensables au démarrage : tous présents ou l'installation échoue (la
+// version précédente, complète, continue de servir). app.js importe chunks/ :
+// un seul morceau manquant hors ligne donnerait un écran blanc en mer.
+// La dernière entrée est remplacée par la liste des morceaux (build.js).
+const ESSENTIAL_URLS = ['/', '/index.html', '/inline-boot.js', '/styles.css', '/app.js', '__SW_CHUNKS__'];
+
 const PRECACHE_URLS = [
-  '/',
-  '/index.html',
-  '/inline-boot.js',
-  '/styles.css',
-  '/app.js',
   '/favicon.ico?v=2',
   '/favicon-16x16.png?v=2',
   '/favicon-32x32.png?v=2',
@@ -56,9 +55,8 @@ self.addEventListener('install', (event) => {
   event.waitUntil(
     (async () => {
       const cache = await caches.open(SHELL_CACHE);
-      // addAll est atomique : si une URL échoue, tout l'install échoue. On
-      // tolère les échecs individuels pour ne pas bloquer l'install si une
-      // ressource optionnelle (favicon manquant) plante.
+      await cache.addAll(ESSENTIAL_URLS.map((url) => new Request(url, { cache: 'reload' })));
+      // Ressources d'agrément (icônes, polices) : un échec isolé est toléré.
       await Promise.all(
         PRECACHE_URLS.map(async (url) => {
           try {

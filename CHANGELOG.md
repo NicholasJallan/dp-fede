@@ -5,6 +5,13 @@ Dates en ISO 8601.
 
 ## [Unreleased]
 
+### Tablette de bord (25/12/2026)
+
+- Suivi des palanquées en cartes compactes côte à côte : six palanquées visibles sans défilement sur 10 pouces, en portrait (2 colonnes) et en paysage (3), cibles d'au moins 48 px. Le téléphone garde sa présentation.
+- Écran maintenu allumé tant qu'une palanquée est attendue.
+- Palanquées sur deux colonnes en préparation, tablette couchée.
+- Une saisie ne redessine que la carte concernée ; écrans d'administration chargés à part puis préchargés. Hors ligne, l'installation d'une version est désormais complète ou refusée.
+
 ### Fin du stage BEPPA d'Hendaye (25/12/2026)
 
 - Club « BEPPA Hendaye 2026 » fermé : accès retirés, ses fiches archivées restent conservées un an (A322-72). Le diplôme BEPPA reste dans les règles.

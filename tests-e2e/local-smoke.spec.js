@@ -50,6 +50,13 @@ function trackErrors(page) {
   return errors;
 }
 
+// Audit axe une fois les animations finies : à mi-fondu, les contrastes mesurés
+// sont faux.
+async function axe(page) {
+  await page.evaluate(() => Promise.allSettled(document.getAnimations().map((a) => a.finished)));
+  return new AxeBuilder({ page });
+}
+
 const isNetworkNoise = (msg) => /Failed to load resource|ERR_INTERNET_DISCONNECTED|net::ERR_/i.test(msg);
 
 async function openHome(page) {
@@ -156,7 +163,9 @@ test.describe('build local — parcours en ligne', () => {
     await fin.getByRole('checkbox', { name: /Palier de confort/ }).check();
     await fin.getByRole('textbox', { name: 'Palier de confort, Durée' }).fill('2');
     expect(
-      await new AxeBuilder({ page })
+      await (
+        await axe(page)
+      )
         .include('.dialog')
         .withTags(['wcag2a', 'wcag2aa'])
         .analyze()
@@ -328,7 +337,9 @@ test.describe('build local — parcours en ligne', () => {
     const input = dlg.getByLabel('Né(e) le');
     await expect(input).toBeFocused();
     expect(
-      await new AxeBuilder({ page })
+      await (
+        await axe(page)
+      )
         .include('.dialog')
         .analyze()
         .then((r) => r.violations),
@@ -384,7 +395,7 @@ test.describe('build local — accessibilité (axe-core)', () => {
       await page.emulateMedia({ colorScheme: scheme, reducedMotion: 'reduce' });
       await openHome(page);
       const audit = async (label) => {
-        const res = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
+        const res = await (await axe(page)).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
         const summary = res.violations.map(
           (v) =>
             `${label} — ${v.id}: ${v.nodes
@@ -452,6 +463,11 @@ test.describe('build local — hors-ligne', () => {
       await expect(page.getByRole('button', { name: /Nouvelle plongée/ })).toBeVisible({ timeout: 15_000 });
       await expect(page.locator('.sync-pill')).toContainText('Hors ligne');
       await expect(page.locator('#load-fallback')).toBeHidden();
+
+      // Écrans d'administration (chunks/) : eux aussi servis par le cache.
+      await page.getByRole('button', { name: 'Commencer' }).click();
+      await page.locator('.topbar').getByRole('button', { name: /Club/ }).first().click();
+      await expect(heading(page)).toHaveText(/Club/);
 
       await context.setOffline(false);
       expect(errors.filter((e) => !isNetworkNoise(e))).toEqual([]);
@@ -559,7 +575,7 @@ async function simulateImport(page) {
 }
 
 async function axeViolations(page, label) {
-  const res = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
+  const res = await (await axe(page)).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
   return res.violations.map(
     (v) =>
       `${label} — ${v.id}: ${v.nodes

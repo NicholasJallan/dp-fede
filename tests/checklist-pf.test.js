@@ -1,5 +1,5 @@
 // Check-list Polynésie française (arrêté n° 199 CM) : le portage PHP du PDF
-// (backend/lib/PfChecklistRules.php) reste aligné sur src/domain/pf/pf-checklist.js
+// (backend/lib/PfChecklistRules.php) reste aligné sur src/domain/pf/pf-checklist.ts
 // — mêmes identifiants et textes, dans le même ordre, et mêmes items visibles pour
 // les scénarios partagés de tests/fixtures/checklist-pf.json (rejoués par PHPUnit,
 // PfChecklistRulesTest). rulesFor('PF') et visibleChecklist() utilisent ces règles.
@@ -8,17 +8,17 @@ import { test, describe } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 
-import { rulesFor } from '../src/domain/rules-for.js';
-import { PF_CHECKLIST_RULES } from '../src/domain/pf/pf-checklist.js';
-import { matchCondition } from '../src/domain/conditions.js';
-import { visibleChecklist } from '../src/app/derive.js';
+import { rulesFor } from '../src/domain/rules-for.ts';
+import { PF_CHECKLIST_RULES } from '../src/domain/pf/pf-checklist.ts';
+import { matchCondition } from '../src/domain/conditions.ts';
+import { visibleChecklist } from '../src/app/derive.ts';
 
 const fixtures = JSON.parse(readFileSync(new URL('./fixtures/checklist-pf.json', import.meta.url), 'utf8'));
 
 const unquote = (lit) =>
   lit[0] === "'" ? lit.slice(1, -1).replace(/\\(['\\])/g, '$1') : lit.slice(1, -1).replace(/\\(["\\$])/g, '$1');
 
-describe('PfChecklistRules.php ↔ pf-checklist.js', () => {
+describe('PfChecklistRules.php ↔ pf-checklist.ts', () => {
   const php = readFileSync(new URL('../backend/lib/PfChecklistRules.php', import.meta.url), 'utf8');
   const phpItems = [...php.matchAll(/\['id' => '([^']+)', 'text' => ('(?:[^'\\]|\\.)*'|"(?:[^"\\]|\\.)*")/g)].map(
     ([, id, text]) => ({ id, text: unquote(text) }),

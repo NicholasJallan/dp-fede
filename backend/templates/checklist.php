@@ -1,7 +1,7 @@
 <?php
 declare(strict_types=1);
 /**
- * Template PHP — Check-list opérationnelle (port de ChecklistStatique depuis screen-archive.jsx).
+ * Template PHP — Check-list opérationnelle (port de ChecklistStatique depuis screen-archive.tsx).
  * Variables attendues :
  *   $answers     array  Réponses session
  *   $renderState array  {checked, comments}
@@ -33,7 +33,7 @@ $structure = $structParts ? implode(' — ', $structParts) : 'Structure non rens
 $checked  = $renderState['checked']  ?? [];
 $comments = $renderState['comments'] ?? [];
 
-// Règles de check-list : portage de src/domain/checklist.js (lib/ChecklistRules.php).
+// Règles de check-list : portage de src/domain/checklist.ts (lib/ChecklistRules.php).
 // En Polynésie : PfChecklistRules (DivePdf passe $checklistRules).
 $rulesClass      = isset($checklistRules) && is_string($checklistRules) ? $checklistRules : ChecklistRules::class;
 $CHECKLIST_RULES = $rulesClass::phases();

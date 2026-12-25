@@ -4,7 +4,7 @@ declare(strict_types=1);
 /**
  * Rôles d'une palanquée au sens de l'arrêté n° 199 CM (aptitudes PE/PA,
  * fonctions ENS/GP/DP), partagés par PfRules et PfGasRules.
- * Portage de src/domain/pf/pf-roles.js. Fonctions pures.
+ * Portage de src/domain/pf/pf-roles.ts. Fonctions pures.
  */
 final class PfRoles
 {

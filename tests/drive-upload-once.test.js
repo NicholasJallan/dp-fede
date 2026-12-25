@@ -1,8 +1,8 @@
-// Tests unitaires — idempotence upload Google Drive (src/api/drive-upload.js)
+// Tests unitaires — idempotence upload Google Drive (src/api/drive-upload.ts)
 
 import { test, describe, beforeEach, afterEach } from 'node:test';
 import assert from 'node:assert/strict';
-import { driveUploadFileOnce } from '../src/api/drive-upload.js';
+import { driveUploadFileOnce } from '../src/api/drive-upload.ts';
 
 let originalFetch;
 

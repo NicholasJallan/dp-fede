@@ -4,8 +4,8 @@
 import { test, describe } from 'node:test';
 import assert from 'node:assert/strict';
 
-import { emptyDiver, diverToForm, formToPayload } from '../src/components/diver-payload.js';
-import { validateDiverForm, togglePfCode } from '../src/components/diver-form-rules.js';
+import { emptyDiver, diverToForm, formToPayload } from '../src/components/diver-payload.ts';
+import { validateDiverForm, togglePfCode } from '../src/components/diver-form-rules.ts';
 
 describe('diver-payload — gestion du champ pf', () => {
   test('emptyDiver initialise pf à null', () => {

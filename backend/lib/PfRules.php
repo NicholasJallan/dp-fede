@@ -5,7 +5,7 @@ declare(strict_types=1);
  * Validation d'une palanquée en Polynésie française (loi du pays n° 2017-44,
  * arrêté n° 199 CM) : plongée à l'air, annexes X et XI ; mélanges dans
  * PfGasRules (annexes XII à XV).
- * Portage de src/domain/pf/pf-rules.js : cas communs dans
+ * Portage de src/domain/pf/pf-rules.ts : cas communs dans
  * tests/fixtures/pal-rules-pf.json (PfRulesFixturesTest, tests/pal-rules-pf.test.js).
  * Issues : ['tone', 'code', 'text', 'ref', 'ids'], comme Rules.
  */

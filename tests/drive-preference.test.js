@@ -3,7 +3,7 @@
 import { test, describe, beforeEach } from 'node:test';
 import assert from 'node:assert/strict';
 import { createWindow, installGlobals } from './helpers/offline-harness.js';
-import { isDriveExportEnabled, setDriveExportEnabled, DRIVE_PREF_EVENT } from '../src/api/drive-preference.js';
+import { isDriveExportEnabled, setDriveExportEnabled, DRIVE_PREF_EVENT } from '../src/api/drive-preference.ts';
 
 let win;
 beforeEach(() => {

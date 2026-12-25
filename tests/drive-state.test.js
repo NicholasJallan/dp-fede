@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { diveCycle, driveProblem, isDeposited } from '../src/club/drive-state.js';
+import { diveCycle, driveProblem, isDeposited } from '../src/club/drive-state.ts';
 
 const states = (dive, hasDrive) => diveCycle(dive, hasDrive).map((s) => s.state);
 

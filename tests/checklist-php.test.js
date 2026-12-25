@@ -1,5 +1,5 @@
 // Check-list : le portage PHP du PDF (backend/lib/ChecklistRules.php) reste
-// aligné sur src/domain/checklist.js — mêmes identifiants et textes, dans le
+// aligné sur src/domain/checklist.ts — mêmes identifiants et textes, dans le
 // même ordre, et mêmes items visibles pour les scénarios partagés de
 // tests/fixtures/checklist.json (rejoués par PHPUnit, ChecklistRulesTest).
 
@@ -21,7 +21,7 @@ const phpItems = [...php.matchAll(/\['id' => '([^']+)', 'text' => ('(?:[^'\\]|\\
 );
 const jsItems = CHECKLIST_RULES.flatMap((p) => p.items);
 
-describe('ChecklistRules.php ↔ checklist.js', () => {
+describe('ChecklistRules.php ↔ checklist.ts', () => {
   test('mêmes identifiants, dans le même ordre', () => {
     assert.deepEqual(
       phpItems.map((i) => i.id),

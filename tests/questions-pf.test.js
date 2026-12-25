@@ -1,11 +1,11 @@
 // Tests métier — questions spécifiques à la Polynésie française (arrêté n° 199 CM)
-// Définies dans src/domain/questions.js, filtrées par matchCondition(q.when, answers).
+// Définies dans src/domain/questions.ts, filtrées par matchCondition(q.when, answers).
 
 import { test, describe } from 'node:test';
 import assert from 'node:assert/strict';
 
-import { QUESTIONS } from '../src/domain/questions.js';
-import { matchCondition } from '../src/domain/conditions.js';
+import { QUESTIONS } from '../src/domain/questions.ts';
+import { matchCondition } from '../src/domain/conditions.ts';
 
 const allQuestions = QUESTIONS.flatMap((s) => s.questions);
 const findQ = (id) => allQuestions.find((q) => q.id === id);

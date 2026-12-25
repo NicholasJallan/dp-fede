@@ -8,7 +8,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-import { PF_CODES, pfFromFr, pfProfile } from '../src/domain/pf/pf-profile.js';
+import { PF_CODES, pfFromFr, pfProfile } from '../src/domain/pf/pf-profile.ts';
 import win from './setup.js';
 
 const __filename = fileURLToPath(import.meta.url);
@@ -17,7 +17,7 @@ const FIXTURE_PATH = path.join(__dirname, 'fixtures', 'pf-equivalences.json');
 const fixtures = JSON.parse(fs.readFileSync(FIXTURE_PATH, 'utf-8'));
 
 describe('pf-profile — constantes PF_CODES', () => {
-  test('Exporté par src/domain/index.js via setup.js', () => {
+  test('Exporté par src/domain/index.ts via setup.js', () => {
     assert.equal(typeof win.pfFromFr, 'function');
     assert.equal(typeof win.pfProfile, 'function');
     assert.ok(win.PF_CODES, 'PF_CODES doit être exporté par le domaine');

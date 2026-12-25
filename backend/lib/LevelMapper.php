@@ -100,7 +100,7 @@ class LevelMapper
         ];
     }
 
-    /** Même règle que le formulaire plongeur (src/components/diver-form.jsx). */
+    /** Même règle que le formulaire plongeur (src/components/diver-form.tsx). */
     public static function plongeurForEncadrant(?string $encadrant, ?string $plongeur): ?string
     {
         if ($encadrant === 'E1') return $plongeur === 'N3' ? 'N3' : 'N2';

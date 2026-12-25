@@ -4,11 +4,11 @@
 
 import { test, describe } from 'node:test';
 import assert from 'node:assert/strict';
-import { visibleChecklist, checklistProgress, exitProgress, GO_DECISION_ID } from '../src/app/derive.js';
-import { elapsedSeconds, formatChrono, diffMinutes, addMinutes } from '../src/screens/fiche/time.js';
-import { applyDuree, applyProf, applyDtr } from '../src/screens/fiche/fin-rules.js';
-import { parseDateLike, formatDate, formatDateTime, formatTime, formatDayMonth } from '../src/components/format.js';
-import { notifyIfAuthExpired } from '../src/api/auth-events.js';
+import { visibleChecklist, checklistProgress, exitProgress, GO_DECISION_ID } from '../src/app/derive.ts';
+import { elapsedSeconds, formatChrono, diffMinutes, addMinutes } from '../src/screens/fiche/time.ts';
+import { applyDuree, applyProf, applyDtr } from '../src/screens/fiche/fin-rules.ts';
+import { parseDateLike, formatDate, formatDateTime, formatTime, formatDayMonth } from '../src/components/format.ts';
+import { notifyIfAuthExpired } from '../src/api/auth-events.ts';
 
 describe('check-list : compteurs par mode', () => {
   const answers = { milieu: 'Lac', depart_bord: true };

@@ -2,7 +2,7 @@
 declare(strict_types=1);
 
 /**
- * Check-list opérationnelle — portage de src/domain/checklist.js (mêmes
+ * Check-list opérationnelle — portage de src/domain/checklist.ts (mêmes
  * identifiants, textes et conditions, dans le même ordre ; vérifié par
  * tests/checklist-php.test.js et les scénarios de tests/fixtures/checklist.json,
  * exécutés côté JS et PHPUnit). Lue par templates/checklist.php (PDF).
@@ -14,7 +14,7 @@ final class ChecklistRules
     /** A322-98 : au-delà de 6 m, une piscine ou une fosse relève du milieu naturel. */
     private const BASSIN_DEROGATION_MAX = 6;
 
-    /** 'mer' | 'lac' | 'piscine' | 'fosse' (src/domain/milieu.js getMilieuType). */
+    /** 'mer' | 'lac' | 'piscine' | 'fosse' (src/domain/milieu.ts getMilieuType). */
     public static function milieuType(mixed $milieu): string
     {
         $m = is_string($milieu) ? mb_strtolower($milieu) : '';
@@ -25,13 +25,13 @@ final class ChecklistRules
         return 'mer';
     }
 
-    /** Mer / lac / carrière (milieu.js isMilieuNaturel). */
+    /** Mer / lac / carrière (milieu.ts isMilieuNaturel). */
     public static function isMilieuNaturel(array $a): bool
     {
         return !in_array(self::milieuType($a['milieu'] ?? null), ['piscine', 'fosse'], true);
     }
 
-    /** Règles du milieu naturel, y compris bassin de plus de 6 m (milieu.js reglesMilieuNaturel). */
+    /** Règles du milieu naturel, y compris bassin de plus de 6 m (milieu.ts reglesMilieuNaturel). */
     public static function reglesMilieuNaturel(array $a): bool
     {
         if (self::isMilieuNaturel($a)) return true;
@@ -40,7 +40,7 @@ final class ChecklistRules
         return self::milieuType($a['milieu'] ?? null) === 'fosse';
     }
 
-    /** conditions.js matchCondition : tableau {clé: true|false|chaîne} ou callable. */
+    /** conditions.ts matchCondition : tableau {clé: true|false|chaîne} ou callable. */
     public static function matches(mixed $when, array $a): bool
     {
         if (!$when) return true;

@@ -4,7 +4,7 @@ declare(strict_types=1);
 /**
  * Charge d'une journée de plongée (Polynésie française, arrêté n° 199 CM,
  * art. 5 : nombre et durée quotidienne des plongées). Portage de
- * diveLoadEntries (src/domain/pf/pf-quota.js) : cas communs dans
+ * diveLoadEntries (src/domain/pf/pf-quota.ts) : cas communs dans
  * tests/fixtures/daily-quota.json. Le contrôle (avertissements) est fait
  * côté interface ; ce module fournit les entrées des autres plongées du jour.
  */

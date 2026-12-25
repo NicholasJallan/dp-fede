@@ -1,4 +1,4 @@
-// Tests métier — juridiction (src/domain/jurisdiction.js)
+// Tests métier — juridiction (src/domain/jurisdiction.ts)
 // Rejeu de tests/fixtures/jurisdiction.json partagé avec backend/tests-php/JurisdictionTest.php
 
 import { test, describe } from 'node:test';
@@ -12,7 +12,7 @@ import {
   jurisdictionForCountry,
   resolveJurisdiction,
   diveJurisdiction,
-} from '../src/domain/jurisdiction.js';
+} from '../src/domain/jurisdiction.ts';
 
 import win from './setup.js';
 
@@ -28,7 +28,7 @@ describe('Constantes de juridiction', () => {
     assert.equal(DEFAULT_JURISDICTION, 'FR');
   });
 
-  test('Exporté par src/domain/index.js via setup.js', () => {
+  test('Exporté par src/domain/index.ts via setup.js', () => {
     assert.equal(win.DEFAULT_JURISDICTION, 'FR');
     assert.deepEqual(win.JURISDICTIONS, ['FR', 'PF']);
     assert.equal(typeof win.normalizeJurisdiction, 'function');

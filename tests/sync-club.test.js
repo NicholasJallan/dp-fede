@@ -4,9 +4,9 @@
 import { test, describe, beforeEach } from 'node:test';
 import assert from 'node:assert/strict';
 import { bootOffline } from './helpers/offline-harness.js';
-import { bindLocalDataToClub, purgeClubData, isInLocalScope } from '../src/offline/club-scope.js';
-import { isPermanentRefusal } from '../src/offline/sync.js';
-import { getCurrentClubId, setCurrentClubId, clubHeaders, isClubId } from '../src/api/club-header.js';
+import { bindLocalDataToClub, purgeClubData, isInLocalScope } from '../src/offline/club-scope.ts';
+import { isPermanentRefusal } from '../src/offline/sync.ts';
+import { getCurrentClubId, setCurrentClubId, clubHeaders, isClubId } from '../src/api/club-header.ts';
 
 const CLUB_A = 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa';
 const CLUB_B = 'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb';

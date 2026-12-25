@@ -6,7 +6,7 @@ import { test, describe } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 
-import { diveLoadEntries, pfDailyQuotaIssues } from '../src/domain/pf/pf-quota.js';
+import { diveLoadEntries, pfDailyQuotaIssues } from '../src/domain/pf/pf-quota.ts';
 
 const fixture = JSON.parse(readFileSync(new URL('./fixtures/daily-quota.json', import.meta.url), 'utf8'));
 

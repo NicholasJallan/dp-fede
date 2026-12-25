@@ -1,6 +1,6 @@
 # Tests — DP Assistant
 
-Le projet utilise le **test runner intégré à Node.js 20+** (`node --test`). Aucune dépendance NPM tierce — `package.json` ne déclare que la version Node minimale et deux scripts.
+Le projet utilise le **test runner intégré à Node.js 20+** (`node --test`). Il importe directement les modules TypeScript de `src/` (types effacés par Node, donc syntaxe effaçable uniquement) ; les fichiers `.tsx` sont couverts par les parcours Playwright.
 
 ## Lancer les tests
 
@@ -23,14 +23,14 @@ npm run test:e2e:local
 ## Architecture
 
 ```
-src/domain/            ← règles métier pures (modules ES), ré-exportées par index.js
-  pal-rules.js         ← validatePal (ré-exporte les helpers de pal-helpers.js)
-  pal-helpers.js       ← peLevel, paLevel, getMaxEnsLevel, derivePalMode, contexte
-  depth-clamp.js       ← computePalHardLimit, clampProfMax
-  aptitudes.js         ← getDpMaxDepth, getDiverAptitudes, getAvailableMelanges, …
-  questions.js, checklist.js, conditions.js, milieu.js, fiche.js, …
+src/domain/            ← règles métier pures (modules ES), ré-exportées par index.ts
+  pal-rules.ts         ← validatePal (ré-exporte les helpers de pal-helpers.ts)
+  pal-helpers.ts       ← peLevel, paLevel, getMaxEnsLevel, derivePalMode, contexte
+  depth-clamp.ts       ← computePalHardLimit, clampProfMax
+  aptitudes.ts         ← getDpMaxDepth, getDiverAptitudes, getAvailableMelanges, …
+  questions.ts, checklist.ts, conditions.ts, milieu.ts, fiche.ts, …
 src/offline/           ← offline-store, outbox, sync, offline-api (fabriques + singletons)
-src/api/google-drive.js
+src/api/google-drive.ts
 
 tests/                 ← modules ES (tests/package.json : "type": "module")
   setup.js             ← regroupe les exports de src/domain/ dans un objet `win`
@@ -65,7 +65,7 @@ Tout le code de `src/` est en modules ES (`src/package.json` déclare
 (`dist/app.js`), Node les importe tels quels :
 
 ```js
-import { validatePal } from '../src/domain/index.js';
+import { validatePal } from '../src/domain/index.ts';
 ```
 
 Les modules `src/domain/*` n'utilisent ni DOM ni React. Les modules
@@ -79,7 +79,7 @@ d'un état vierge, sans `eval` ni rechargement de fichier.
 
 1. Créer ou éditer `tests/X.test.js`.
 2. Importer les helpers : `import { makeDiver, makePal, ... } from './helpers/builders.js';`
-3. Importer le module testé : `import { validatePal } from '../src/domain/index.js';` (ou via `import win from './setup.js';` puis `const { validatePal } = win;`)
+3. Importer le module testé : `import { validatePal } from '../src/domain/index.ts';` (ou via `import win from './setup.js';` puis `const { validatePal } = win;`)
 4. Écrire un `describe` / `test` (AAA : Arrange, Act, Assert).
 
 ### Exemple
@@ -87,7 +87,7 @@ d'un état vierge, sans `eval` ni rechargement de fichier.
 ```js
 import { test, describe } from 'node:test';
 import assert from 'node:assert/strict';
-import { validatePal } from '../src/domain/index.js';
+import { validatePal } from '../src/domain/index.ts';
 import { makePal, makeMembre, makeAnswers, PRESET, errors } from './helpers/builders.js';
 
 describe('Ma nouvelle règle', () => {
@@ -116,26 +116,26 @@ Modules couverts :
 
 | Module                                        | Fonction                                                                   | Tests                                                                                                   |
 | --------------------------------------------- | -------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------- |
-| `src/domain/pal-rules.js`                     | `validatePal`                                                              | fixtures partagées PHP : taille, profondeur, GP, encadrants, PA, baptêmes, débutants, médical, mélanges |
-| `src/domain/depth-clamp.js`                   | `computePalHardLimit`, `clampProfMax`                                      | bornes session / DP / aptitudes                                                                         |
-| `src/offline/outbox.js`                       | `enqueue`, `ready`, `markFailed`, `coalesce` (backoff)                     | FIFO, backoff exp, nextWakeMs, revue                                                                    |
-| `src/offline/offline-store.js`                | `put`, `get`, `all`, `del`                                                 | fallback localStorage                                                                                   |
-| `src/offline/sync.js`                         | `drainOutbox`, `pullIncremental`, handlers `dive.*` / `diver.*`            | succès, 409 idempotent, offline guard, ordre par entité                                                 |
-| `src/offline/offline-api.js`                  | `dives.get`, `dives.update`                                                | persistance hors-ligne, fusion d'outbox                                                                 |
-| `src/api/google-drive.js`                     | `getDriveToken`, `getCsrfToken`                                            | cache-first, timeout, scope                                                                             |
-| `src/domain/aptitudes.js`                     | `getDpMaxDepth`                                                            | E1→E4, N5, extensions PTH-120                                                                           |
-| `src/domain/aptitudes.js`                     | `getAvailableMelanges`                                                     | filtrage Air / Nx / Tx selon qualif DP                                                                  |
-| `src/domain/aptitudes.js`                     | `getDiverAptitudes`                                                        | par niveau, bonus formation                                                                             |
-| `src/domain/aptitudes.js`                     | `aptitudeMaxDepth`                                                         | toutes les aptitudes + fallback                                                                         |
-| `src/domain/milieu.js`                        | `getMilieuType`, `isMilieuNaturel`                                         | normalisation mer/lac/piscine/fosse                                                                     |
-| `src/domain/aptitudes.js`                     | `getPalType`                                                               | priorité baptême > formation > guidée > exploration                                                     |
-| `src/domain/fiche.js`                         | `sortMembresForFiche`                                                      | ordre canonique + serre-file                                                                            |
-| `src/domain/questions.js`, `checklist.js`     | filtrage milieu / phase                                                    | items conditionnels piscine/fosse/mer                                                                   |
+| `src/domain/pal-rules.ts`                     | `validatePal`                                                              | fixtures partagées PHP : taille, profondeur, GP, encadrants, PA, baptêmes, débutants, médical, mélanges |
+| `src/domain/depth-clamp.ts`                   | `computePalHardLimit`, `clampProfMax`                                      | bornes session / DP / aptitudes                                                                         |
+| `src/offline/outbox.ts`                       | `enqueue`, `ready`, `markFailed`, `coalesce` (backoff)                     | FIFO, backoff exp, nextWakeMs, revue                                                                    |
+| `src/offline/offline-store.ts`                | `put`, `get`, `all`, `del`                                                 | fallback localStorage                                                                                   |
+| `src/offline/sync.ts`                         | `drainOutbox`, `pullIncremental`, handlers `dive.*` / `diver.*`            | succès, 409 idempotent, offline guard, ordre par entité                                                 |
+| `src/offline/offline-api.ts`                  | `dives.get`, `dives.update`                                                | persistance hors-ligne, fusion d'outbox                                                                 |
+| `src/api/google-drive.ts`                     | `getDriveToken`, `getCsrfToken`                                            | cache-first, timeout, scope                                                                             |
+| `src/domain/aptitudes.ts`                     | `getDpMaxDepth`                                                            | E1→E4, N5, extensions PTH-120                                                                           |
+| `src/domain/aptitudes.ts`                     | `getAvailableMelanges`                                                     | filtrage Air / Nx / Tx selon qualif DP                                                                  |
+| `src/domain/aptitudes.ts`                     | `getDiverAptitudes`                                                        | par niveau, bonus formation                                                                             |
+| `src/domain/aptitudes.ts`                     | `aptitudeMaxDepth`                                                         | toutes les aptitudes + fallback                                                                         |
+| `src/domain/milieu.ts`                        | `getMilieuType`, `isMilieuNaturel`                                         | normalisation mer/lac/piscine/fosse                                                                     |
+| `src/domain/aptitudes.ts`                     | `getPalType`                                                               | priorité baptême > formation > guidée > exploration                                                     |
+| `src/domain/fiche.ts`                         | `sortMembresForFiche`                                                      | ordre canonique + serre-file                                                                            |
+| `src/domain/questions.ts`, `checklist.ts`     | filtrage milieu / phase                                                    | items conditionnels piscine/fosse/mer                                                                   |
 | Dive lifecycle                                | transitions prepared → in_progress → archived                              | refus rétrograde, auto-save flush                                                                       |
 | Home buckets                                  | groupement par statut + tri                                                | ordre date, pending Drive                                                                               |
 | `src/offline/*` (synchro terrain)             | `recoverInflight`, `nextWakeMs`, `listWithFallback`, `purgeSyncedClubData` | `tests/sync-terrain.test.js`                                                                            |
-| `src/domain/paliers.js`, `fiche/fin-rules.js` | `formatPaliers`, bornes de saisie                                          | `tests/paliers.test.js` (fixtures `tests/fixtures/paliers.json` partagées avec PHPUnit)                 |
-| `src/api/drive-preference.js`                 | copie Drive facultative                                                    | `tests/drive-preference.test.js`                                                                        |
+| `src/domain/paliers.ts`, `fiche/fin-rules.ts` | `formatPaliers`, bornes de saisie                                          | `tests/paliers.test.js` (fixtures `tests/fixtures/paliers.json` partagées avec PHPUnit)                 |
+| `src/api/drive-preference.ts`                 | copie Drive facultative                                                    | `tests/drive-preference.test.js`                                                                        |
 
 ## Backend PHP (Sprint 2)
 
@@ -191,6 +191,6 @@ réponses vides. Vérifie :
 
 - Composants React rendus (DOM) hors E2E : pas de tests unitaires DOM-level
   (le smoke test local couvre le rendu des étapes 1 → 5).
-- Logique CRUD palanquée dans `src/screens/screen-palanquees.jsx` (addToPal, setAptitude…)
+- Logique CRUD palanquée dans `src/screens/screen-palanquees.tsx` (addToPal, setAptitude…)
   — testée indirectement via validatePal.
 - Backend : intégration HTTP complète (nécessite stub PDO ou DB de test).

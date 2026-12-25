@@ -6,10 +6,10 @@
 // globaux (window, localStorage, fetch, CustomEvent…) au moment de l'appel.
 
 import { randomUUID } from 'node:crypto';
-import { createOfflineStore } from '../../src/offline/offline-store.js';
-import { createOutbox } from '../../src/offline/outbox.js';
-import { createSync } from '../../src/offline/sync.js';
-import { decorateApiForOffline } from '../../src/offline/offline-api.js';
+import { createOfflineStore } from '../../src/offline/offline-store.ts';
+import { createOutbox } from '../../src/offline/outbox.ts';
+import { createSync } from '../../src/offline/sync.ts';
+import { decorateApiForOffline } from '../../src/offline/offline-api.ts';
 
 // Shim localStorage minimaliste.
 export function makeLocalStorage() {

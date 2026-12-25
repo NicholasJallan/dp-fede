@@ -3,7 +3,7 @@
 import { test, describe } from 'node:test';
 import assert from 'node:assert/strict';
 
-// Reproduit la logique de split/tri de screen-home.jsx (pure function)
+// Reproduit la logique de split/tri de screen-home.tsx (pure function)
 function splitAndSort(dives) {
   const inProgress = dives
     .filter((d) => d.status === 'in_progress')

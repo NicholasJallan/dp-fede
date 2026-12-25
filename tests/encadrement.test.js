@@ -1,4 +1,4 @@
-// Niveau encadrant selon le cadre (associatif / SCA) : src/domain/encadrement.js.
+// Niveau encadrant selon le cadre (associatif / SCA) : src/domain/encadrement.ts.
 // Mêmes cas que backend/tests-php/EncadrementTest.php.
 
 import { test } from 'node:test';
@@ -10,8 +10,8 @@ import {
   dpDiplomeProRequis,
   encadrantLevel,
   isCadrePro,
-} from '../src/domain/encadrement.js';
-import { diplomeProHint, diverToForm } from '../src/components/diver-payload.js';
+} from '../src/domain/encadrement.ts';
+import { diplomeProHint, diverToForm } from '../src/components/diver-payload.ts';
 
 const CASES = [
   // [niveau_encadrant, diplome_pro, associatif, pro, libellé]

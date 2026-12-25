@@ -1,8 +1,8 @@
-// Tests unitaires — timeout de requête HTTP (src/api/fetch-timeout.js)
+// Tests unitaires — timeout de requête HTTP (src/api/fetch-timeout.ts)
 
 import { test, describe } from 'node:test';
 import assert from 'node:assert/strict';
-import { REQUEST_TIMEOUT_MS, timeoutSignal } from '../src/api/fetch-timeout.js';
+import { REQUEST_TIMEOUT_MS, timeoutSignal } from '../src/api/fetch-timeout.ts';
 
 describe('fetch-timeout — REQUEST_TIMEOUT_MS', () => {
   test('vaut 20 000 ms (20 s)', () => {

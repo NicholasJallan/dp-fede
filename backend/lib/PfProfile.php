@@ -6,7 +6,7 @@ declare(strict_types=1);
  * (loi du pays n° 2017-44, arrêté n° 199 CM) : aptitudes PE/PA, mélanges et
  * fonctions ENS/GP/DP. Déduits des champs FFESSM par les annexes I, II, III,
  * VII, VIII et IX ; la saisie du DP (`pf`) prime (art. LP 13).
- * Portage de src/domain/pf/pf-profile.js : cas communs dans
+ * Portage de src/domain/pf/pf-profile.ts : cas communs dans
  * tests/fixtures/pf-equivalences.json (PfProfileTest, tests/pf-profile.test.js).
  */
 final class PfProfile

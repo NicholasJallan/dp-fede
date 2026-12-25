@@ -9,7 +9,7 @@ use PHPUnit\Framework\TestCase;
 /**
  * Check-list Polynésie française (arrêté n° 199 CM) — mêmes scénarios que
  * tests/checklist-pf.test.js (tests/fixtures/checklist-pf.json, items visibles
- * calculés par pf-checklist.js).
+ * calculés par pf-checklist.ts).
  */
 final class PfChecklistRulesTest extends TestCase
 {

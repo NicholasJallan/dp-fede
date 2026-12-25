@@ -2,7 +2,7 @@
 // Chargé avant Google Identity Services et Google Maps.
 
 // --- Thème Soleil / Nuit : appliqué avant le premier rendu (pas de flash) ---
-// Choix explicite mémorisé par la bascule de la barre haute (src/app/hooks/use-theme.js) ;
+// Choix explicite mémorisé par la bascule de la barre haute (src/app/hooks/use-theme.ts) ;
 // sans choix, la préférence système (prefers-color-scheme) s'applique via le CSS.
 (function () {
   try {

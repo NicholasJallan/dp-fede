@@ -5,8 +5,8 @@
 import { test, describe } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { formatPaliers, initialPaliers, paliersDone, paliersTotal, PALIER_DEPTHS } from '../src/domain/index.js';
-import { applyPalier, applyConfort, applyDuree } from '../src/screens/fiche/fin-rules.js';
+import { formatPaliers, initialPaliers, paliersDone, paliersTotal, PALIER_DEPTHS } from '../src/domain/index.ts';
+import { applyPalier, applyConfort, applyDuree } from '../src/screens/fiche/fin-rules.ts';
 
 const fixtures = JSON.parse(readFileSync(new URL('./fixtures/paliers.json', import.meta.url), 'utf8'));
 

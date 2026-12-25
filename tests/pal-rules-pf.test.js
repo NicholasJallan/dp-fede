@@ -7,7 +7,7 @@
 import { test, describe } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { validatePalPf } from '../src/domain/pf/pf-rules.js';
+import { validatePalPf } from '../src/domain/pf/pf-rules.ts';
 import win from './setup.js';
 
 const fixtures = JSON.parse(readFileSync(new URL('./fixtures/pal-rules-pf.json', import.meta.url), 'utf8'));
@@ -36,7 +36,7 @@ function buildCase(c) {
 const codes = (issues, tone) => [...new Set(issues.filter((i) => i.tone === tone).map((i) => i.code))].sort();
 
 describe('validatePalPf — export du domaine', () => {
-  test('validatePalPf est exporté par src/domain/index.js via setup.js', () => {
+  test('validatePalPf est exporté par src/domain/index.ts via setup.js', () => {
     assert.equal(typeof win.validatePalPf, 'function');
   });
 });

@@ -1,11 +1,11 @@
-// Tests — client API (src/api/api.js) : en-tête X-DP-Club sur toutes les
+// Tests — client API (src/api/api.ts) : en-tête X-DP-Club sur toutes les
 // requêtes métier, 403 CLUB_NOT_MEMBER signalé pour resynchroniser le club.
 
 import { test, describe, beforeEach } from 'node:test';
 import assert from 'node:assert/strict';
 import { createWindow, installGlobals } from './helpers/offline-harness.js';
-import { api } from '../src/api/api.js';
-import { setCurrentClubId } from '../src/api/club-header.js';
+import { api } from '../src/api/api.ts';
+import { setCurrentClubId } from '../src/api/club-header.ts';
 
 const CLUB_A = 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa';
 

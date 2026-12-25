@@ -45,24 +45,24 @@ Dates en ISO 8601.
 ### Revue de code du 25/10/2026 — numéro d'urgence
 
 - Numéro d'urgence (bouton URGENCE, fiche, PDF) : il suit le pays du site, y compris après un changement de site (18 en France, 144 en Suisse, sinon numéro du club ou 112) ; il était figé à l'ouverture d'une nouvelle plongée, avant le choix du site (« 18 » sur un lac suisse). Modifiable dans la section Sécurité surface (`urgence_num`, `urgence_manuel`), retour au numéro du pays en un clic.
-- PDF de la fiche : numéros secondaires et canal VHF selon le pays et le milieu (`backend/lib/Emergency.php`, portage de `src/domain/emergency.js`, cas communs `tests/fixtures/emergency.json`) ; il affichait toujours le CROSS, même en lac.
+- PDF de la fiche : numéros secondaires et canal VHF selon le pays et le milieu (`backend/lib/Emergency.php`, portage de `src/domain/emergency.ts`, cas communs `tests/fixtures/emergency.json`) ; il affichait toujours le CROSS, même en lac.
 - Club sans numéro réglé : repli `112` (était `18`), y compris dans les PDF archivés (`DivePdf::clubProfile`, trouvé par la recette sur le Pi).
 - Check-list : encadrant sur recycleur en milieu naturel → système de secours indépendant du recycleur (A322-94), JS et PDF.
-- DP introuvable dans l'annuaire (pas encore chargé, supprimé) : l'ouverture du profil n'efface plus son nom ni sa qualification, et l'écran Palanquées ne ramène plus les nitrox / trimix à l'air (`src/app/dp-guards.js`).
+- DP introuvable dans l'annuaire (pas encore chargé, supprimé) : l'ouverture du profil n'efface plus son nom ni sa qualification, et l'écran Palanquées ne ramène plus les nitrox / trimix à l'air (`src/app/dp-guards.ts`).
 - Archivage d'une plongée (A322-72) : les règles bloquantes sont vérifiées sur l'état complet (corps + stocké) à chaque passage en `archived`, même si le PATCH ne porte que le statut ; la mise à l'eau (`in_progress`) n'est jamais refusée. PATCH et POST en transaction (`backend/lib/DiveService.php`), ligne verrouillée (`SELECT … FOR UPDATE`), `UPDATE` limité au club, `documents_status = 'pending'` posé avec le statut ; suppression limitée au club et refusée sur une plongée archivée dans la même instruction.
 - Sécurité applicative : `POST /api/auth/google` exige l'origine de l'application (login CSRF, 403 `ORIGIN_FORBIDDEN`) ; niveaux plongeur / encadrant validés (`DiverValidation`, 422 au lieu d'une erreur SQL 500) ; champ reçu en tableau → 422 au lieu d'une `TypeError` 500 (`Validate`) ; proxy SHOM : délais 3 s / 5 s (pool FPM), erreurs techniques masquées (journalisées), coordonnées 0 acceptées, `curl_close` (déprécié en PHP 8.5) retiré ; plongeurs inconnus d'une plongée archivée journalisés (`dive.unknown_divers`), sans refus.
 - Session : changement de compte → application remontée (plus de données de l'ancien compte dans l'onglet) ; échec de connexion Google affiché ; « Nouvelle plongée » : un double appui ne crée plus deux plongées, erreur affichée.
 - Hors ligne / réseau faible : délai maximal sur les requêtes (20 s, 90 s pour PDF / CSV, 60 s pour Drive) — un cycle de synchro ne reste plus bloqué ni un item « en cours » ; l'accueil et les archives gardent leur liste si un rafraîchissement échoue ; copie Drive idempotente (un nouvel essai ne crée plus de doublon de fiche).
 - Archivage refusé par le serveur : bouton « Revenir à la plongée pour corriger » (`api.dives.cancelArchive` retire le statut `archived` de la file, sinon la première sauvegarde automatique aurait archivé sans nouvelle confirmation).
 - Polices auto-hébergées (`public/fonts/`, SIL OFL) : plus de requête vers Google Fonts pour l'application (RGPD), polices disponibles hors ligne.
-- Outillage : `npm run typecheck` (TypeScript 7, fichiers `// @ts-check` : `src/domain/types.js` remis à jour — `melanges`, `nitrox` / `trimix`, `diverId`) et `composer phpstan` (PHPStan 2, niveau 5, `lib/` et `bin/`) en CI ; PHPUnit 13 ; `Json::ok` / `Json::abort` typés `never` ; enum `DiveStatus`. Refactorisation : profil, sites et fiche plongeur découpés, un seul composant `Field`.
+- Outillage : `npm run typecheck` (TypeScript 7, fichiers `// @ts-check` : `src/domain/types.ts` remis à jour — `melanges`, `nitrox` / `trimix`, `diverId`) et `composer phpstan` (PHPStan 2, niveau 5, `lib/` et `bin/`) en CI ; PHPUnit 13 ; `Json::ok` / `Json::abort` typés `never` ; enum `DiveStatus`. Refactorisation : profil, sites et fiche plongeur découpés, un seul composant `Field`.
 - RGPD : plongées archivées conservées 5 ans par défaut puis purgées (`archived_dives_years`, décision du 25/10/2026 ; 0 = jamais) ; la purge (comptes inactifs, clubs échus) n'est plus interrompue par un élément en échec (journalisé `purge.item_failed`).
 - Neuf règles sans aucun test couvertes par des cas partagés JS / PHP (`TX_PUBLIC`, `TX_ENCADRANT`, `EXTRA_NX`, `EXTRA_NOT_GP`, `GAS_NONE`, `BASSIN_BAPTEME`, `BASSIN_EFFECTIF`, `AUTO_ENCADREMENT`, `MEDICAL_MISSING`).
 
 ### Palanquées : gaz de déco, DTR, date de naissance (22/10/2026)
 
 - Nx > 40 % déclaré avec un autre gaz (air, Nx ≤ 40 %, trimix) = gaz de décompression : plus de contrôle de MOD (A322-92) sur ce gaz, seul le gaz fond est contrôlé (JS et PHP, `palGas`) ; champs « O₂ du gaz fond » / « O₂ du gaz de déco » (`o2` / `o2_deco`), affichés sur la fiche et le PDF ; anciennes saisies (O₂ > 40 % dans le champ unique) reportées en déco (`withDecoO2`).
-- DTR prévue proposée de nouveau par défaut : 1 min par tranche de 10 m entamée au minimum (`src/domain/dtr.js`), suit la profondeur tant que le DP ne l'a pas relevée.
+- DTR prévue proposée de nouveau par défaut : 1 min par tranche de 10 m entamée au minimum (`src/domain/dtr.ts`), suit la profondeur tant que le DP ne l'a pas relevée.
 - Code couleur par type de palanquée rétabli (PA autonomie sarcelle, PE guidée indigo, formation / baptême violet ; jamais rouge ni ambre, réservés aux blocages et alertes ; variantes Nuit) : cartes de l'écran Palanquées, cadrans d'exécution et rappel PA / PE / GP de l'accueil (légende ; carte GP en framboise, distincte de PE). Jetons `--c-pa` / `--c-pe` / `--c-form` / `--c-gp`, classes `kind-*` ; fiche imprimée et PDF inchangés (noir et blanc).
 - Date de naissance manquante : saisie rapide en popup dès l'ajout du plongeur en palanquée, ou depuis l'alerte (champ JJ/MM/AAAA au clavier numérique, âge affiché en direct).
 
@@ -78,7 +78,7 @@ Dates en ISO 8601.
 
 ### Conformité Code du sport (texte consolidé du 08/10/2026)
 
-- Moteur de règles réécrit à partir des annexes III-15 a à III-18 c (`src/domain/cds-tables.js`, `pal-rules.js`) et porté à l'identique en PHP ; 95 cas réglementaires partagés JS/PHP (`tests/fixtures/pal-rules.json`), revus de façon indépendante.
+- Moteur de règles réécrit à partir des annexes III-15 a à III-18 c (`src/domain/cds-tables.ts`, `pal-rules.ts`) et porté à l'identique en PHP ; 95 cas réglementaires partagés JS/PHP (`tests/fixtures/pal-rules.json`), revus de façon indépendante.
 - Situations auparavant autorisées à tort désormais bloquées : E1 avec 2 baptêmes, air > 60 m, trimix autonome à 6, âge minimal en autonomie, DP E1/E2 en fosse > 6 m, nitrox en formation, GP à 0-60 m, PpO₂ > 1,6 bar…
 - Blocages injustifiés levés : E1/E2 en milieu naturel, panachage d'aptitudes, PA en formation, exploration encadrée par un E sous DP N5, plongeur supplémentaire GP/P4.
 - DTR saisie par le DP (plus jamais calculée d'office) ; check-list complétée (A322-78/80/93/97) ; date de naissance et PTH-40.
@@ -125,7 +125,7 @@ Dates en ISO 8601.
 
 ### Fixed — Structures partagées
 
-- **`React is not defined` au démarrage** : `lib/net.js` (hors bundle) référence
+- **`React is not defined` au démarrage** : `lib/net.ts` (hors bundle) référence
   un `React` global que `build.js` avait cessé de fournir en supprimant les
   balises unpkg. Aucun composant ne montait, la page restait sur le fallback
   « Chargement impossible ». `app.jsx` réexpose `window.React`.
@@ -145,8 +145,8 @@ Dates en ISO 8601.
 
 ### Added — Sprint 3 (refactor + sécurité backend)
 
-- `lib/drive-upload.js` : helpers `driveGetOrCreateFolder` + `driveUploadFile`, partagés entre `ScreenArchive` et `finalizePendingDrive`.
-- `lib/use-auto-save.jsx` : hook React isolé pour l'auto-save debouncé (extrait d'`app.jsx`).
+- `lib/drive-upload.ts` : helpers `driveGetOrCreateFolder` + `driveUploadFile`, partagés entre `ScreenArchive` et `finalizePendingDrive`.
+- `lib/use-auto-save.tsx` : hook React isolé pour l'auto-save debouncé (extrait d'`app.jsx`).
 - `Auth::verifyGoogleToken` : vérification JWT RS256 locale via JWKS Google (cache APCu 6h), fallback `tokeninfo` si OpenSSL absent.
 - Rate-limit générique sur `/api/dives`, `/api/divers`, `/api/sites` (POST/PATCH/PUT/DELETE) : 120/min/IP.
 
@@ -159,17 +159,17 @@ Dates en ISO 8601.
 
 ### Added — Sprint 1 (quick wins)
 
-- `lib/google-drive.js` : `getDriveToken({ explicit, timeoutMs })` (cache-first, scope `drive.file`) + `getCsrfToken()`.
-- `lib/storage-keys.js` : `STORAGE_KEYS`, `COOKIE_KEYS`, `TTL` centralisés.
+- `lib/google-drive.ts` : `getDriveToken({ explicit, timeoutMs })` (cache-first, scope `drive.file`) + `getCsrfToken()`.
+- `lib/storage-keys.ts` : `STORAGE_KEYS`, `COOKIE_KEYS`, `TTL` centralisés.
 - SRI sur jsPDF 2.5.1 + html2canvas 1.4.1 dans `DP Assistant.html`.
 - 9 nouveaux tests `tests/google-drive.test.js`.
 
 ### Changed
 
-- `screen-home.jsx` : suppression de la **pré-autorisation Drive silencieuse au load**. Le token Drive n'est demandé qu'au clic « + Nouvelle plongée ». Économise une requête GIS pour 100 % des sessions admin / consultation.
-- `screen-archive.jsx` : `doArchive` + `finalizePendingDrive` utilisent désormais le helper centralisé `window.getDriveToken`. Suppression de ~70 lignes de duplication.
-- `api.js`, `lib/sync.js`, `lib/offline-api.js` : utilisent `window.getCsrfToken` au lieu de regex inline.
-- `auth-context.jsx`, `app.jsx` : clés `localStorage` via `STORAGE_KEYS`.
+- `screen-home.tsx` : suppression de la **pré-autorisation Drive silencieuse au load**. Le token Drive n'est demandé qu'au clic « + Nouvelle plongée ». Économise une requête GIS pour 100 % des sessions admin / consultation.
+- `screen-archive.tsx` : `doArchive` + `finalizePendingDrive` utilisent désormais le helper centralisé `window.getDriveToken`. Suppression de ~70 lignes de duplication.
+- `api.ts`, `lib/sync.ts`, `lib/offline-api.ts` : utilisent `window.getCsrfToken` au lieu de regex inline.
+- `auth-context.tsx`, `app.jsx` : clés `localStorage` via `STORAGE_KEYS`.
 - `TESTING.md` : compteur 120 → 185+ tests, nouvelles suites listées.
 
 ### Fixed

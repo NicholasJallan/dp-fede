@@ -3,7 +3,7 @@ declare(strict_types=1);
 
 /**
  * Numéros d'urgence de la fiche de sécurité (plan de secours, A322-78).
- * Portage de src/domain/emergency.js : cas communs dans
+ * Portage de src/domain/emergency.ts : cas communs dans
  * tests/fixtures/emergency.json (EmergencyTest, tests/emergency.test.js).
  */
 final class Emergency

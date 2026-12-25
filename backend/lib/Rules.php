@@ -4,8 +4,8 @@ declare(strict_types=1);
 /**
  * Règles métier FFESSM / Code du sport — validation des palanquées.
  *
- * Portage fidèle de lib/cds-tables.js (annexes III-15 a à III-18 c),
- * lib/pal-rules.js (moteur validatePal) et des helpers de data.js
+ * Portage fidèle de lib/cds-tables.ts (annexes III-15 a à III-18 c),
+ * lib/pal-rules.ts (moteur validatePal) et des helpers de data.js
  * (getMilieuType, getDiverAptitudes, getFormationBonusAptitudes,
  * aptitudeMaxDepth, getDpMaxDepth, getPalType).
  *
@@ -17,7 +17,7 @@ declare(strict_types=1);
  */
 class Rules
 {
-    // ── Tableaux réglementaires (lib/cds-tables.js) ─────────────────────────
+    // ── Tableaux réglementaires (lib/cds-tables.ts) ─────────────────────────
 
     public const ENS_LEVELS = ['E1', 'E2', 'E3', 'E4'];
 
@@ -256,7 +256,7 @@ class Rules
         }));
     }
 
-    // ── Helpers d'aptitude (lib/pal-rules.js) ───────────────────────────────
+    // ── Helpers d'aptitude (lib/pal-rules.ts) ───────────────────────────────
 
     /** Niveau enseignant le plus élevé parmi les membres ('E1'..'E4' ou null). */
     public static function getMaxEnsLevel(array $membres): ?string

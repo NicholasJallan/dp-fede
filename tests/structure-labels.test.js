@@ -1,13 +1,13 @@
-// Tests métier — libellés de juridiction et types de structure par juridiction (src/domain/levels.js)
+// Tests métier — libellés de juridiction et types de structure par juridiction (src/domain/levels.ts)
 
 import { test, describe } from 'node:test';
 import assert from 'node:assert/strict';
 
-import { STRUCTURE_LABELS, JURISDICTION_LABELS, structureLabels, structureLabel } from '../src/domain/levels.js';
+import { STRUCTURE_LABELS, JURISDICTION_LABELS, structureLabels, structureLabel } from '../src/domain/levels.ts';
 
 import win from './setup.js';
 
-describe('Exporté par src/domain/index.js via setup.js', () => {
+describe('Exporté par src/domain/index.ts via setup.js', () => {
   test('Exports disponibles sur l’objet global de test', () => {
     assert.equal(typeof win.structureLabels, 'function');
     assert.equal(typeof win.structureLabel, 'function');

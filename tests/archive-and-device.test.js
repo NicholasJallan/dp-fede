@@ -4,11 +4,11 @@
 import { test, describe, beforeEach } from 'node:test';
 import assert from 'node:assert/strict';
 import { bootOffline } from './helpers/offline-harness.js';
-import { canRegenerateDocuments } from '../src/club/documents.js';
-import { autoSaveAction, flushAction, buildAutoSavePatch } from '../src/offline/auto-save-policy.js';
-import { handleClubNotMember } from '../src/club/membership-lost.js';
-import { purgeLocalData, hasLocalData, wipeDeviceData } from '../src/auth/local-data.js';
-import { getCurrentClubId, setCurrentClubId } from '../src/api/club-header.js';
+import { canRegenerateDocuments } from '../src/club/documents.ts';
+import { autoSaveAction, flushAction, buildAutoSavePatch } from '../src/offline/auto-save-policy.ts';
+import { handleClubNotMember } from '../src/club/membership-lost.ts';
+import { purgeLocalData, hasLocalData, wipeDeviceData } from '../src/auth/local-data.ts';
+import { getCurrentClubId, setCurrentClubId } from '../src/api/club-header.ts';
 
 const CLUB_A = 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa';
 const CLUB_B = 'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb';

@@ -4,7 +4,7 @@ Règles réglementaires appliquées par l'outil, telles qu'elles sont codées.
 
 **Source** : Code du sport, articles A322-71 à A322-101 et annexes III-14 a à III-18 c. Vérification faite sur le texte consolidé du **08/10/2026** (arrêtés des 17/10/2025 et 24/11/2025 inclus).
 
-**Date de référence** : `REGLEMENTATION` (`src/domain/reglementation.js`), affichée sur la fiche et l'écran compte.
+**Date de référence** : `REGLEMENTATION` (`src/domain/reglementation.ts`), affichée sur la fiche et l'écran compte.
 
 > **Outil d'aide à la décision.** Il ne remplace pas la responsabilité du directeur de plongée (A322-72).
 
@@ -12,9 +12,9 @@ Règles réglementaires appliquées par l'outil, telles qu'elles sont codées.
 
 | Élément                                                                     | Fichier                         |
 | --------------------------------------------------------------------------- | ------------------------------- |
-| Tableaux des annexes (données pures)                                        | `src/domain/cds-tables.js`      |
-| Moteur de validation (`validatePal`)                                        | `src/domain/pal-rules.js`       |
-| Aptitudes d'un plongeur, profondeurs, type de palanquée                     | `src/domain/aptitudes.js`       |
+| Tableaux des annexes (données pures)                                        | `src/domain/cds-tables.ts`      |
+| Moteur de validation (`validatePal`)                                        | `src/domain/pal-rules.ts`       |
+| Aptitudes d'un plongeur, profondeurs, type de palanquée                     | `src/domain/aptitudes.ts`       |
 | Portage serveur (comportement identique)                                    | `backend/lib/Rules.php`         |
 | **Cas réglementaires partagés JS + PHP** (124 cas, chacun avec son article) | `tests/fixtures/pal-rules.json` |
 
@@ -229,7 +229,7 @@ DESJEPS. Le BPJEPS figure en GP, E1 et E2 de III-15 b, jamais en III-15 a.
 
 Le DP doit en outre justifier PN-C au nitrox et PTH-120 au trimix (A322-72).
 
-**Niveau retenu selon le cadre** (`src/domain/encadrement.js`). Le niveau
+**Niveau retenu selon le cadre** (`src/domain/encadrement.ts`). Le niveau
 encadrant de l'annuaire porte les prérogatives fédérales (MF1 = E3, MF2 /
 BEPPA = E4), valables en club associatif. Le diplôme d'État (III-15 b) donne
 son propre niveau : BPJEPS = E2 (enseignement 0–20 m, exploration 0–40 m,
@@ -275,7 +275,7 @@ Codes : `DP_QUAL_MILIEU`, `DP_MODE`, `DP_GAS`, `DP_DEPTH`, `DP_MISSING`, `DP_NOT
 
 ## 9. Check-list
 
-Items conditionnels de `CHECKLIST_RULES` (`src/domain/checklist.js`).
+Items conditionnels de `CHECKLIST_RULES` (`src/domain/checklist.ts`).
 
 **Phase 1 — préparation**
 

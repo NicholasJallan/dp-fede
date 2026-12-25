@@ -1,7 +1,7 @@
 <?php
 declare(strict_types=1);
 /**
- * Template PHP — Fiche de sécurité (port de FicheStatique depuis screen-archive.jsx).
+ * Template PHP — Fiche de sécurité (port de FicheStatique depuis screen-archive.tsx).
  * Variables attendues :
  *   $answers    array   Réponses session
  *   $palanquees array   Palanquées
@@ -117,7 +117,7 @@ $palMelange = function (array $p) use ($h): string {
     return $label;
 };
 
-// Type de palanquée écrit sous P1, P2… (miroir de TYPE_SHORT, fiche-document.jsx) :
+// Type de palanquée écrit sous P1, P2… (miroir de TYPE_SHORT, fiche-document.tsx) :
 // la teinte de ligne seule ne survit pas à une impression en noir et blanc.
 $typeShort = ['exploration' => 'Explo.', 'guidee' => 'Guidée', 'formation' => 'Form.', 'bapteme' => 'Bapt.'];
 

@@ -1,4 +1,4 @@
-// Tests pour src/api/google-drive.js — getDriveToken (cache + GIS mock) et
+// Tests pour src/api/google-drive.ts — getDriveToken (cache + GIS mock) et
 // getCsrfToken (lecture cookie).
 //
 // On simule un faux `window` global avec :
@@ -8,7 +8,7 @@
 
 import { test, describe } from 'node:test';
 import assert from 'node:assert/strict';
-import * as googleDrive from '../src/api/google-drive.js';
+import * as googleDrive from '../src/api/google-drive.ts';
 
 // Le module lit `window` (global) à l'appel : on installe le faux window
 // comme global et on y accroche les fonctions pour garder `win.xxx()`.

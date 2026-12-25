@@ -6,7 +6,7 @@ declare(strict_types=1);
  * (Polynésie française, loi du pays n° 2017-44, arrêté n° 199 CM). La
  * réglementation applicable est celle du LIEU : le pays du site prime, la
  * juridiction du club ne sert que de repli.
- * Portage de src/domain/jurisdiction.js : cas communs dans
+ * Portage de src/domain/jurisdiction.ts : cas communs dans
  * tests/fixtures/jurisdiction.json (JurisdictionTest, tests/jurisdiction.test.js).
  */
 final class Jurisdiction

@@ -1,4 +1,4 @@
-// Tests unitaires — fonctions d'interface Polynésie française (src/domain/pf/pf-ui.js)
+// Tests unitaires — fonctions d'interface Polynésie française (src/domain/pf/pf-ui.ts)
 
 import { test, describe } from 'node:test';
 import assert from 'node:assert/strict';
@@ -13,7 +13,7 @@ import {
   pfAvailableMelanges,
   pfIsDpCandidate,
   pfIsEnseignantRole,
-} from '../src/domain/pf/pf-ui.js';
+} from '../src/domain/pf/pf-ui.ts';
 
 describe('pfRolesFor — rôles sélectionnables pour un plongeur', () => {
   test('plongeur sans aucune aptitude → Baptême et Débutant', () => {

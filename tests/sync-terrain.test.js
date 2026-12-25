@@ -10,7 +10,7 @@
 import { test, describe, beforeEach } from 'node:test';
 import assert from 'node:assert/strict';
 import { bootOffline, loadOfflineApi } from './helpers/offline-harness.js';
-import { bindLocalDataToClub } from '../src/offline/club-scope.js';
+import { bindLocalDataToClub } from '../src/offline/club-scope.ts';
 
 let win;
 

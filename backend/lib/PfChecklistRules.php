@@ -3,7 +3,7 @@ declare(strict_types=1);
 
 /**
  * Check-list de la Polynésie française (arrêté n° 199 CM) — portage de
- * src/domain/pf/pf-checklist.js (mêmes identifiants et textes, dans le même
+ * src/domain/pf/pf-checklist.ts (mêmes identifiants et textes, dans le même
  * ordre ; tests/checklist-pf.test.js et tests/fixtures/checklist-pf.json,
  * rejoués par PfChecklistRulesTest). Conditions : ChecklistRules::matches.
  */

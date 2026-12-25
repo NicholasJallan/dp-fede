@@ -3,7 +3,7 @@ declare(strict_types=1);
 
 /**
  * Plongée commencée : dès la première mise à l'eau, la fiche de sécurité va
- * jusqu'à l'archivage (A322-72). Miroir client : src/offline/dive-safety.js.
+ * jusqu'à l'archivage (A322-72). Miroir client : src/offline/dive-safety.ts.
  */
 final class DiveSafety
 {

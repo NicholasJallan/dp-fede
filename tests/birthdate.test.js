@@ -1,8 +1,8 @@
-// Tests — saisie rapide de la date de naissance (src/screens/palanquees/birthdate.js)
+// Tests — saisie rapide de la date de naissance (src/screens/palanquees/birthdate.ts)
 
 import { test, describe } from 'node:test';
 import assert from 'node:assert/strict';
-import { maskBirthdate, parseBirthdate } from '../src/screens/palanquees/birthdate.js';
+import { maskBirthdate, parseBirthdate } from '../src/screens/palanquees/birthdate.ts';
 
 const TODAY = new Date(2026, 9, 22);
 

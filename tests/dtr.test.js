@@ -1,4 +1,4 @@
-// Tests métier — DTR prévue par défaut (src/domain/dtr.js)
+// Tests métier — DTR prévue par défaut (src/domain/dtr.ts)
 
 import { test, describe } from 'node:test';
 import assert from 'node:assert/strict';

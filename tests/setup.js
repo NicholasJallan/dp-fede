@@ -4,7 +4,7 @@
 // L'objet par défaut regroupe tous les exports pour que les tests puissent
 // déstructurer ce dont ils ont besoin (`const { validatePal } = win;`).
 
-import * as domain from '../src/domain/index.js';
+import * as domain from '../src/domain/index.ts';
 
 const win = { ...domain };
 

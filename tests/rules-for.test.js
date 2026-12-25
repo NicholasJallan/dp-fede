@@ -1,9 +1,9 @@
-// Tests métier — dispatcher de règles selon la juridiction (src/domain/rules-for.js)
+// Tests métier — dispatcher de règles selon la juridiction (src/domain/rules-for.ts)
 
 import { test, describe } from 'node:test';
 import assert from 'node:assert/strict';
 
-import { rulesFor } from '../src/domain/rules-for.js';
+import { rulesFor } from '../src/domain/rules-for.ts';
 import {
   validatePal,
   validatePalPf,
@@ -12,7 +12,7 @@ import {
   computePalHardLimit,
   CHECKLIST_RULES,
   PF_CHECKLIST_RULES,
-} from '../src/domain/index.js';
+} from '../src/domain/index.ts';
 
 import win from './setup.js';
 
@@ -28,7 +28,7 @@ const COMMON_INTERFACE_KEYS = [
 ];
 
 describe('rulesFor — dispatcher de règles (Lot 2d)', () => {
-  test('Exporté par src/domain/index.js via setup.js', () => {
+  test('Exporté par src/domain/index.ts via setup.js', () => {
     assert.equal(typeof win.rulesFor, 'function');
   });
 

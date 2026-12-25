@@ -8,7 +8,7 @@
 import { test, describe, beforeEach } from 'node:test';
 import assert from 'node:assert/strict';
 import { bootOffline, HARNESS_CLUB } from './helpers/offline-harness.js';
-import { isIdempotentConflict } from '../src/offline/sync.js';
+import { isIdempotentConflict } from '../src/offline/sync.ts';
 
 const CLUB_B = 'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb';
 const CU = '44444444-4444-4444-8444-444444444444';

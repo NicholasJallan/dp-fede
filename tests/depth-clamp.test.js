@@ -1,4 +1,4 @@
-// Tests métier — computePalHardLimit et clampProfMax (src/domain/depth-clamp.js)
+// Tests métier — computePalHardLimit et clampProfMax (src/domain/depth-clamp.ts)
 
 import { test, describe } from 'node:test';
 import assert from 'node:assert/strict';

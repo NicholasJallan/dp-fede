@@ -1,4 +1,4 @@
-// Tests — annuaire des clubs (src/club/directory.js) : normalisation commune
+// Tests — annuaire des clubs (src/club/directory.ts) : normalisation commune
 // avec le serveur (tests/fixtures/club-identity.json ↔ ClubDirectoryTest),
 // recherche, pré-contrôle d'unicité, payload de création, demandes.
 
@@ -18,7 +18,7 @@ import {
   membershipState,
   requesterName,
   JOIN_STATUS_LABELS,
-} from '../src/club/directory.js';
+} from '../src/club/directory.ts';
 
 const fixture = JSON.parse(readFileSync(new URL('./fixtures/club-identity.json', import.meta.url), 'utf8'));
 

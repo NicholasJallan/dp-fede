@@ -3,7 +3,7 @@ declare(strict_types=1);
 
 /**
  * Niveau d'encadrement selon le cadre de la plongée — portage de
- * src/domain/encadrement.js.
+ * src/domain/encadrement.ts.
  *
  * niveau_encadrant = prérogatives fédérales (cadre associatif : MF1 = E3,
  * MF2 / BEPPA = E4) ; diplôme pro (qualifs.diplome) = prérogatives d'État

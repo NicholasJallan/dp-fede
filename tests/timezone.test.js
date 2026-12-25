@@ -12,8 +12,8 @@ describe('fuseau horaire — décalage UTC négatif (Pacific/Tahiti)', () => {
   test('ageAt et validité certificat médical (FR + PF) sous TZ=Pacific/Tahiti', () => {
     const script = `
       import assert from 'node:assert/strict';
-      import { ageAt } from './src/domain/pal-helpers.js';
-      import { validatePal, validatePalPf } from './src/domain/index.js';
+      import { ageAt } from './src/domain/pal-helpers.ts';
+      import { validatePal, validatePalPf } from './src/domain/index.ts';
 
       // 1. ageAt ne vieillit pas prématurément la veille de l'anniversaire à Tahiti (UTC-10)
       const age = ageAt('2008-06-02', new Date(2026, 5, 1, 10));

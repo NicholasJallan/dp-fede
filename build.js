@@ -3,8 +3,8 @@
 //         node build.js --watch   → dev watch mode
 //
 // Entrées :
-//   src/app/main.jsx        → dist/app.js + dist/chunks/*.js (modules ES ; écrans
-//                             d'administration chargés à part, src/app/lazy-screens.js)
+//   src/app/main.tsx        → dist/app.js + dist/chunks/*.js (modules ES ; écrans
+//                             d'administration chargés à part, src/app/lazy-screens.ts)
 //   src/styles/styles.css   → dist/styles.css
 //   index.html              → dist/index.html (template copié tel quel)
 //   public/**               → dist/**         (icônes, manifest, sw.js, inline-boot.js)
@@ -90,7 +90,7 @@ const shared = {
 
 const jsOptions = {
   ...shared,
-  entryPoints: [path.join(ROOT, 'src/app/main.jsx')],
+  entryPoints: [path.join(ROOT, 'src/app/main.tsx')],
   target: 'es2020',
   loader: { '.jsx': 'jsx', '.js': 'jsx' },
   outdir: DIST,

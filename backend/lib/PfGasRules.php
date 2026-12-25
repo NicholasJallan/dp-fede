@@ -4,7 +4,7 @@ declare(strict_types=1);
 /**
  * Polynésie française : plongée à l'oxygène et aux mélanges autres que l'air
  * (arrêté n° 199 CM, art. 27 à 37, annexes V, VI, XII à XV).
- * Portage de src/domain/pf/pf-gas-rules.js ; appelé par PfRules avec le
+ * Portage de src/domain/pf/pf-gas-rules.ts ; appelé par PfRules avec le
  * contexte de la palanquée et le collecteur d'issues.
  */
 final class PfGasRules

@@ -4,9 +4,9 @@
 
 import { test, describe } from 'node:test';
 import assert from 'node:assert/strict';
-import { can, PERMISSIONS, ROLES, roleLabel, describeApiError } from '../src/club/permissions.js';
-import { seasonLabel, seasonRange, isSeason, ageOn, isMinor, seasonChoices } from '../src/club/season.js';
-import { summarizeAlerts, groupAlertsByDiver, describeAlert, alertTone, alertsSentence } from '../src/club/alerts.js';
+import { can, PERMISSIONS, ROLES, roleLabel, describeApiError } from '../src/club/permissions.ts';
+import { seasonLabel, seasonRange, isSeason, ageOn, isMinor, seasonChoices } from '../src/club/season.ts';
+import { summarizeAlerts, groupAlertsByDiver, describeAlert, alertTone, alertsSentence } from '../src/club/alerts.ts';
 import {
   importRows,
   summarizeImport,
@@ -15,11 +15,11 @@ import {
   describeFormat,
   checkImportFile,
   fieldLabel,
-} from '../src/club/import-report.js';
-import { isDeleteConfirmed, describeDeletion, describeAccountDeletionError } from '../src/club/deletion.js';
-import { parseInvitationHash } from '../src/club/invitation.js';
-import { diverToForm, formToPayload, emptyDiver, sourceLabel } from '../src/components/diver-payload.js';
-import { filenameFromDisposition } from '../src/api/download.js';
+} from '../src/club/import-report.ts';
+import { isDeleteConfirmed, describeDeletion, describeAccountDeletionError } from '../src/club/deletion.ts';
+import { parseInvitationHash } from '../src/club/invitation.ts';
+import { diverToForm, formToPayload, emptyDiver, sourceLabel } from '../src/components/diver-payload.ts';
+import { filenameFromDisposition } from '../src/api/download.ts';
 
 describe('droits par rôle (matrice docs/api-club.md)', () => {
   const expect = {

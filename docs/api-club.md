@@ -30,7 +30,7 @@ compte a été supprimé). Chaque requête authentifiée est résolue dans un cl
 
 1. en-tête **`X-DP-Club: <club_id>`** s'il est présent (l'utilisateur doit en
    être membre, sinon `403 CLUB_NOT_MEMBER` ; en-tête mal formé : `400`). Le
-   front l'envoie sur **toutes** les requêtes métier (`src/api/api.js`) et sur
+   front l'envoie sur **toutes** les requêtes métier (`src/api/api.ts`) et sur
    chaque écriture rejouée par l'outbox avec le club de sa mise en file : une
    écriture saisie pour le club A reste dans le club A même si l'utilisateur
    change de club avant la synchronisation. Exceptions : `/api/auth/*` et
@@ -127,7 +127,7 @@ client ancien n'efface donc pas une donnée importée) ; `null` ou `""` l'efface
 
 Une plongée est **commencée** dès la première mise à l'eau (`status`
 `in_progress` ou `archived`, `started_at`, ou une heure dans
-`render_state.heuresDebut`) : `DiveSafety::hasStarted` ↔ `src/offline/dive-safety.js`.
+`render_state.heuresDebut`) : `DiveSafety::hasStarted` ↔ `src/offline/dive-safety.ts`.
 
 - `DELETE` → `422 DIVE_STARTED` ; `DELETE /api/club` et `DELETE /api/account`
   → `409 DIVES_IN_PROGRESS` tant qu'une plongée est en cours. La base refuse
@@ -228,7 +228,7 @@ casse ni accents (« Bulles » = « bullés ») ; les valeurs vides ne sont pas
 contrôlées (club personnel pas encore renseigné) ; un club supprimé libère
 ses valeurs. Normalisation à l'écriture : nom sans espaces superflus,
 numéros sans espaces, points, tirets ni `/`, en majuscules
-(`Club::normalizeName` / `normalizeIdentifier` ↔ `src/club/directory.js`,
+(`Club::normalizeName` / `normalizeIdentifier` ↔ `src/club/directory.ts`,
 fixture `tests/fixtures/club-identity.json`). Index `UNIQUE` sur colonnes
 générées (migration 014) contre les créations simultanées.
 
@@ -745,7 +745,7 @@ libellé.
 | 422  | `DIVE_STARTED`            | suppression d'une plongée commencée                                                                                            |
 | 422  | `ARCHIVED_IMMUTABLE`      | modification d'une plongée archivée (render_state, statut, suppression)                                                        |
 
-**Outbox hors-ligne** (`src/offline/sync.js`) : un `409` n'est compté comme
+**Outbox hors-ligne** (`src/offline/sync.ts`) : un `409` n'est compté comme
 succès (rejeu idempotent) que si la réponse porte `duplicate: true` ou le code
 d'idempotence réservé `ALREADY_APPLIED` ; tout autre `409` met l'action
 « à revoir » avec le message du serveur. `404`, `422` et `403` (hors CSRF /

@@ -4,7 +4,7 @@
 //   - App shell local (/, *.css, app.js, icônes) : cache-first, precache à l'install
 //   - CDN tiers (fonts.googleapis.com, fonts.gstatic.com) : cache-first runtime
 //   - /api/* : JAMAIS mis en cache par le SW (network-only). Le mode hors-ligne
-//     des données est assuré par IndexedDB (src/offline/offline-store.js), propre à
+//     des données est assuré par IndexedDB (src/offline/offline-store.ts), propre à
 //     l'utilisateur et purgé au logout. Un cache SW partagé servait des
 //     réponses périmées, voire celles d'un autre compte sur un appareil commun.
 //   - Reste : relais réseau explicite

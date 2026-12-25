@@ -1,10 +1,10 @@
-// Tests unitaires — gardes et propagation DP (src/app/dp-guards.js)
+// Tests unitaires — gardes et propagation DP (src/app/dp-guards.ts)
 
 import { test, describe } from 'node:test';
 import assert from 'node:assert/strict';
 
-import { dpAnswerFields, clampPalMelanges } from '../src/app/dp-guards.js';
-import { diverFullName } from '../src/components/format.js';
+import { dpAnswerFields, clampPalMelanges } from '../src/app/dp-guards.ts';
+import { diverFullName } from '../src/components/format.ts';
 
 describe('dpAnswerFields — propagation des informations du DP', () => {
   test('dpId vide, null ou undefined vide dp_qual et dp_nom', () => {

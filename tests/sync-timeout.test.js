@@ -1,9 +1,9 @@
-// Tests métier — timeout et robustesse du drain / pull dans sync.js
+// Tests métier — timeout et robustesse du drain / pull dans sync.ts
 
 import { test, describe, beforeEach, afterEach } from 'node:test';
 import assert from 'node:assert/strict';
 import { bootOffline } from './helpers/offline-harness.js';
-import { createSync } from '../src/offline/sync.js';
+import { createSync } from '../src/offline/sync.ts';
 
 let win;
 let originalFetch;

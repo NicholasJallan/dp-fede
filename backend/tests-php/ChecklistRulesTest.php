@@ -8,7 +8,7 @@ use PHPUnit\Framework\TestCase;
 
 /**
  * Check-list du PDF — mêmes scénarios que tests/checklist-php.test.js
- * (tests/fixtures/checklist.json, items visibles calculés par checklist.js).
+ * (tests/fixtures/checklist.json, items visibles calculés par checklist.ts).
  */
 final class ChecklistRulesTest extends TestCase
 {

@@ -3,7 +3,7 @@ declare(strict_types=1);
 
 /**
  * Règles applicables selon la juridiction de la plongée (portage de
- * src/domain/rules-for.js) : Code du sport (Rules) ou Polynésie française
+ * src/domain/rules-for.ts) : Code du sport (Rules) ou Polynésie française
  * (PfRules) ; toute autre valeur → Code du sport.
  */
 final class RulesFor

@@ -1,4 +1,4 @@
-// Tests unitaires — règles pures de saisie de la fiche plongeur (src/components/diver-form-rules.js)
+// Tests unitaires — règles pures de saisie de la fiche plongeur (src/components/diver-form-rules.ts)
 
 import { test, describe } from 'node:test';
 import assert from 'node:assert/strict';
@@ -13,7 +13,7 @@ import {
   NIVEAUX_PLONGEUR,
   NIVEAUX_ENCADRANT,
   TRIMIX_QUALS,
-} from '../src/components/diver-form-rules.js';
+} from '../src/components/diver-form-rules.ts';
 
 describe('diver-form-rules — constantes', () => {
   test('niveaux et qualifications exportés', () => {

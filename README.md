@@ -38,7 +38,7 @@ Profilage de la plongée, check-list conditionnelle, composition des palanquées
 | **Google Maps / Places API** | Sélecteur de carte pour les sites                                | JS Maps SDK      |
 
 > Tout le code applicatif est en modules ES sous `src/`, bundlé par esbuild
-> (`npm run build`, entrée `src/app/main.jsx`). `index.html` ne charge plus que
+> (`npm run build`, entrée `src/app/main.tsx`). `index.html` ne charge plus que
 > `inline-boot.js`, Google Identity Services, Google Maps et `app.js`.
 
 ### Backend
@@ -131,7 +131,7 @@ fichiers statiques dans `public/`. `dist/` (gitignoré) est produit par
 ```
 /
 ├── index.html                 ← Template HTML source (copié tel quel dans dist/)
-├── build.js                   ← esbuild : src/app/main.jsx → dist/app.js, styles, public/ → dist/
+├── build.js                   ← esbuild : src/app/main.tsx → dist/app.js, styles, public/ → dist/
 ├── public/                    ← Copié tel quel dans dist/
 │   ├── sw.js                  ← Service Worker (VERSION = hash du build)
 │   ├── inline-boot.js         ← Amorçage hors bundle (fallback, GOOGLE_CLIENT_ID, Maps, SW)
@@ -140,45 +140,45 @@ fichiers statiques dans `public/`. `dist/` (gitignoré) est produit par
 │
 ├── src/
 │   ├── app/                   ← Shell applicatif
-│   │   ├── main.jsx           ← Entrée du bundle : bootstrap() puis rendu React
-│   │   ├── bootstrap.js       ← net monitor → décoration offline d'api → sync.start()
-│   │   ├── App.jsx            ← Composition (providers, hooks, layout)
-│   │   ├── constants.js       ← STEPS, écrans admin, étapes prepare/execute
-│   │   ├── derive.js          ← Notes profil, palanquées bloquantes, progression
-│   │   ├── dive-content.js    ← Parsing du contenu d'une plongée, dates
+│   │   ├── main.tsx           ← Entrée du bundle : bootstrap() puis rendu React
+│   │   ├── bootstrap.ts       ← net monitor → décoration offline d'api → sync.start()
+│   │   ├── App.tsx            ← Composition (providers, hooks, layout)
+│   │   ├── constants.ts       ← STEPS, écrans admin, étapes prepare/execute
+│   │   ├── derive.ts          ← Notes profil, palanquées bloquantes, progression
+│   │   ├── dive-content.ts    ← Parsing du contenu d'une plongée, dates
 │   │   ├── hooks/             ← useDiveSession, useDiveActions, useDiveLifecycle,
 │   │   │                        useStepNavigation, useDirectory, useOutboxItems, useAuthExpired
 │   │   └── components/        ← Topbar, DiveStepper, AdminNav, SideSummary, FootNav,
 │   │                            UrgenceModal, ExecuteOverlays, ConfirmModals, ScreenRouter
-│   ├── screens/               ← Un fichier par écran (screen-*.jsx)
-│   │   ├── screen-home.jsx        ← Accueil — plongées préparées / en cours / archives
-│   │   ├── screen-login.jsx       ← Mire de connexion Google
-│   │   ├── screen-splash.jsx      ← Splash de bienvenue (une fois par session)
-│   │   ├── screen-profil.jsx      ← Étape 1 — Questionnaire profil de plongée
-│   │   ├── screen-palanquees.jsx  ← Étape 2 — Composition palanquées par aptitude
-│   │   ├── screen-checklist.jsx   ← Étape 3 — Check-list conditionnelle 2 phases
-│   │   ├── screen-fiche.jsx       ← Étape 4 — Fiche Art. A322-72 + suivi temps réel
-│   │   ├── screen-archive.jsx     ← Étape 5 — PDF serveur + archivage Google Drive
-│   │   ├── screen-archives.jsx    ← Historique
-│   │   ├── screen-account.jsx     ← Mon compte
-│   │   └── screen-admin-{divers,sites,users}.jsx ← Administration
-│   ├── components/            ← UI partagée : ui.jsx, cds-link.jsx, format.js,
-│   │                            sync-drawer.jsx, toast.jsx, error-boundary.jsx,
-│   │                            diver-form.jsx, components.jsx (ré-exports)
-│   ├── auth/                  ← auth-context.jsx (Google OAuth, session, offline), super-admin.js
+│   ├── screens/               ← Un fichier par écran (screen-*.tsx)
+│   │   ├── screen-home.tsx        ← Accueil — plongées préparées / en cours / archives
+│   │   ├── screen-login.tsx       ← Mire de connexion Google
+│   │   ├── screen-splash.tsx      ← Splash de bienvenue (une fois par session)
+│   │   ├── screen-profil.tsx      ← Étape 1 — Questionnaire profil de plongée
+│   │   ├── screen-palanquees.tsx  ← Étape 2 — Composition palanquées par aptitude
+│   │   ├── screen-checklist.tsx   ← Étape 3 — Check-list conditionnelle 2 phases
+│   │   ├── screen-fiche.tsx       ← Étape 4 — Fiche Art. A322-72 + suivi temps réel
+│   │   ├── screen-archive.tsx     ← Étape 5 — PDF serveur + archivage Google Drive
+│   │   ├── screen-archives.tsx    ← Historique
+│   │   ├── screen-account.tsx     ← Mon compte
+│   │   └── screen-admin-{divers,sites,users}.tsx ← Administration
+│   ├── components/            ← UI partagée : ui.tsx, cds-link.tsx, format.ts,
+│   │                            sync-drawer.tsx, toast.tsx, error-boundary.tsx,
+│   │                            diver-form.tsx, components.tsx (ré-exports)
+│   ├── auth/                  ← auth-context.tsx (Google OAuth, session, offline), super-admin.ts
 │   ├── domain/                ← Règles métier pures (sans React ni DOM, testées par node --test)
-│   │   ├── index.js           ← Point d'entrée (ré-exporte tout)
-│   │   ├── cds-tables.js      ← Tableaux des annexes III-15 a à III-18 c
-│   │   ├── pal-rules.js       ← validatePal (règles par annexe)
-│   │   ├── pal-helpers.js     ← rangs, qualifications, contexte de palanquée, derivePalMode
-│   │   ├── depth-clamp.js     ← computePalHardLimit, clampProfMax
-│   │   ├── aptitudes.js       ← APTITUDE_MAP, getDiverAptitudes, getDpMaxDepth, getPalType…
-│   │   ├── questions.js, checklist.js, conditions.js, milieu.js
-│   │   ├── levels.js, cds-articles.js, reglementation.js, fiche.js, emergency.js
-│   │   └── types.js           ← Typedefs JSDoc
-│   ├── offline/               ← net.js, uuid.js, offline-store.js, outbox.js, sync.js,
-│   │                            offline-api.js, use-online.jsx, use-auto-save.jsx
-│   ├── api/                   ← api.js (fetch + CSRF), google-drive.js, drive-upload.js, storage-keys.js
+│   │   ├── index.ts           ← Point d'entrée (ré-exporte tout)
+│   │   ├── cds-tables.ts      ← Tableaux des annexes III-15 a à III-18 c
+│   │   ├── pal-rules.ts       ← validatePal (règles par annexe)
+│   │   ├── pal-helpers.ts     ← rangs, qualifications, contexte de palanquée, derivePalMode
+│   │   ├── depth-clamp.ts     ← computePalHardLimit, clampProfMax
+│   │   ├── aptitudes.ts       ← APTITUDE_MAP, getDiverAptitudes, getDpMaxDepth, getPalType…
+│   │   ├── questions.ts, checklist.ts, conditions.ts, milieu.ts
+│   │   ├── levels.ts, cds-articles.ts, reglementation.ts, fiche.ts, emergency.ts
+│   │   └── types.ts           ← Types du domaine
+│   ├── offline/               ← net.ts, uuid.ts, offline-store.ts, outbox.ts, sync.ts,
+│   │                            offline-api.ts, use-online.tsx, use-auto-save.tsx
+│   ├── api/                   ← api.ts (fetch + CSRF), google-drive.ts, drive-upload.ts, storage-keys.ts
 │   └── styles/styles.css      ← Design system (custom properties, layout)
 │
 ├── tests/                     ← Tests unitaires (node --test, modules ES — voir TESTING.md)
@@ -191,7 +191,7 @@ fichiers statiques dans `public/`. `dist/` (gitignoré) est produit par
 
 ### State management (`src/app/`)
 
-Tout l'état de la plongée ouverte vit dans `useDiveSession` (`src/app/hooks/use-dive-session.js`), composé par `App.jsx`. Il est sauvegardé automatiquement (debounce 500 ms, `useAutoSave`) via `api.dives.update` → outbox → `PATCH /api/dives/:id`.
+Tout l'état de la plongée ouverte vit dans `useDiveSession` (`src/app/hooks/use-dive-session.ts`), composé par `App.tsx`. Il est sauvegardé automatiquement (debounce 500 ms, `useAutoSave`) via `api.dives.update` → outbox → `PATCH /api/dives/:id`.
 
 ```mermaid
 graph LR
@@ -218,26 +218,26 @@ graph LR
 
 ### Référentiels métier (`src/domain/`)
 
-Modules ES purs, importés par les écrans (`import { … } from '../domain/index.js'`)
+Modules ES purs, importés par les écrans (`import { … } from '../domain/index.ts'`)
 et par les tests Node.
 
 | Export                                                | Module            | Contenu                                                     |
 | ----------------------------------------------------- | ----------------- | ----------------------------------------------------------- |
-| `LEVELS`, `STRUCTURE_LABELS`                          | `levels.js`       | Libellés des niveaux (flag `canBeDP`) et types de structure |
-| `APTITUDE_MAP`                                        | `aptitudes.js`    | Mapping niveau → aptitudes `{mandatory[], optional[]}`      |
-| `getDiverAptitudes(diver, isExploration, palContext)` | `aptitudes.js`    | Aptitudes selon niveau + contexte                           |
-| `getDpMaxDepth(palType, dp)`                          | `aptitudes.js`    | Prof. max dirigée par le DP selon le type de palanquée      |
-| `getPalType(membres, mode)`                           | `aptitudes.js`    | `'bapteme'                                                  | 'formation' | 'guidee'  | 'exploration'` |
-| `getAvailableMelanges(dp)`                            | `aptitudes.js`    | Mélanges autorisés selon les qualifications du DP           |
-| `QUESTIONS`                                           | `questions.js`    | Sections du questionnaire, questions conditionnelles        |
-| `CHECKLIST_RULES`                                     | `checklist.js`    | 2 phases, items conditionnels (voir ci-dessous)             |
-| `matchCondition(when, answers)`                       | `conditions.js`   | Évalue une condition `when`                                 |
-| `getMilieuType(milieu)`, `isMilieuNaturel(milieu)`    | `milieu.js`       | Normalise → `'mer'                                          | 'lac'       | 'piscine' | 'fosse'`       |
-| `sortMembresForFiche(membres)`                        | `fiche.js`        | Tri encadrant → PE/PA → baptême, serre-file en fin          |
-| `CDS_ARTICLES`, `parseCdsRefs(text)`                  | `cds-articles.js` | Articles du Code du sport cités                             |
-| `getEmergencyInfo(paysCode, milieu)`                  | `emergency.js`    | Numéros d'urgence                                           |
-| `validatePal`, `derivePalMode`, `isBassinDerogation`… | `pal-rules.js`    | Validation d'une palanquée                                  |
-| `computePalHardLimit`, `clampProfMax`                 | `depth-clamp.js`  | Plafond de profondeur d'une palanquée                       |
+| `LEVELS`, `STRUCTURE_LABELS`                          | `levels.ts`       | Libellés des niveaux (flag `canBeDP`) et types de structure |
+| `APTITUDE_MAP`                                        | `aptitudes.ts`    | Mapping niveau → aptitudes `{mandatory[], optional[]}`      |
+| `getDiverAptitudes(diver, isExploration, palContext)` | `aptitudes.ts`    | Aptitudes selon niveau + contexte                           |
+| `getDpMaxDepth(palType, dp)`                          | `aptitudes.ts`    | Prof. max dirigée par le DP selon le type de palanquée      |
+| `getPalType(membres, mode)`                           | `aptitudes.ts`    | `'bapteme'                                                  | 'formation' | 'guidee'  | 'exploration'` |
+| `getAvailableMelanges(dp)`                            | `aptitudes.ts`    | Mélanges autorisés selon les qualifications du DP           |
+| `QUESTIONS`                                           | `questions.ts`    | Sections du questionnaire, questions conditionnelles        |
+| `CHECKLIST_RULES`                                     | `checklist.ts`    | 2 phases, items conditionnels (voir ci-dessous)             |
+| `matchCondition(when, answers)`                       | `conditions.ts`   | Évalue une condition `when`                                 |
+| `getMilieuType(milieu)`, `isMilieuNaturel(milieu)`    | `milieu.ts`       | Normalise → `'mer'                                          | 'lac'       | 'piscine' | 'fosse'`       |
+| `sortMembresForFiche(membres)`                        | `fiche.ts`        | Tri encadrant → PE/PA → baptême, serre-file en fin          |
+| `CDS_ARTICLES`, `parseCdsRefs(text)`                  | `cds-articles.ts` | Articles du Code du sport cités                             |
+| `getEmergencyInfo(paysCode, milieu)`                  | `emergency.ts`    | Numéros d'urgence                                           |
+| `validatePal`, `derivePalMode`, `isBassinDerogation`… | `pal-rules.ts`    | Validation d'une palanquée                                  |
+| `computePalHardLimit`, `clampProfMax`                 | `depth-clamp.ts`  | Plafond de profondeur d'une palanquée                       |
 
 #### Check-list conditionnelle
 

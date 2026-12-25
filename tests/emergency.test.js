@@ -1,4 +1,4 @@
-// Tests métier — numéros et résolutions d'urgence (src/domain/emergency.js)
+// Tests métier — numéros et résolutions d'urgence (src/domain/emergency.ts)
 
 import { test, describe } from 'node:test';
 import assert from 'node:assert/strict';

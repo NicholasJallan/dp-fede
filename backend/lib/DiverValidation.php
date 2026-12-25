@@ -4,7 +4,7 @@ declare(strict_types=1);
 /**
  * Fiche plongeur reçue du client (POST / PUT /api/divers) : erreurs de saisie,
  * liste vide si le corps est valide. Les niveaux sont ceux de
- * src/domain/levels.js ; une autre valeur alimenterait Rules sans sens
+ * src/domain/levels.ts ; une autre valeur alimenterait Rules sans sens
  * réglementaire (ou dépasserait la colonne : erreur SQL 500).
  */
 final class DiverValidation

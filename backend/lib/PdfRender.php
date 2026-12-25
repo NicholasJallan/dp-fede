@@ -81,7 +81,7 @@ CSS;
         return htmlspecialchars(self::toText($v), ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
     }
 
-    /** Paliers saisis par tranche de 3 m (miroir de src/domain/paliers.js). */
+    /** Paliers saisis par tranche de 3 m (miroir de src/domain/paliers.ts). */
     public const PALIER_DEPTHS = [9, 6, 3];
 
     /**

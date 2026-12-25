@@ -18,7 +18,7 @@ final class ErrorCodesTest extends TestCase
     private static function abortCalls(int $status): array
     {
         $calls = [];
-        foreach (array_merge(glob(self::DIR . '/routes/*.php'), glob(self::DIR . '/lib/*.php')) as $file) {
+        foreach ([...glob(self::DIR . '/lib/*.php'), ...glob(self::DIR . '/lib/*/*.php')] as $file) {
             $src = (string)file_get_contents($file);
             $offset = 0;
             while (($pos = strpos($src, "Json::abort({$status},", $offset)) !== false) {

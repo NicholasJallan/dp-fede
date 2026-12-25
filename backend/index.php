@@ -10,21 +10,15 @@ ini_set('log_errors', '1');
 // réglage, un test « non défini » ne s'appliquerait jamais.
 date_default_timezone_set('Europe/Paris');
 
-// Dépendances Composer (mPDF, php-jwt) — installées au déploiement par
-// `composer install --no-dev`. Sans elles, l'API démarre mais la génération
-// PDF échoue et la vérification JWT retombe sur l'endpoint tokeninfo.
-if (is_file(__DIR__ . '/vendor/autoload.php')) {
-    require_once __DIR__ . '/vendor/autoload.php';
-} else {
-    error_log('[dp-fede] vendor/autoload.php absent — exécuter composer install --no-dev');
+// Classes de lib/ (classmap) et dépendances (mPDF, php-jwt) : `composer install`,
+// exécuté à chaque déploiement.
+if (!is_file(__DIR__ . '/vendor/autoload.php')) {
+    error_log('[dp-fede] vendor/autoload.php absent : exécuter composer install --no-dev');
+    http_response_code(500);
+    header('Content-Type: application/json; charset=utf-8');
+    exit('{"ok":false,"error":"Erreur interne du serveur"}');
 }
-
-// Load libs
-foreach (['Config','Json','Db','Auth','Csrf','Validate','SyncHelpers','RateLimit','Log','Account',
-          'Club','ClubDirectory','ClubJoinRequest','ClubInvitation','ClubAlerts','ClubStats','Encadrement','LevelMapper','DiverImport','DiverImportPlan',
-          'DivePdf','DivePolicy','DiveSafety','DiveJournal','DiveStore','DiveDates','DiveRefusal','DiveStatus','DiveService','DiverValidation','DiveArchive','DriveSecrets','GoogleDrive','ClubDrive','ClubRetention'] as $cls) {
-    require_once __DIR__ . "/lib/{$cls}.php";
-}
+require_once __DIR__ . '/vendor/autoload.php';
 
 // Filet de sécurité : toute exception non gérée (base indisponible, schéma
 // non migré…) renvoie un JSON 500 générique et est journalisée côté serveur,
@@ -63,42 +57,10 @@ $method = $_SERVER['REQUEST_METHOD'];
 if ($method === 'HEAD') $method = 'GET';
 $path   = strtok($_SERVER['REQUEST_URI'] ?? '/', '?');
 
-// Rate-limit login attempts (15 min window, 10 essais/IP) — couvre les
-// tentatives de brute-force du callback OAuth.
-if ($method === 'POST' && $path === '/api/auth/google') {
-    RateLimit::hitOrAbort('login', 10, 900, 'Trop de tentatives. Réessayez dans 15 minutes.');
-}
+RequestLimits::apply($method, $path);
 
-// Rapports CSP : endpoint public (pas d'auth possible) → 30 rapports/min/IP.
-if ($method === 'POST' && $path === '/api/csp/report') {
-    RateLimit::hitOrAbort('csp', 30, 60, 'Trop de rapports CSP.');
-}
-
-// Proxys vers des API tierces (SHOM…) : chaque appel déclenche des requêtes
-// sortantes → 30/min/IP pour ne pas transformer le Pi en relais.
-if (strpos($path, '/api/proxy/') === 0) {
-    RateLimit::hitOrAbort('proxy', 30, 60, 'Trop de requêtes. Réessayez dans une minute.');
-}
-
-// Rate-limit écriture (POST/PATCH/DELETE) sur les ressources métier.
-// 120 mutations/min par IP — couvre largement un usage normal (auto-save
-// debouncé 500 ms + outbox drain ~3 items/s) mais coupe les abus.
-$writeMethods   = ['POST', 'PATCH', 'PUT', 'DELETE'];
-$writePathRoots = ['/api/dives', '/api/divers', '/api/sites', '/api/account', '/api/club', '/api/pdf'];
-if (in_array($method, $writeMethods, true)) {
-    foreach ($writePathRoots as $root) {
-        if (strpos($path, $root) === 0) {
-            RateLimit::hitOrAbort('write', 120, 60, 'Trop d\'écritures. Réessayez dans une minute.');
-            break;
-        }
-    }
-}
-
-// Router — load matching route file
-foreach (['auth','account','club-drive','club','clubs','divers','sites','users','dives','sync','pdf','proxy','csp'] as $r) {
-    $file = __DIR__ . "/routes/{$r}.php";
-    require $file;
-}
+$router = require __DIR__ . '/routes.php';
+$router->dispatch($method, $path, $_GET);
 
 Json::abort(404, 'Route introuvable');
 

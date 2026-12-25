@@ -1,12 +1,11 @@
-# Analyse statique (composer phpstan, lancée en CI). Les routes/ sont des
-# fichiers inclus par index.php ($method, $path, $user… viennent de son
-# contexte) : hors analyse, couvertes par php -l et les tests des services.
+# Analyse statique (composer phpstan, lancée en CI).
 parameters:
     level: 5
     paths:
         - lib
         - bin
         - index.php
+        - routes.php
     ignoreErrors:
         # Scripts CLI : $argv est fourni par PHP.
         -

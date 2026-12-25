@@ -338,4 +338,26 @@ class DiverImport
         if ($y < 1900 || $y > 2100 || !checkdate($mo, $d, $y)) return null;
         return sprintf('%04d-%02d-%02d', $y, $mo, $d);
     }
+
+    /**
+     * Normalise toutes les lignes lues.
+     *
+     * @param list<array{line:int, data:array<string,mixed>}> $records
+     * @return array{list<array{line:int, record:array<string,mixed>}>, list<array{line:int, errors:list<string>}>, list<array{line:int, message:string}>}
+     *         lignes valides, refusées, avertissements
+     */
+    public static function normalizeAll(array $records, string $source, DateTimeImmutable $today): array
+    {
+        $valid = $invalid = $warnings = [];
+        foreach ($records as ['line' => $line, 'data' => $data]) {
+            $n = self::normalize($data, $source, $today);
+            foreach ($n['warnings'] as $message) $warnings[] = ['line' => $line, 'message' => $message];
+            if ($n['record'] === null) {
+                $invalid[] = ['line' => $line, 'errors' => $n['errors']];
+            } else {
+                $valid[] = ['line' => $line, 'record' => $n['record']];
+            }
+        }
+        return [$valid, $invalid, $warnings];
+    }
 }

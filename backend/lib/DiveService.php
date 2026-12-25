@@ -470,7 +470,7 @@ final class DiveService
         return $row;
     }
 
-    /** qualifs JSON → listes nitrox / trimix (même lecture que routes/divers.php). */
+    /** qualifs JSON → listes nitrox / trimix (même lecture que DiverRecord::decode). */
     private static function withGasQualifs(array $row): array
     {
         $raw = json_decode($row['qualifs'] ?? '[]', true) ?? [];

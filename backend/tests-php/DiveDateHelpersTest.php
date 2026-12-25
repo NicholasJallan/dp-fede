@@ -7,7 +7,7 @@ use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 /**
- * Couvre parseDiveDateToMySql et normalizeDiveDate (routes/dives.php).
+ * Couvre DiveDates::toMysql et DiveDates::fromMysql.
  *
  * Ces helpers sont la frontière entre :
  *  - le format ISO utilisé par le front (YYYY-MM-DDTHH:mm)
@@ -21,7 +21,7 @@ final class DiveDateHelpersTest extends TestCase
     #[DataProvider('validIsoDates')]
     public function testParseIso(string $input, string $expectedMysql): void
     {
-        $this->assertSame($expectedMysql, \parseDiveDateToMySql($input));
+        $this->assertSame($expectedMysql, \DiveDates::toMysql($input));
     }
 
     public static function validIsoDates(): array
@@ -41,7 +41,7 @@ final class DiveDateHelpersTest extends TestCase
      */
     public function testParseDateOnlyKeepsDate(): void
     {
-        $result = \parseDiveDateToMySql('2026-06-12');
+        $result = \DiveDates::toMysql('2026-06-12');
         $this->assertNotNull($result);
         $this->assertStringStartsWith('2026-06-12 ', $result);
     }
@@ -52,8 +52,8 @@ final class DiveDateHelpersTest extends TestCase
         $prev = date_default_timezone_get();
         date_default_timezone_set('Europe/Paris');
         try {
-            $this->assertSame('2026-06-12 08:30:00', \parseDiveDateToMySql('2026-06-12T06:30:00.000Z'));
-            $this->assertSame('2026-06-12 08:30:00', \parseDiveDateToMySql('2026-06-12T08:30:00+02:00'));
+            $this->assertSame('2026-06-12 08:30:00', \DiveDates::toMysql('2026-06-12T06:30:00.000Z'));
+            $this->assertSame('2026-06-12 08:30:00', \DiveDates::toMysql('2026-06-12T08:30:00+02:00'));
         } finally {
             date_default_timezone_set($prev);
         }
@@ -61,47 +61,47 @@ final class DiveDateHelpersTest extends TestCase
 
     public function testParseEmptyReturnsNull(): void
     {
-        $this->assertNull(\parseDiveDateToMySql(''));
-        $this->assertNull(\parseDiveDateToMySql('   '));
+        $this->assertNull(\DiveDates::toMysql(''));
+        $this->assertNull(\DiveDates::toMysql('   '));
     }
 
     public function testParseGarbageReturnsNull(): void
     {
-        $this->assertNull(\parseDiveDateToMySql('not-a-date'));
-        $this->assertNull(\parseDiveDateToMySql('abc'));
+        $this->assertNull(\DiveDates::toMysql('not-a-date'));
+        $this->assertNull(\DiveDates::toMysql('abc'));
     }
 
     /**
      * Régression connue : createFromFormat PHP est permissif et normalise
      * les composantes hors-bornes (mois 13 → mois 1 année suivante).
-     * Documenté ici pour qu'un futur durcissement de parseDiveDateToMySql
+     * Documenté ici pour qu'un futur durcissement de DiveDates::toMysql
      * vienne aussi mettre à jour ce test.
      */
     public function testParseOverflowDateIsAcceptedByPhp(): void
     {
         // '2026-13-99' n'est PAS rejeté — PHP normalise vers ~ '2027-04-09'.
-        // Si on durcit parseDiveDateToMySql plus tard, ce test red-flaggue.
-        $result = \parseDiveDateToMySql('2026-13-99');
+        // Si on durcit DiveDates::toMysql plus tard, ce test red-flaggue.
+        $result = \DiveDates::toMysql('2026-13-99');
         $this->assertNotNull($result, 'PHP normalise hors-bornes — comportement actuel');
     }
 
     public function testNormalizeRoundTrip(): void
     {
         $iso  = '2026-06-12T08:30';
-        $sql  = \parseDiveDateToMySql($iso);
-        $back = \normalizeDiveDate($sql);
+        $sql  = \DiveDates::toMysql($iso);
+        $back = \DiveDates::fromMysql($sql);
         $this->assertSame($iso, $back);
     }
 
     public function testNormalizeNullReturnsNull(): void
     {
-        $this->assertNull(\normalizeDiveDate(null));
+        $this->assertNull(\DiveDates::fromMysql(null));
     }
 
     public function testNormalizeMalformedSqlReturnedAsIs(): void
     {
         // Si la valeur DB est corrompue (jamais censé arriver), on la renvoie
         // telle quelle plutôt que de crash : front affichera '—'.
-        $this->assertSame('garbage', \normalizeDiveDate('garbage'));
+        $this->assertSame('garbage', \DiveDates::fromMysql('garbage'));
     }
 }

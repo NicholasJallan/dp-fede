@@ -134,13 +134,13 @@ php8.5 /usr/local/bin/composer --version
 
 `composer install --no-dev` installe le `vendor/` complet ;
 `backend/index.php` et `bin/cli-bootstrap.php` chargent
-`vendor/autoload.php` s'il est présent. L'autoloader restreint
+`vendor/autoload.php`, qui charge aussi les classes de `lib/`. L'autoloader restreint
 `PdfAutoload.php` et la copie `psr-log-shim/` de la production (contournement
 du `platform_check` de Composer sous PHP 7.4) sont **supprimés** : sous 8.5 le
 `vendor/` résolu pour `config.platform.php = 8.5.11` se charge normalement, et
 une copie figée de psr/log v1 serait en conflit avec psr/log v3 de `vendor/`.
-Sans `vendor/` (oubli de `composer install`), l'API démarre, journalise
-l'absence et seuls les PDF échouent.
+Sans `vendor/` (oubli de `composer install`), l'API journalise l'absence et
+répond 500 : le déploiement exécute `composer install` avant la bascule.
 
 ## 6. Bascule de production (premier déploiement de cette version)
 

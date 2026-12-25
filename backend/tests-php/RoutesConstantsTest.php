@@ -6,32 +6,25 @@ namespace DpFede\Tests;
 use PHPUnit\Framework\TestCase;
 
 /**
- * Une constante `const X = …;` de premier niveau dans routes/*.php n'existe
- * qu'une fois sa ligne exécutée, alors que les fonctions du fichier sont
- * disponibles dès son chargement. Déclarée après un handler, elle est
- * indéfinie pour ce handler (qui répond et sort avant de l'atteindre) :
- * PATCH /api/dives/:id renvoyait 500 « Undefined constant
- * RENDER_STATE_MAX_BYTES » en production. Les tests chargent les fichiers
- * de route en entier et ne voient pas le problème : on le vérifie
- * statiquement. Préférer une constante de classe (lib/).
+ * Une constante `const X = …;` hors classe n'existe qu'une fois sa ligne
+ * exécutée : déclarée dans un ancien fichier de route après un traitement, elle
+ * a fait répondre 500 à PATCH /api/dives/:id en production. Le code chargé par
+ * la classmap ne doit déclarer que des classes, avec leurs constantes.
  */
 final class RoutesConstantsTest extends TestCase
 {
-    public function testTopLevelConstantsAreDeclaredBeforeTheFirstHandler(): void
+    private const DIR = __DIR__ . '/..';
+
+    public function testNoGlobalConstantNorFunctionOutsideClasses(): void
     {
+        $files = [self::DIR . '/routes.php', ...glob(self::DIR . '/lib/*.php'), ...glob(self::DIR . '/lib/*/*.php')];
+        $this->assertGreaterThan(50, count($files));
         $offenders = [];
-        foreach (glob(__DIR__ . '/../routes/*.php') as $file) {
-            $lines = file($file, FILE_IGNORE_NEW_LINES);
-            $firstHandler = null;
-            foreach ($lines as $i => $line) {
-                if ($firstHandler === null && preg_match('/^if \(\$method\b/', $line)) {
-                    $firstHandler = $i;
-                }
-                if (preg_match('/^const\s+(\w+)/', $line, $m) && $firstHandler !== null) {
-                    $offenders[] = basename($file) . ':' . ($i + 1) . ' ' . $m[1];
-                }
+        foreach ($files as $file) {
+            if (preg_match_all('/^(?:const|function)\s+(\w+)/m', (string)file_get_contents($file), $m)) {
+                $offenders[basename($file)] = $m[1];
             }
         }
-        $this->assertSame([], $offenders, 'Constantes déclarées après un handler de route');
+        $this->assertSame([], $offenders);
     }
 }

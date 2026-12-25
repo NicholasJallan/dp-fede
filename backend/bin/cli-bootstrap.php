@@ -21,14 +21,11 @@ ini_set('display_errors', 'stderr');
 date_default_timezone_set('Europe/Paris');
 
 $root = dirname(__DIR__);
-if (is_file($root . '/vendor/autoload.php')) {
-    require_once $root . '/vendor/autoload.php';
+if (!is_file($root . '/vendor/autoload.php')) {
+    fwrite(STDERR, "vendor/autoload.php absent : exécuter composer install\n");
+    exit(1);
 }
-foreach (['Config', 'Json', 'Db', 'Auth', 'Csrf', 'Validate', 'SyncHelpers', 'RateLimit', 'Log', 'Account', 'Migrator', 'Retention',
-          'Club', 'ClubDirectory', 'ClubJoinRequest', 'ClubInvitation', 'ClubAlerts', 'ClubStats', 'LevelMapper', 'DiverImport', 'DiverImportPlan',
-          'DivePdf', 'DivePolicy', 'DiveSafety', 'DiveJournal', 'DiveStore', 'DiveArchive', 'DriveSecrets', 'GoogleDrive', 'ClubDrive', 'ClubRetention'] as $cls) {
-    require_once $root . "/lib/{$cls}.php";
-}
+require_once $root . '/vendor/autoload.php';
 
 /** Écrit une ligne horodatée sur stdout. */
 function cli_out(string $msg): void

@@ -59,7 +59,7 @@ try {
     // ── Jeu de données : un club, un DP E3, un GP, deux N2 ───────────────────
     $club = uuid();
     $pdo->prepare("INSERT INTO clubs (id, nom, structure_type, urgence_defaut) VALUES (?,'Club recette','club',NULL)")->execute([$club]);
-    $pdo->prepare("INSERT INTO users (id, google_sub, email, nom, prenom, role, kind, current_club_id) VALUES (1,'g1','dp@recette.test','Recette','DP','user','person',?)")->execute([$club]);
+    $pdo->prepare("INSERT INTO users (id, google_sub, email, nom, prenom, role, current_club_id) VALUES (1,'g1','dp@recette.test','Recette','DP','user',?)")->execute([$club]);
     $pdo->prepare("INSERT INTO club_members (club_id, user_id, role) VALUES (?,1,'responsable')")->execute([$club]);
     $diver = $pdo->prepare('INSERT INTO divers (id, club_id, user_id, nom, prenom, niveau_plongeur, niveau_encadrant, qualifs, aptitudes_sup, medical, date_naissance)
                             VALUES (?,?,1,?,?,?,?,\'{"nitrox":[],"trimix":[]}\',\'[]\',?,?)');

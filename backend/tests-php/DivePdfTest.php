@@ -6,7 +6,7 @@ namespace DpFede\Tests;
 use DpFede\Tests\Support\RecordingPdo;
 use PHPUnit\Framework\TestCase;
 
-/** Tests pour DivePdf::clubProfile : repli sur Club::DEFAULT_URGENCE ('112'). */
+/** Tests pour DivePdf::clubProfile : repli sur ClubFields::DEFAULT_URGENCE ('112'). */
 final class DivePdfTest extends TestCase
 {
     private RecordingPdo $pdo;

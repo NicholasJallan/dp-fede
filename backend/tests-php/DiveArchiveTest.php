@@ -36,7 +36,7 @@ final class DiveArchiveTest extends TestCase
         $this->assertSame('a', $rows[1]['diver_id']);
         $this->assertSame('guide', $rows[1]['role']);
         $this->assertSame(1, $rows[1]['palanquee']);
-        $this->assertSame(\Rules::getPalType($p1, null), $rows[1]['pal_type']);
+        $this->assertSame(\Aptitudes::getPalType($p1, null), $rows[1]['pal_type']);
         $this->assertSame(20.0, $rows[1]['prof_max_prevue']);
         $this->assertSame(18.5, $rows[1]['prof_max_realisee']);
         $this->assertSame(42, $rows[1]['duree_realisee']);

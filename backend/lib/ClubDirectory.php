@@ -9,7 +9,7 @@ declare(strict_types=1);
  * sans casse ni accents par la collation), ni son numéro de club, ni son
  * SIRET / N° TAHITI avec un autre club actif. identityConflict() donne le
  * motif lisible ; les index UNIQUE tranchent les créations simultanées
- * (Club::identityConflictFromException).
+ * (ClubFields::identityConflictFromException).
  *
  * Les clubs personnels jamais nommés (créés à la première connexion) ne
  * figurent pas dans l'annuaire.
@@ -52,13 +52,13 @@ class ClubDirectory
      */
     public static function search(int $userId, string $q = ''): array
     {
-        $q      = Club::normalizeName(mb_substr($q, 0, self::MAX_QUERY_LENGTH));
+        $q      = ClubFields::normalizeName(mb_substr($q, 0, self::MAX_QUERY_LENGTH));
         $where  = "c.deleted_at IS NULL AND c.nom <> ''";
         $params = [$userId, $userId];
         if ($q !== '') {
             // Numéro cherché seulement s'il reste un caractère une fois normalisé
             // (« - » donnerait LIKE '%%' : tous les clubs).
-            $numero   = Club::normalizeIdentifier($q);
+            $numero   = ClubFields::normalizeIdentifier($q);
             $where   .= $numero !== '' ? ' AND (c.nom LIKE ? OR c.numero_ffessm LIKE ?)' : ' AND c.nom LIKE ?';
             $params[] = self::likePattern($q);
             if ($numero !== '') $params[] = self::likePattern($numero);
@@ -87,7 +87,7 @@ class ClubDirectory
      */
     public static function identityConflict(array $fields, ?string $exceptClubId = null): ?array
     {
-        foreach (Club::IDENTITY_FIELDS as $col => $refusal) {
+        foreach (ClubFields::IDENTITY_FIELDS as $col => $refusal) {
             $value = (string)($fields[$col] ?? '');
             if ($value === '') continue;
             $sql    = "SELECT id FROM clubs WHERE deleted_at IS NULL AND {$col} = ?";
@@ -108,25 +108,25 @@ class ClubDirectory
      */
     public static function updateOrAbort(string $clubId, array $fields): void
     {
-        $changed = Club::changedFields(Club::find($clubId) ?? [], $fields);
+        $changed = ClubFields::changedFields(Club::find($clubId) ?? [], $fields);
         // Un nom modifié garde la longueur minimale (vidé, le club sortirait de
         // l'annuaire) ; un nom inchangé, même vide (club personnel), passe.
-        if (array_key_exists('nom', $changed) && mb_strlen((string)$changed['nom']) < Club::MIN_NAME_LENGTH) {
-            Json::abort(422, 'Nom du club obligatoire (' . Club::MIN_NAME_LENGTH . ' caractères au moins)');
+        if (array_key_exists('nom', $changed) && mb_strlen((string)$changed['nom']) < ClubFields::MIN_NAME_LENGTH) {
+            Json::abort(422, 'Nom du club obligatoire (' . ClubFields::MIN_NAME_LENGTH . ' caractères au moins)');
         }
         $conflict = self::identityConflict($changed, $clubId);
         if ($conflict) Json::abort(409, $conflict['message'], $conflict['code']);
         try {
-            Club::update($clubId, $fields);
+            ClubLifecycle::update($clubId, $fields);
         } catch (PDOException $e) {
-            $conflict = Club::identityConflictFromException($e);
+            $conflict = ClubFields::identityConflictFromException($e);
             if (!$conflict) throw $e;
             Json::abort(409, $conflict['message'], $conflict['code']);
         }
     }
 
     /**
-     * Crée un club (champs validés par Club::sanitizeNewClub) : le créateur
+     * Crée un club (champs validés par ClubFields::sanitizeNewClub) : le créateur
      * en devient responsable et c'est son nouveau club courant. Une violation
      * d'unicité simultanée remonte en PDOException (code 23000).
      */
@@ -135,7 +135,7 @@ class ClubDirectory
         $id   = Db::uuid();
         $cols = array_values(array_filter(
             array_keys($fields),
-            static fn(string $c): bool => array_key_exists($c, Club::EDITABLE_FIELDS)
+            static fn(string $c): bool => array_key_exists($c, ClubFields::EDITABLE_FIELDS)
         ));
         Db::transaction(static function (PDO $pdo) use ($id, $userId, $fields, $cols): void {
             $pdo->prepare(

@@ -21,7 +21,7 @@ final class ClubPayload
             $permissions[$action] = Club::can($user['club_role'], $action);
         }
         return [
-            'club'        => Club::publicClub($club),
+            'club'        => ClubFields::publicClub($club),
             'role'        => $user['club_role'],
             'permissions' => $permissions,
             'counts'      => [
@@ -36,7 +36,7 @@ final class ClubPayload
                     : null,
             ],
             'drive'       => ClubDrive::state($clubId, $permissions['club.manage']),
-            'clubs_count' => count(Club::membershipRoles((int)$user['id'])),
+            'clubs_count' => count(ClubMembers::membershipRoles((int)$user['id'])),
         ];
     }
 }

@@ -195,7 +195,7 @@ $heuresFin   = $renderState['heuresFin']   ?? [];
   $real     = $realises[$p['id']]    ?? null;
   $gpCount  = count(array_filter($sorted, fn($m) => ($m['aptitude'] ?? '') === 'GP'));
   $isSFPal  = $gpCount >= 2;
-  $palType  = Rules::getPalType($p['membres'] ?? [], $p['mode'] ?? null);
+  $palType  = Aptitudes::getPalType($p['membres'] ?? [], $p['mode'] ?? null);
   $rowCls   = "row-{$palType}";
   $palLabel = 'Mx';
   // DTR prévue saisie par le DP — jamais calculée d'office.

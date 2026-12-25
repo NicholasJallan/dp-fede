@@ -15,7 +15,7 @@ Règles réglementaires appliquées par l'outil, telles qu'elles sont codées.
 | Tableaux des annexes (données pures)                                        | `src/domain/cds-tables.ts`      |
 | Moteur de validation (`validatePal`)                                        | `src/domain/pal-rules.ts`       |
 | Aptitudes d'un plongeur, profondeurs, type de palanquée                     | `src/domain/aptitudes.ts`       |
-| Portage serveur (comportement identique)                                    | `backend/lib/Rules.php`         |
+| Portage serveur (comportement identique)                                    | `backend/lib/Rules.php`, `Cds/` |
 | **Cas réglementaires partagés JS + PHP** (124 cas, chacun avec son article) | `tests/fixtures/pal-rules.json` |
 
 Toute modification de règle :

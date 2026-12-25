@@ -30,7 +30,7 @@ final class Encadrement
 
     private const ENS_RANK = ['E1' => 1, 'E2' => 2, 'E3' => 3, 'E4' => 4];
 
-    /** Niveaux pouvant diriger une plongée en club (Rules::DP_QUALIF). */
+    /** Niveaux pouvant diriger une plongée en club (CdsTables::DP_QUALIF). */
     private const DP_LEVELS = ['N5', 'E1', 'E2', 'E3', 'E4'];
 
     public static function isCadrePro(?string $structureType): bool
@@ -66,7 +66,7 @@ final class Encadrement
 
     /**
      * Ligne `divers` (qualifs JSON brut) avec niveau_encadrant du cadre et,
-     * le cas échéant, dp_diplome_pro_requis (lu par Rules::checkDp).
+     * le cas échéant, dp_diplome_pro_requis (lu par DpChecks::checkDp).
      */
     public static function applyToRow(array $row, bool $cadrePro): array
     {

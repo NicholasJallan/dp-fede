@@ -37,20 +37,20 @@ final class ClubDirectoryTest extends TestCase
     public function testNamesAreNormalizedLikeTheFrontEnd(): void
     {
         foreach (self::fixture()['names'] as [$in, $out]) {
-            $this->assertSame($out, \Club::normalizeName($in), json_encode($in));
+            $this->assertSame($out, \ClubFields::normalizeName($in), json_encode($in));
         }
     }
 
     public function testIdentifiersAreNormalizedLikeTheFrontEnd(): void
     {
         foreach (self::fixture()['identifiers'] as [$in, $out]) {
-            $this->assertSame($out, \Club::normalizeIdentifier($in), json_encode($in));
+            $this->assertSame($out, \ClubFields::normalizeIdentifier($in), json_encode($in));
         }
     }
 
     public function testClubUpdatesAreNormalizedToo(): void
     {
-        [$fields, $errors] = \Club::sanitizeClubFields(['nom' => ' Bulles  en Valais ', 'numero_ffessm' => '06 13 0045', 'siret' => '123 456 789 00012']);
+        [$fields, $errors] = \ClubFields::sanitizeClubFields(['nom' => ' Bulles  en Valais ', 'numero_ffessm' => '06 13 0045', 'siret' => '123 456 789 00012']);
         $this->assertSame([], $errors);
         $this->assertSame(['nom' => 'Bulles en Valais', 'numero_ffessm' => '06130045', 'siret' => '12345678900012'], $fields);
     }
@@ -59,22 +59,22 @@ final class ClubDirectoryTest extends TestCase
 
     public function testNewClubRequiresANameAndAStructureType(): void
     {
-        [, $errors] = \Club::sanitizeNewClub(['nom' => ' x ']);
+        [, $errors] = \ClubFields::sanitizeNewClub(['nom' => ' x ']);
         $this->assertCount(2, $errors);
         $this->assertStringContainsString('Nom du club obligatoire', $errors[0]);
         $this->assertStringContainsString('Type de structure obligatoire', $errors[1]);
 
-        [, $errors] = \Club::sanitizeNewClub(['nom' => 'Bulles', 'structure_type' => 'inconnu']);
+        [, $errors] = \ClubFields::sanitizeNewClub(['nom' => 'Bulles', 'structure_type' => 'inconnu']);
         $this->assertCount(1, $errors);
     }
 
     public function testNewClubDefaultsToFrenchRules(): void
     {
-        [$fields, $errors] = \Club::sanitizeNewClub(['nom' => 'Bulles', 'structure_type' => 'club']);
+        [$fields, $errors] = \ClubFields::sanitizeNewClub(['nom' => 'Bulles', 'structure_type' => 'club']);
         $this->assertSame([], $errors);
         $this->assertSame('FR', $fields['jurisdiction']);
 
-        [$fields] = \Club::sanitizeNewClub(['nom' => 'Tahiti Plongée', 'structure_type' => 'patente', 'jurisdiction' => 'PF']);
+        [$fields] = \ClubFields::sanitizeNewClub(['nom' => 'Tahiti Plongée', 'structure_type' => 'patente', 'jurisdiction' => 'PF']);
         $this->assertSame('PF', $fields['jurisdiction']);
     }
 
@@ -115,12 +115,12 @@ final class ClubDirectoryTest extends TestCase
             "SQLSTATE[23000]: Integrity constraint violation: 1062 Duplicate entry 'x' for key '{$key}'",
             23000
         );
-        $this->assertSame('CLUB_NAME_TAKEN', \Club::identityConflictFromException($dup('uq_clubs_nom'))['code']);
-        $this->assertSame('CLUB_NUMBER_TAKEN', \Club::identityConflictFromException($dup('uq_clubs_numero'))['code']);
-        $this->assertSame('CLUB_SIRET_TAKEN', \Club::identityConflictFromException($dup('uq_clubs_siret'))['code']);
-        $this->assertSame('CLUB_NAME_TAKEN', \Club::identityConflictFromException($dup('clubs.uq_clubs_nom'))['code']);
-        $this->assertNull(\Club::identityConflictFromException($dup('PRIMARY')));
-        $this->assertNull(\Club::identityConflictFromException(new \RuntimeException('autre')));
+        $this->assertSame('CLUB_NAME_TAKEN', \ClubFields::identityConflictFromException($dup('uq_clubs_nom'))['code']);
+        $this->assertSame('CLUB_NUMBER_TAKEN', \ClubFields::identityConflictFromException($dup('uq_clubs_numero'))['code']);
+        $this->assertSame('CLUB_SIRET_TAKEN', \ClubFields::identityConflictFromException($dup('uq_clubs_siret'))['code']);
+        $this->assertSame('CLUB_NAME_TAKEN', \ClubFields::identityConflictFromException($dup('clubs.uq_clubs_nom'))['code']);
+        $this->assertNull(\ClubFields::identityConflictFromException($dup('PRIMARY')));
+        $this->assertNull(\ClubFields::identityConflictFromException(new \RuntimeException('autre')));
     }
 
     // ── Création ───────────────────────────────────────────────────────────
@@ -145,9 +145,9 @@ final class ClubDirectoryTest extends TestCase
     public function testOnlyUnnamedPersonalClubsAreRemovedAfterACreation(): void
     {
         $pdo = $this->db();
-        $this->assertSame([], \Club::removeEmptyPersonalClubs(7, self::CLUB, true));
+        $this->assertSame([], \ClubLifecycle::removeEmptyPersonalClubs(7, self::CLUB, true));
         $this->assertStringContainsString("AND c.nom = ''", $pdo->statements()[0]);
-        \Club::removeEmptyPersonalClubs(7, self::CLUB);
+        \ClubLifecycle::removeEmptyPersonalClubs(7, self::CLUB);
         $this->assertStringNotContainsString("c.nom = ''", $pdo->statements()[1]);
     }
 
@@ -157,7 +157,7 @@ final class ClubDirectoryTest extends TestCase
         // ignorer l'INSERT IGNORE puis échouer l'INSERT de repli (500 à chaque requête).
         $pdo = $this->db();
         $pdo->respond('/^INSERT IGNORE INTO clubs/', [], 1);
-        \Club::createPersonalClub([
+        \ClubLifecycle::createPersonalClub([
             'id' => 14, 'club_nom' => 'BEPPA Hendaye 2026', 'club_numero' => '2590049C', 'club_siret' => '123',
             'structure_type' => 'club', 'president_nom' => 'Martin',
         ]);
@@ -217,7 +217,7 @@ final class ClubDirectoryTest extends TestCase
 
     public function testGeneratedColumnsAreNotExposed(): void
     {
-        $club = \Club::publicClub(['id' => self::CLUB, 'nom' => 'B', 'nom_unique' => 'B', 'numero_unique' => null, 'siret_unique' => null]);
+        $club = \ClubFields::publicClub(['id' => self::CLUB, 'nom' => 'B', 'nom_unique' => 'B', 'numero_unique' => null, 'siret_unique' => null]);
         $this->assertSame(['id' => self::CLUB, 'nom' => 'B'], $club);
     }
 }

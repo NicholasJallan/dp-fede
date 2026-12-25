@@ -17,18 +17,18 @@ final class ClubDirectoryController
     public static function create(Request $request): void
     {
         RateLimit::hitOrAbort('club_create', 5, 3600, 'Trop de clubs créés. Réessayez dans une heure.', 'u' . $request->userId());
-        [$fields, $errors] = Club::sanitizeNewClub($request->body());
+        [$fields, $errors] = ClubFields::sanitizeNewClub($request->body());
         if ($errors) Json::abort(422, implode('; ', $errors));
         $conflict = ClubDirectory::identityConflict($fields);
         if ($conflict) Json::abort(409, $conflict['message'], $conflict['code']);
         try {
             $clubId = ClubDirectory::create($request->userId(), $fields);
         } catch (PDOException $e) {
-            $conflict = Club::identityConflictFromException($e);
+            $conflict = ClubFields::identityConflictFromException($e);
             if (!$conflict) throw $e;
             Json::abort(409, $conflict['message'], $conflict['code']);
         }
-        $removed = Club::removeEmptyPersonalClubs($request->userId(), $clubId, true);
+        $removed = ClubLifecycle::removeEmptyPersonalClubs($request->userId(), $clubId, true);
         Log::action('club.created', ['club_id' => $clubId, 'personal' => false]);
         Json::ok(ClubPayload::for(['current_club_id' => $clubId] + $request->user + ['club_id' => $clubId, 'club_role' => 'responsable']) + [
             'removed_empty_clubs' => $removed,
@@ -58,7 +58,7 @@ final class ClubDirectoryController
         if ($err !== null) Json::abort(422, $err);
         $club = ClubJoinRequest::joinableClub($clubId);
         if (!$club) Json::abort(404, 'Club introuvable', 'CLUB_NOT_FOUND');
-        if (Club::memberRole($clubId, $request->userId()) !== null) {
+        if (ClubMembers::memberRole($clubId, $request->userId()) !== null) {
             Json::abort(409, 'Vous êtes déjà membre de ce club', 'ALREADY_MEMBER');
         }
         if (ClubJoinRequest::pendingCountForUser($request->userId()) >= ClubJoinRequest::MAX_PENDING_PER_USER) {

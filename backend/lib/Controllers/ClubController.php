@@ -11,7 +11,7 @@ final class ClubController
 
     public static function update(Request $request): void
     {
-        [$fields, $errors] = Club::sanitizeClubFields($request->body());
+        [$fields, $errors] = ClubFields::sanitizeClubFields($request->body());
         if ($errors) Json::abort(422, implode('; ', $errors));
         if (!$fields) Json::abort(422, 'Aucun champ à mettre à jour');
         ClubDirectory::updateOrAbort($request->clubId(), $fields);
@@ -44,7 +44,7 @@ final class ClubController
     {
         Json::ok([
             'current_club_id' => $request->clubId(),
-            'clubs'           => Club::memberships($request->userId(), $request->clubId()),
+            'clubs'           => ClubMembers::memberships($request->userId(), $request->clubId()),
         ]);
     }
 
@@ -53,7 +53,7 @@ final class ClubController
     {
         $clubId = strtolower(trim((string)($request->body()['club_id'] ?? '')));
         if (!SyncHelpers::isValidUuid($clubId)) Json::abort(422, 'club_id invalide');
-        $role = Club::memberRole($clubId, $request->userId());
+        $role = ClubMembers::memberRole($clubId, $request->userId());
         if ($role === null) Json::abort(403, 'Vous n\'êtes pas membre de ce club');
         Db::q('UPDATE users SET current_club_id=? WHERE id=?', [$clubId, $request->userId()]);
         Log::action('club.switched', ['club_id' => $clubId]);

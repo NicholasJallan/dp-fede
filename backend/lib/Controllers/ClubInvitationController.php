@@ -55,7 +55,7 @@ final class ClubInvitationController
             'expires_at'   => SyncHelpers::toIso($inv['expires_at']),
             'email_matches'=> ClubInvitation::normalizeEmail((string)$inv['email'])
                               === ClubInvitation::normalizeEmail((string)$request->user['email']),
-            'already_member' => Club::memberRole((string)$inv['club_id'], $request->userId()) !== null,
+            'already_member' => ClubMembers::memberRole((string)$inv['club_id'], $request->userId()) !== null,
         ]);
     }
 
@@ -69,9 +69,9 @@ final class ClubInvitationController
         if (!ClubInvitation::accept($inv, $request->userId())) {
             Json::abort(410, 'Cette invitation vient d\'être utilisée ou a expiré');
         }
-        $removed = Club::removeEmptyPersonalClubs($request->userId(), (string)$inv['club_id']);
+        $removed = ClubLifecycle::removeEmptyPersonalClubs($request->userId(), (string)$inv['club_id']);
         Log::action('club.invitation_accepted', ['club_id' => $inv['club_id'], 'invitation_id' => $inv['id']]);
-        $role = Club::memberRole((string)$inv['club_id'], $request->userId()) ?? $inv['role'];
+        $role = ClubMembers::memberRole((string)$inv['club_id'], $request->userId()) ?? $inv['role'];
         Json::ok(ClubPayload::for(['current_club_id' => $inv['club_id']] + $request->user + ['club_id' => $inv['club_id'], 'club_role' => $role]) + [
             'removed_empty_clubs' => $removed,
         ]);

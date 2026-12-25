@@ -42,7 +42,7 @@ final class ClubMemberController
         $role     = (string)($request->body()['role'] ?? '');
         if (!Club::isRole($role)) Json::abort(422, 'Rôle invalide (responsable, dp, encadrant, lecture)');
         // Contrôle « dernier responsable » et écriture sous verrou (transaction).
-        $violation = Club::changeMemberRole($request->clubId(), $targetId, $role);
+        $violation = ClubMembers::changeMemberRole($request->clubId(), $targetId, $role);
         if ($violation === 'not_member') Json::abort(404, 'Membre introuvable', 'MEMBER_NOT_FOUND');
         if ($violation === 'last_responsable') {
             Json::abort(409, 'Le club doit garder au moins un responsable', 'LAST_RESPONSABLE');
@@ -60,7 +60,7 @@ final class ClubMemberController
         $targetId = (int)$request->param('userId');
         $isSelf   = $targetId === $request->userId();
         if (!$isSelf) Club::requirePermission($request->user, 'club.manage');
-        $violation = Club::removeMember($request->clubId(), $targetId);
+        $violation = ClubMembers::removeMember($request->clubId(), $targetId);
         if ($violation === 'not_member') Json::abort(404, 'Membre introuvable', 'MEMBER_NOT_FOUND');
         if ($violation === 'last_responsable') {
             Json::abort(409, $isSelf
@@ -100,7 +100,7 @@ final class ClubMemberController
             'id'      => $requestId,
             'status'  => 'accepted',
             'user_id' => $memberId,
-            'role'    => Club::memberRole($request->clubId(), $memberId) ?? $role,
+            'role'    => ClubMembers::memberRole($request->clubId(), $memberId) ?? $role,
         ]);
     }
 }

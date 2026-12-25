@@ -206,7 +206,7 @@ class ClubRetention
     public static function retireClubRows(PDO $pdo, string $clubId, array $plan): array
     {
         if ($plan['count'] === 0) {
-            return Club::deleteClubRows($pdo, $clubId);
+            return ClubLifecycle::deleteClubRows($pdo, $clubId);
         }
         $run = static function (string $sql, array $params) use ($pdo): int {
             $st = $pdo->prepare($sql);
@@ -290,7 +290,7 @@ class ClubRetention
         $done = 0;
         foreach ($ids as $id) {
             try {
-                Club::deleteClub((string)$id);
+                ClubLifecycle::deleteClub((string)$id);
                 $done++;
             } catch (\Throwable $e) {
                 Retention::logItemFailure('club', (string)$id, $e);

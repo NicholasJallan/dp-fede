@@ -56,7 +56,7 @@ class DiveArchive
             $real    = is_array($realises[$palId] ?? null) ? $realises[$palId] : [];
             $duree   = self::toMinutes($real['duree'] ?? null)
                 ?? self::durationBetween($debuts[$palId] ?? null, $fins[$palId] ?? null);
-            $palType = Rules::getPalType($membres, is_string($p['mode'] ?? null) ? $p['mode'] : null);
+            $palType = Aptitudes::getPalType($membres, is_string($p['mode'] ?? null) ? $p['mode'] : null);
 
             foreach ($membres as $m) {
                 $isBapteme = !empty($m['_bapteme']);

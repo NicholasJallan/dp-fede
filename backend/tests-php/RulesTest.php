@@ -79,64 +79,64 @@ class RulesTest extends TestCase
 
     public function testGetMilieuTypeMer(): void
     {
-        $this->assertSame('mer', Rules::getMilieuType('En mer'));
-        $this->assertSame('mer', Rules::getMilieuType(null));
-        $this->assertSame('mer', Rules::getMilieuType(''));
+        $this->assertSame('mer', Aptitudes::getMilieuType('En mer'));
+        $this->assertSame('mer', Aptitudes::getMilieuType(null));
+        $this->assertSame('mer', Aptitudes::getMilieuType(''));
     }
 
     public function testGetMilieuTypeLacCarriere(): void
     {
-        $this->assertSame('lac', Rules::getMilieuType('Lac'));
-        $this->assertSame('lac', Rules::getMilieuType('Carrière'));
-        $this->assertSame('lac', Rules::getMilieuType('CARRIÈRE'));
-        $this->assertSame('lac', Rules::getMilieuType('carriere'));
+        $this->assertSame('lac', Aptitudes::getMilieuType('Lac'));
+        $this->assertSame('lac', Aptitudes::getMilieuType('Carrière'));
+        $this->assertSame('lac', Aptitudes::getMilieuType('CARRIÈRE'));
+        $this->assertSame('lac', Aptitudes::getMilieuType('carriere'));
     }
 
     public function testGetMilieuTypePiscineFosse(): void
     {
-        $this->assertSame('piscine', Rules::getMilieuType('Piscine'));
-        $this->assertSame('fosse',   Rules::getMilieuType('Fosse'));
+        $this->assertSame('piscine', Aptitudes::getMilieuType('Piscine'));
+        $this->assertSame('fosse',   Aptitudes::getMilieuType('Fosse'));
     }
 
     // ── aptitudeMaxDepth ─────────────────────────────────────────────────────
 
     public function testAptitudeMaxDepth(): void
     {
-        $this->assertSame(6,   Rules::aptitudeMaxDepth('Baptême'));
-        $this->assertSame(12,  Rules::aptitudeMaxDepth('PE12'));
-        $this->assertSame(20,  Rules::aptitudeMaxDepth('PE20'));
-        $this->assertSame(60,  Rules::aptitudeMaxDepth('PE60'));
-        $this->assertSame(12,  Rules::aptitudeMaxDepth('PA12'));
-        $this->assertSame(40,  Rules::aptitudeMaxDepth('GP'));
-        $this->assertSame(40,  Rules::aptitudeMaxDepth('E3'));
-        $this->assertSame(70,  Rules::aptitudeMaxDepth('PTH70'));
-        $this->assertSame(120, Rules::aptitudeMaxDepth('PTH120'));
-        $this->assertSame(0,   Rules::aptitudeMaxDepth('INCONNU'));
+        $this->assertSame(6,   Aptitudes::aptitudeMaxDepth('Baptême'));
+        $this->assertSame(12,  Aptitudes::aptitudeMaxDepth('PE12'));
+        $this->assertSame(20,  Aptitudes::aptitudeMaxDepth('PE20'));
+        $this->assertSame(60,  Aptitudes::aptitudeMaxDepth('PE60'));
+        $this->assertSame(12,  Aptitudes::aptitudeMaxDepth('PA12'));
+        $this->assertSame(40,  Aptitudes::aptitudeMaxDepth('GP'));
+        $this->assertSame(40,  Aptitudes::aptitudeMaxDepth('E3'));
+        $this->assertSame(70,  Aptitudes::aptitudeMaxDepth('PTH70'));
+        $this->assertSame(120, Aptitudes::aptitudeMaxDepth('PTH120'));
+        $this->assertSame(0,   Aptitudes::aptitudeMaxDepth('INCONNU'));
     }
 
     // ── getPalType / derivePalMode ───────────────────────────────────────────
 
     public function testGetPalType(): void
     {
-        $this->assertSame('bapteme',     Rules::getPalType([['aptitude' => 'Baptême'], ['aptitude' => 'E3']]));
-        $this->assertSame('formation',   Rules::getPalType([['aptitude' => 'E3'], ['aptitude' => 'PE20']]));
-        $this->assertSame('guidee',      Rules::getPalType([['aptitude' => 'GP'], ['aptitude' => 'PE40']]));
-        $this->assertSame('exploration', Rules::getPalType([['aptitude' => 'PA40'], ['aptitude' => 'PA40']]));
+        $this->assertSame('bapteme',     Aptitudes::getPalType([['aptitude' => 'Baptême'], ['aptitude' => 'E3']]));
+        $this->assertSame('formation',   Aptitudes::getPalType([['aptitude' => 'E3'], ['aptitude' => 'PE20']]));
+        $this->assertSame('guidee',      Aptitudes::getPalType([['aptitude' => 'GP'], ['aptitude' => 'PE40']]));
+        $this->assertSame('exploration', Aptitudes::getPalType([['aptitude' => 'PA40'], ['aptitude' => 'PA40']]));
     }
 
     public function testGetPalTypeRespecteLeModeDuDp(): void
     {
         $membres = [['aptitude' => 'E3'], ['aptitude' => 'PE40']];
-        $this->assertSame('guidee', Rules::getPalType($membres, 'exploration'));
-        $this->assertSame('formation', Rules::getPalType([['aptitude' => 'GP'], ['aptitude' => 'PE20']], 'enseignement'));
+        $this->assertSame('guidee', Aptitudes::getPalType($membres, 'exploration'));
+        $this->assertSame('formation', Aptitudes::getPalType([['aptitude' => 'GP'], ['aptitude' => 'PE20']], 'enseignement'));
     }
 
     public function testDerivePalMode(): void
     {
-        $this->assertSame('enseignement', Rules::derivePalMode(['mode' => 'exploration', 'membres' => [['aptitude' => 'Baptême']]]));
-        $this->assertSame('exploration',  Rules::derivePalMode(['mode' => 'exploration', 'membres' => [['aptitude' => 'E3']]]));
-        $this->assertSame('enseignement', Rules::derivePalMode(['membres' => [['aptitude' => 'E2'], ['aptitude' => 'PE20']]]));
-        $this->assertSame('exploration',  Rules::derivePalMode(['membres' => [['aptitude' => 'GP'], ['aptitude' => 'PE20']]]));
+        $this->assertSame('enseignement', Aptitudes::derivePalMode(['mode' => 'exploration', 'membres' => [['aptitude' => 'Baptême']]]));
+        $this->assertSame('exploration',  Aptitudes::derivePalMode(['mode' => 'exploration', 'membres' => [['aptitude' => 'E3']]]));
+        $this->assertSame('enseignement', Aptitudes::derivePalMode(['membres' => [['aptitude' => 'E2'], ['aptitude' => 'PE20']]]));
+        $this->assertSame('exploration',  Aptitudes::derivePalMode(['membres' => [['aptitude' => 'GP'], ['aptitude' => 'PE20']]]));
     }
 
     // ── getDpMaxDepth (III-15 a, A322-76, A322-98) ───────────────────────────
@@ -157,20 +157,20 @@ class RulesTest extends TestCase
         ];
         foreach ($cases as [$ne, $palType, $expected]) {
             $dp = ['niveau_encadrant' => $ne, 'trimix' => []];
-            $this->assertSame($expected, Rules::getDpMaxDepth($palType, $dp), "{$ne} {$palType}");
+            $this->assertSame($expected, Aptitudes::getDpMaxDepth($palType, $dp), "{$ne} {$palType}");
         }
-        $this->assertSame(0, Rules::getDpMaxDepth('exploration', null));
+        $this->assertSame(0, Aptitudes::getDpMaxDepth('exploration', null));
     }
 
     public function testDpMaxDepthPth120(): void
     {
         $e3pth = ['niveau_encadrant' => 'E3', 'trimix' => ['PTH-120']];
-        $this->assertSame(70, Rules::getDpMaxDepth('exploration', $e3pth));
-        $this->assertSame(40, Rules::getDpMaxDepth('formation',   $e3pth)); // enseignement : 40 m
+        $this->assertSame(70, Aptitudes::getDpMaxDepth('exploration', $e3pth));
+        $this->assertSame(40, Aptitudes::getDpMaxDepth('formation',   $e3pth)); // enseignement : 40 m
 
         $e4pth = ['niveau_encadrant' => 'E4', 'trimix' => ['PTH-120']];
-        $this->assertSame(120, Rules::getDpMaxDepth('exploration', $e4pth));
-        $this->assertSame(80,  Rules::getDpMaxDepth('formation',   $e4pth));
+        $this->assertSame(120, Aptitudes::getDpMaxDepth('exploration', $e4pth));
+        $this->assertSame(80,  Aptitudes::getDpMaxDepth('formation',   $e4pth));
     }
 
     // ── hasGasQual ───────────────────────────────────────────────────────────
@@ -178,30 +178,30 @@ class RulesTest extends TestCase
     public function testHasGasQualHierarchie(): void
     {
         $d = ['trimix' => ['PTH-70']];
-        $this->assertTrue(Rules::hasGasQual($d, 'PTH-40'));
-        $this->assertTrue(Rules::hasGasQual($d, 'PN-C'));
-        $this->assertFalse(Rules::hasGasQual($d, 'PTH-120'));
-        $this->assertFalse(Rules::hasGasQual([], 'PN'));
-        $this->assertFalse(Rules::hasGasQual(null, 'PN'));
+        $this->assertTrue(Aptitudes::hasGasQual($d, 'PTH-40'));
+        $this->assertTrue(Aptitudes::hasGasQual($d, 'PN-C'));
+        $this->assertFalse(Aptitudes::hasGasQual($d, 'PTH-120'));
+        $this->assertFalse(Aptitudes::hasGasQual([], 'PN'));
+        $this->assertFalse(Aptitudes::hasGasQual(null, 'PN'));
     }
 
     // ── getDiverAptitudes / bonus de formation ───────────────────────────────
 
     public function testDebutantBaptemeOuFormationPE12PE20(): void
     {
-        $this->assertSame(['Baptême', 'PE12', 'PE20'], Rules::getDiverAptitudes(makeDiver([])));
+        $this->assertSame(['Baptême', 'PE12', 'PE20'], Aptitudes::getDiverAptitudes(makeDiver([])));
     }
 
     public function testN1AptitudesPE20(): void
     {
         $d = makeDiver(['niveau_plongeur' => 'N1']);
-        $this->assertContains('PE20', Rules::getDiverAptitudes($d));
-        $this->assertNotContains('PE40', Rules::getDiverAptitudes($d));
+        $this->assertContains('PE20', Aptitudes::getDiverAptitudes($d));
+        $this->assertNotContains('PE40', Aptitudes::getDiverAptitudes($d));
     }
 
     public function testE2EstGuideDePalanquee(): void
     {
-        $apts = Rules::getDiverAptitudes(makeDiver(['niveau_encadrant' => 'E2']));
+        $apts = Aptitudes::getDiverAptitudes(makeDiver(['niveau_encadrant' => 'E2']));
         $this->assertContains('GP', $apts);
         $this->assertContains('E2', $apts);
     }
@@ -209,10 +209,10 @@ class RulesTest extends TestCase
     public function testBonusFormationUniquementEnEnseignement(): void
     {
         $n1 = makeDiver(['niveau_plongeur' => 'N1', 'aptitudes_sup' => ['PA20']]);
-        $this->assertSame(['PE40', 'PA40'], Rules::getFormationBonusAptitudes($n1, 'E3', 'enseignement'));
-        $this->assertSame([], Rules::getFormationBonusAptitudes($n1, 'E3', 'exploration'));
-        $this->assertSame([], Rules::getFormationBonusAptitudes($n1, 'E2', 'enseignement'));
-        $this->assertContains('PE40', Rules::getDiverAptitudes($n1, false, ['maxEnsLevel' => 'E4', 'mode' => 'enseignement']));
+        $this->assertSame(['PE40', 'PA40'], Aptitudes::getFormationBonusAptitudes($n1, 'E3', 'enseignement'));
+        $this->assertSame([], Aptitudes::getFormationBonusAptitudes($n1, 'E3', 'exploration'));
+        $this->assertSame([], Aptitudes::getFormationBonusAptitudes($n1, 'E2', 'enseignement'));
+        $this->assertContains('PE40', Aptitudes::getDiverAptitudes($n1, false, ['maxEnsLevel' => 'E4', 'mode' => 'enseignement']));
     }
 
     // ── validatePal — forme des issues ───────────────────────────────────────

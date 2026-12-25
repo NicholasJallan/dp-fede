@@ -57,10 +57,10 @@ final class AuthController
           ->maxLen('prenom', 100, 'Prénom')
           ->abortIfErrors();
 
-        [$clubFields, $errors] = Club::sanitizeClubFields(Club::fieldsFromLegacyBody($body));
+        [$clubFields, $errors] = ClubFields::sanitizeClubFields(ClubFields::fieldsFromLegacyBody($body));
         if ($errors) Json::abort(422, implode('; ', $errors));
         $club    = Club::find($request->clubId()) ?? [];
-        $changed = Club::changedFields($club, $clubFields);
+        $changed = ClubFields::changedFields($club, $clubFields);
         if ($changed) {
             Club::requirePermission($request->user, 'club.manage');
             ClubDirectory::updateOrAbort($request->clubId(), $changed);
@@ -87,7 +87,7 @@ final class AuthController
         $ctx    = Club::withContext($user);
         $public = array_diff_key($user, ['google_sub' => true]);
         $club   = Club::find((string)$ctx['club_id']);
-        $count  = count(Club::membershipRoles((int)$user['id']));
-        return Club::profileOverlay($public, $club, $ctx['club_role'], $count);
+        $count  = count(ClubMembers::membershipRoles((int)$user['id']));
+        return ClubFields::profileOverlay($public, $club, $ctx['club_role'], $count);
     }
 }

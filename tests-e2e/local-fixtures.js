@@ -536,8 +536,10 @@ const STATS = {
 
 function importReport(dryRun) {
   return {
-    profile: 'auto',
-    source: 'csv',
+    profile: 'vpdive',
+    source: 'vpdive',
+    header_line: 4,
+    guests: 2,
     format: 'csv',
     encoding: 'UTF-8 (BOM)',
     separator: ';',

@@ -180,6 +180,9 @@ try {
     $csv = "Nom;Prénom;Date de naissance;Niveau\nImport;Un;01/02/1990;N2\nImport;;;\nDirecteur;Test;12/04/1985;N3\n";
     foreach (['?dry_run=1', ''] as $q) call('chef', 'POST', "/api/divers/import{$q}", ['csv' => $csv]);
     call('chef', 'POST', '/api/divers/import', ['rows' => [['nom' => 'Json', 'prenom' => 'Deux', 'niveau_plongeur' => 'N1']]]);
+    $vpdive = "Liste des membres,,,\n,,,\n\nNom,Prénom,Email,CACI\nVpdive,Un,un@recette.test," . date('d/m/Y', strtotime('+3 months'))
+        . "\nVpdive,Deux,,\n\n\nListe des invités au site,,,\n\nInvité,Trois,,\n";
+    foreach (['?dry_run=1', '', ''] as $q) call('chef', 'POST', "/api/divers/import{$q}", ['csv' => $vpdive]);
     foreach ([[], ['csv' => ''], ['csv' => $csv, 'profile' => 'x'], ['csv' => $csv, 'source' => 'manuel']] as $bad) call('chef', 'POST', '/api/divers/import', $bad);
 
     $site = ['nom' => 'Lac recette', 'milieu' => 'Lac', 'profondeur_max' => 40, 'depart_bord' => true, 'coordonnees' => ['lat' => 46.2, 'lng' => 7.3], 'pays' => 'France', 'pays_code' => 'FR'];
@@ -222,7 +225,7 @@ try {
 
     // Contenu des PDF (HTML remis à mPDF) : Code du sport, puis Polynésie
     $pfSite = (string)(call('chef', 'POST', '/api/sites', ['nom' => 'Passe recette', 'milieu' => 'En mer', 'pays' => 'Polynésie française', 'pays_code' => 'PF', 'depart_bateau' => true] + $site)['id'] ?? '');
-    $pfDive = (string)(call('chef', 'POST', '/api/dives', ['client_uuid' => Db::uuid(), 'site_nom' => 'Passe recette', 'answers' => ['site_id' => $pfSite, 'milieu' => 'En mer', 'site_nom' => 'Passe recette'] + $answers] + $new)['id'] ?? '');
+    $pfDive = (string)(call('chef', 'POST', '/api/dives', ['client_uuid' => Db::uuid(), 'site_nom' => 'Passe recette', 'answers' => ['site_id' => $pfSite, 'site_pays_code' => 'PF', 'milieu' => 'En mer', 'site_nom' => 'Passe recette'] + $answers] + $new)['id'] ?? '');
     foreach ([$dive, $pfDive] as $id) {
         foreach (['fiche', 'checklist'] as $type) {
             $row = DivePdf::loadForClub($id, $club) ?? throw new RuntimeException('Plongée absente');

@@ -572,6 +572,8 @@ async function simulateImport(page) {
   await expect(page.locator('.dropzone')).toContainText('export-vpdive.csv');
   await page.getByRole('button', { name: "Simuler l'import" }).click();
   await expect(page.getByRole('heading', { name: 'Rapport de simulation' })).toBeVisible();
+  await expect(page.locator('.import-meta')).toContainText('export VPDive');
+  await expect(page.locator('.import-meta')).toContainText('Section « invités » : 2 lignes non importées');
 }
 
 async function axeViolations(page, label) {

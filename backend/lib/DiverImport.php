@@ -30,6 +30,10 @@ class DiverImport
         'caci'             => ['caci', 'date_caci', 'certificat_medical', 'date_certificat_medical',
                                'date_du_certificat_medical', 'cm', 'date_cm', 'medical', 'certificat',
                                'date_certificat'],
+        // Fin de validité : convertie en date de certificat (cf. certificateDate).
+        'caci_fin'         => ['caci_expiration', 'expiration_caci', 'date_expiration_caci', 'fin_caci', 'date_fin_caci',
+                               'validite_caci', 'fin_de_validite_caci', 'fin_validite_caci', 'caci_valable_jusqu_au',
+                               'expiration_certificat_medical', 'fin_validite_certificat_medical'],
         'licence_fin'      => ['fin_de_licence', 'fin_licence', 'date_fin_licence', 'date_de_fin_de_licence',
                                'validite_licence', 'licence_valide_jusqu_au', 'expiration_licence', 'licence_fin'],
         'external_id'      => ['identifiant_externe', 'id_externe', 'external_id', 'externalid', 'identifiant'],
@@ -39,14 +43,16 @@ class DiverImport
     ];
 
     /**
-     * Alias supplémentaires du profil « vpdive ». HYPOTHÈSE à valider avec un
-     * export réel de VPDive (noms de colonnes non documentés publiquement).
+     * Alias propres au profil « vpdive ». Nom, Prénom, Email et CACI (fin de
+     * validité) sont attestés par un script tiers qui lit cet export ; les
+     * autres intitulés restent une HYPOTHÈSE, à valider avec un export réel.
      */
     private const VPDIVE_ALIASES = [
         'external_id'      => ['id', 'id_adherent', 'code_adherent', 'numero_adherent', 'n_adherent', 'no_adherent',
                                'num_adherent', 'reference_adherent', 'ref_adherent'],
         'niveau'           => ['niveau_fede', 'niveau_federal', 'niveau_ffessm', 'brevet_ffessm'],
         'niveau_encadrant' => ['niveau_moniteur', 'qualification_moniteur', 'niveau_enseignement'],
+        'caci_fin'         => ['caci', 'date_caci', 'validite_certificat_medical'],
         'caci'             => ['date_certif_medical', 'date_certificat_med', 'certif_medical', 'date_visite_medicale'],
         'licence_fin'      => ['date_validite_licence', 'licence_valable_jusqu_au', 'fin_validite_licence'],
     ];
@@ -253,6 +259,18 @@ class DiverImport
             $rec[$k === 'caci' ? 'medical' : $k] = $d;
         }
 
+        if ($rec['medical'] === null && $get('caci_fin') !== '') {
+            $expiry = self::parseDate($get('caci_fin'), false, $today);
+            if ($expiry === null) {
+                $errors[] = "Date invalide pour la fin de validité du CACI : « {$get('caci_fin')} »";
+            } else {
+                $rec['medical'] = self::certificateDate($expiry, $today);
+                if ($rec['medical'] === null) {
+                    $warnings[] = "CACI valable plus d'un an ({$get('caci_fin')}) : non repris, saisir la date du certificat";
+                }
+            }
+        }
+
         $rec['levels'] = null;
         if ($get('niveau') !== '' || $get('niveau_encadrant') !== '') {
             $lv = LevelMapper::mapLevels($get('niveau'), $get('niveau_encadrant'));
@@ -296,6 +314,19 @@ class DiverImport
         }
 
         return ['record' => $errors ? null : $rec, 'errors' => $errors, 'warnings' => $warnings];
+    }
+
+    /**
+     * Date du certificat déduite de sa fin de validité (un an, comme
+     * PalChecks::checkMedical et ClubAlerts::caciExpiry) ; null si elle tomberait après aujourd'hui. Un 29 février
+     * donne le 28 de l'année précédente : jamais plus d'un an de validité.
+     */
+    private static function certificateDate(string $expiry, DateTimeImmutable $today): ?string
+    {
+        [$y, $m, $d] = array_map(intval(...), explode('-', $expiry));
+        if ($m === 2 && $d === 29) $d = 28;
+        $issued = sprintf('%04d-%02d-%02d', $y - 1, $m, $d);
+        return $issued > $today->format('Y-m-d') ? null : $issued;
     }
 
     /** Licence : majuscules, sans espaces. */

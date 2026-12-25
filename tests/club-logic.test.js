@@ -303,11 +303,13 @@ describe("rapport d'import", () => {
   test('format détecté, libellés de champs, contrôle du fichier', () => {
     assert.equal(describeFormat(report), 'UTF-8 (BOM), séparateur point-virgule');
     assert.equal(describeFormat({ separator: 'tab' }), 'séparateur tabulation');
+    assert.equal(describeFormat({ profile: 'vpdive', separator: ',' }), 'export VPDive, séparateur virgule');
     assert.equal(fieldLabel('licence_fin'), 'fin de licence');
     assert.equal(fieldLabel('champ_inconnu'), 'champ inconnu');
     assert.match(checkImportFile(null), /Choisissez/);
     assert.match(checkImportFile({ name: 'a.csv', size: 0 }), /vide/);
     assert.match(checkImportFile({ name: 'a.csv', size: 2 * 1024 * 1024 }), /1 Mo/);
+    assert.match(checkImportFile({ name: 'liste_des_membres.xls', size: 10 }), /Classeur Excel.*CSV/);
     assert.match(checkImportFile({ name: 'photo.png', size: 10, type: 'image/png' }), /CSV/);
     assert.equal(checkImportFile({ name: 'export.CSV', size: 10, type: '' }), '');
   });

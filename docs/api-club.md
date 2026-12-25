@@ -617,6 +617,8 @@ Réponse (identique en simulation et en application) :
   "format": "csv",
   "encoding": "UTF-8 (BOM)",
   "separator": ";",
+  "header_line": 1,
+  "guests": 0,
   "columns": { "recognized": { "Nom": "nom", "N° licence": "licence", "CACI": "caci" }, "ignored": ["Email"] },
   "dry_run": true,
   "total": 120,
@@ -638,9 +640,12 @@ Réponse (identique en simulation et en application) :
 }
 ```
 
-`line` = numéro de ligne dans le fichier (1 = en-tête) ou rang dans `rows`
+`profile` = profil **retenu** : un export VPDive est reconnu même avec `auto`.
+`header_line` = ligne de l'en-tête (un titre peut la précéder) ; `guests` =
+lignes de la section « invités » de VPDive, non importées.
+`line` = numéro de ligne dans le fichier ou rang dans `rows`
 (à partir de 1). Les lignes en erreur sont ignorées ; les autres sont
-appliquées dans **une transaction**. Erreurs globales : `422` (fichier vide,
+appliquées dans **une transaction**. Erreurs globales : `422` (fichier vide ou classeur Excel,
 colonne `nom` absente, profil / source invalides, corps non reconnu) ·
 `413` (> 1 Mo ou > 2000 lignes).
 

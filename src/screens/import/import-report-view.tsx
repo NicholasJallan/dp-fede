@@ -50,6 +50,7 @@ interface FormatLineProps {
 function FormatLine({ report, total }: FormatLineProps) {
   const recognized = Object.keys(report.columns?.recognized || {});
   const ignored = report.columns?.ignored || [];
+  const guests = report.guests || 0;
   return (
     <div className="import-meta">
       <span>
@@ -58,6 +59,11 @@ function FormatLine({ report, total }: FormatLineProps) {
       {describeFormat(report) && <span>{describeFormat(report)}</span>}
       {recognized.length > 0 && <span>Colonnes reconnues : {recognized.join(', ')}</span>}
       {ignored.length > 0 && <span>Ignorées : {ignored.join(', ')}</span>}
+      {guests > 0 && (
+        <span>
+          Section « invités » : {guests} ligne{guests > 1 ? 's' : ''} non importée{guests > 1 ? 's' : ''}
+        </span>
+      )}
     </div>
   );
 }

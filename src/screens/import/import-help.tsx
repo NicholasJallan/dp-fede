@@ -18,7 +18,8 @@ export function ImportHelp() {
       <div className="help-body">
         <ul>
           <li>
-            Fichier <b>CSV</b>, 1 Mo et 2 000 lignes au maximum ; <b>première ligne = en-têtes</b>.
+            Fichier <b>CSV</b>, 1 Mo et 2 000 lignes au maximum ; <b>une ligne d'en-têtes</b>, éventuellement précédée
+            d'un titre. Un classeur Excel s'enregistre d'abord au format CSV.
           </li>
           <li>
             Encodage UTF-8 (avec ou sans BOM) ou Windows-1252 (export Excel) ; séparateur <code>;</code>, <code>,</code>{' '}
@@ -26,9 +27,9 @@ export function ImportHelp() {
           </li>
           <li>
             Seule la colonne <b>Nom</b> est obligatoire. Colonnes reconnues : Prénom, N° licence, Date de naissance,
-            Niveau, Niveau encadrant, Nitrox, Trimix, CACI (date du certificat médical, seule donnée de santé), Fin de
-            licence, Identifiant externe, Représentant légal, Autorisation parentale (<code>2026-2027</code>). Les
-            autres colonnes sont ignorées.
+            Niveau, Niveau encadrant, Nitrox, Trimix, CACI (date du certificat médical, seule donnée de santé) ou CACI
+            expiration, Fin de licence, Identifiant externe, Représentant légal, Autorisation parentale (
+            <code>2026-2027</code>). Les autres colonnes sont ignorées.
           </li>
           <li>
             Dates : <code>JJ/MM/AAAA</code>, <code>AAAA-MM-JJ</code>, <code>JJ.MM.AAAA</code>… Niveaux : N1 à N3, GP
@@ -47,8 +48,10 @@ export function ImportHelp() {
           </li>
         </ul>
         <p>
-          Profil « VPDive » : intitulés de colonnes <b>supposés</b> (VPDive ne publie pas son format), à vérifier sur un
-          vrai export.
+          <b>VPDive</b> : administration, « Profil des membres », Télécharger, puis enregistrer en CSV. Les titres et la
+          section des invités sont écartés. La colonne CACI est lue comme une <b>fin de validité</b> : la fiche reçoit
+          la date un an plus tôt. Ce format n'est pas publié par VPDive : <b>vérifiez la simulation</b>, dates de CACI
+          comprises, avant de confirmer.
         </p>
         <p>Exemple :</p>
         <pre tabIndex={0} aria-label="Exemple de fichier CSV">

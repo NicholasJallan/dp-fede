@@ -30,6 +30,10 @@ export interface ImportReport {
   unchanged?: number;
   encoding?: string;
   separator?: string;
+  /** Profil retenu : un export VPDive est reconnu même en détection automatique. */
+  profile?: string;
+  /** Section « invités » d'un export VPDive : lignes non importées. */
+  guests?: number;
   /** En-têtes du fichier : champ reconnu → intitulé lu, et colonnes ignorées. */
   columns?: { recognized?: Record<string, string>; ignored?: string[] };
   errors?: LineMessage[];
@@ -171,7 +175,8 @@ const SEPARATOR_LABELS: Record<string, string> = { ';': 'point-virgule', ',': 'v
 export function describeFormat(report: MaybeReport) {
   const separator = report?.separator || '';
   const sep = SEPARATOR_LABELS[separator] || separator;
-  return [report?.encoding, sep ? `séparateur ${sep}` : null].filter(Boolean).join(', ');
+  const origin = report?.profile === 'vpdive' ? 'export VPDive' : null;
+  return [origin, report?.encoding, sep ? `séparateur ${sep}` : null].filter(Boolean).join(', ');
 }
 
 export const IMPORT_MAX_BYTES = 1024 * 1024;
@@ -181,6 +186,9 @@ export function checkImportFile(file: File | null | undefined) {
   if (!file) return 'Choisissez un fichier CSV.';
   if (file.size === 0) return 'Le fichier est vide.';
   if (file.size > IMPORT_MAX_BYTES) return 'Fichier trop volumineux : 1 Mo maximum.';
+  if (/\.xlsx?$/i.test(file.name || '')) {
+    return 'Classeur Excel : ouvrez-le puis enregistrez-le au format CSV avant de le choisir ici.';
+  }
   if (!/\.(csv|txt)$/i.test(file.name || '') && !/csv|text\/plain/i.test(file.type || '')) {
     return 'Format attendu : CSV (export tableur ou VPDive).';
   }

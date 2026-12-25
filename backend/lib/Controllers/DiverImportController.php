@@ -15,9 +15,8 @@ final class DiverImportController
         $dryRun  = !empty($request->query('dry_run')) || !empty($params['dry_run']);
         $profile = (string)($params['profile'] ?? $request->query('profile') ?? 'auto');
         if (!in_array($profile, DiverImport::PROFILES, true)) Json::abort(422, 'Profil d\'import inconnu (auto, vpdive)');
+        ['records' => $records, 'profile' => $profile, 'meta' => $meta] = self::records($isMultipart, $params, $profile);
         $source = self::source($params, $profile);
-
-        [$records, $meta] = self::records($isMultipart, $params, $profile);
         if (count($records) > DiverImport::MAX_ROWS) {
             Json::abort(413, 'Trop de lignes (' . DiverImport::MAX_ROWS . ' maximum par import)');
         }
@@ -48,33 +47,28 @@ final class DiverImportController
 
     /**
      * @param array<string,mixed> $params
-     * @return array{list<array{line:int, data:array<string,mixed>}>, array<string,mixed>} lignes et format lu
+     * @return array{records: list<array{line:int, data:array<string,mixed>}>, profile: string, meta: array<string,mixed>}
+     *         lignes, profil retenu (un export VPDive est reconnu) et format lu
      */
     private static function records(bool $isMultipart, array $params, string $profile): array
     {
         if ($isMultipart || isset($params['csv'])) {
-            return self::csvRecords($isMultipart ? self::uploadedFile() : (string)$params['csv'], $profile);
+            $raw = $isMultipart ? self::uploadedFile() : (string)$params['csv'];
+            if (strlen($raw) > DiverImport::MAX_BYTES) Json::abort(413, 'Fichier trop volumineux (1 Mo maximum)');
+            try {
+                return DiverImportFile::read($raw, $profile);
+            } catch (DomainException $e) {
+                Json::abort(422, $e->getMessage());
+            }
         }
         if (isset($params['rows']) && is_array($params['rows'])) {
-            return [DiverImport::jsonToRecords($params['rows'], $profile), ['format' => 'json']];
+            return [
+                'records' => DiverImport::jsonToRecords($params['rows'], $profile),
+                'profile' => $profile,
+                'meta'    => ['format' => 'json'],
+            ];
         }
         Json::abort(422, 'Fournir un fichier CSV (multipart « file »), { "csv": "…" } ou { "rows": [ … ] }');
-    }
-
-    /** @return array{list<array{line:int, data:array<string,mixed>}>, array<string,mixed>} */
-    private static function csvRecords(string $raw, string $profile): array
-    {
-        if (strlen($raw) > DiverImport::MAX_BYTES) Json::abort(413, 'Fichier trop volumineux (1 Mo maximum)');
-        [$text, $encoding] = DiverImport::decode($raw);
-        $sep  = DiverImport::detectSeparator($text);
-        $rows = DiverImport::parseCsv($text, $sep);
-        if (!$rows) Json::abort(422, 'Fichier vide');
-        $headers = DiverImport::mapHeaders(array_shift($rows)['cells'], $profile);
-        if ($headers['errors']) Json::abort(422, implode('; ', $headers['errors']));
-        return [DiverImport::rowsToRecords($rows, $headers['map']), [
-            'format' => 'csv', 'encoding' => $encoding, 'separator' => $sep === "\t" ? 'tab' : $sep,
-            'columns' => ['recognized' => $headers['recognized'], 'ignored' => $headers['ignored']],
-        ]];
     }
 
     private static function uploadedFile(): string

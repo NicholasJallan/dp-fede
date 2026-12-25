@@ -20,9 +20,13 @@ const PROFILES = [
   {
     value: 'auto',
     label: 'Détection automatique',
-    hint: 'Tableur ou export dont les en-têtes suivent le format ci-dessous',
+    hint: 'Tableur, ou export VPDive reconnu à sa section « Liste des invités au site »',
   },
-  { value: 'vpdive', label: 'Export VPDive', hint: 'Intitulés VPDive supposés, source « vpdive »' },
+  {
+    value: 'vpdive',
+    label: 'Export VPDive',
+    hint: 'Profil des membres : la colonne CACI y est une date de fin de validité',
+  },
 ];
 
 const formatSize = (bytes: number) =>
@@ -63,7 +67,7 @@ function DropZone({ file, onFile, disabled }: DropZoneProps) {
         id={id}
         className="file-input"
         type="file"
-        accept=".csv,.txt,text/csv,text/plain"
+        accept=".csv,.txt,.xls,.xlsx,text/csv,text/plain"
         disabled={disabled}
         onChange={(e) => {
           if (e.target.files?.[0]) onFile(e.target.files[0]);

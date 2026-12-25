@@ -136,6 +136,7 @@ function useAppController() {
     heuresDebut: session.heuresDebut,
     departs: session.departs,
     heuresFin: session.heuresFin,
+    abandons: session.abandons,
   });
   useDiveLifecycle(session, flushSave);
   useReplacedDive(session);
@@ -156,7 +157,12 @@ function useAppController() {
     [session.palanquees, diveDivers, diveRules],
   );
   const flags = stepFlags(screen, session.heuresDebut);
-  const allPalanqueesFinished = areAllPalanqueesFinished(session.palanquees, session.heuresDebut, session.heuresFin);
+  const allPalanqueesFinished = areAllPalanqueesFinished(
+    session.palanquees,
+    session.heuresDebut,
+    session.heuresFin,
+    session.abandons,
+  );
   const nav = useStepNavigation({
     screen,
     setScreen,
@@ -200,7 +206,7 @@ function useAppController() {
     theme,
     toggleTheme,
     progress: checklistProgress(diveRules.ruleAnswers, session.checked, diveMode, diveRules.rules),
-    exit: exitProgress(session.palanquees, session.heuresDebut, session.heuresFin),
+    exit: exitProgress(session.palanquees, session.heuresDebut, session.heuresFin, session.abandons),
   };
 }
 

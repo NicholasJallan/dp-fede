@@ -383,6 +383,56 @@
   }
 }
 
+/* « N'a pas plongé » : plongeur ou palanquée entière */
+.cadran-actions .cadran-abandon,
+.cadran-abandon {
+  min-height: var(--touch-xl);
+  font-size: var(--fs-md);
+  letter-spacing: 0;
+}
+.cadran-none {
+  display: grid;
+  padding: var(--sp-3) var(--sp-4) var(--sp-4);
+}
+.abandon-note {
+  display: block;
+  font-size: var(--fs-sm);
+  font-weight: 700;
+}
+.cadran-members .is-none .apt,
+.pressure-row.is-none .who-apt {
+  text-decoration: line-through;
+}
+.cadran .is-none .abandon-note {
+  color: var(--c-ink-2);
+}
+.pressure-row.is-none {
+  grid-template-columns: minmax(0, 1fr);
+}
+.cadran-alert {
+  margin: var(--sp-3);
+}
+.abandon-list {
+  display: grid;
+  gap: var(--sp-2);
+}
+.abandon-list > legend {
+  margin-bottom: var(--sp-2);
+  font-weight: 700;
+}
+.abandon-list .qualif-toggle {
+  display: flex;
+  min-height: var(--touch-xl);
+}
+.abandon-list small {
+  display: block;
+  font-weight: 400;
+}
+.abandon-errors {
+  margin: 0 0 var(--sp-2);
+  padding-left: var(--sp-4);
+}
+
 .exec-notes {
   margin-top: var(--sp-5);
 }
@@ -491,7 +541,7 @@
     gap: var(--sp-3);
   }
   .cadran {
-    grid-template-columns: minmax(0, 1fr) 152px;
+    grid-template-columns: minmax(0, 1fr) 200px;
     grid-template-rows: auto auto auto 1fr;
   }
   .cadran > * {
@@ -568,6 +618,9 @@
   }
   .cadran:not(.is-out) .cadran-actions {
     grid-column: 2;
+    grid-template-columns: minmax(0, 1fr);
+    grid-auto-columns: 64px;
+    grid-auto-flow: column;
     padding: var(--sp-2);
     background: var(--c-sunken);
   }
@@ -586,7 +639,7 @@
     display: none;
   }
   .chrono-value {
-    font-size: 2.125rem;
+    font-size: 1.75rem;
   }
   .chrono-times {
     grid-auto-flow: column;
@@ -654,6 +707,35 @@
   .pressure-row .unit-input,
   .pressure-row .btn {
     min-height: var(--touch);
+  }
+  .cadran-actions .cadran-abandon,
+  .pressure-list .cadran-abandon {
+    padding: 0 var(--sp-1);
+    font-size: var(--fs-xs);
+    line-height: 1.15;
+    white-space: normal;
+  }
+  .pressure-list .cadran-abandon {
+    min-height: var(--touch);
+    align-self: end;
+  }
+  .cadran-none {
+    align-self: end;
+    padding: var(--sp-2);
+  }
+  .cadran-alert {
+    margin: var(--sp-1) var(--sp-2);
+    padding: var(--sp-1) var(--sp-2);
+    font-size: var(--fs-sm);
+    line-height: 1.25;
+  }
+  .cadran-members li.is-none {
+    grid-column: 1 / -1;
+  }
+  .cadran-members .abandon-note {
+    display: inline;
+    margin-left: var(--sp-2);
+    font-size: var(--fs-xs);
   }
   .pressure-row .btn {
     width: 56px;

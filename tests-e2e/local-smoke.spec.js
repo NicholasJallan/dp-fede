@@ -144,12 +144,15 @@ test.describe('build local — parcours en ligne', () => {
     // ── Fiche : ENTRÉE (confirmation du 1er départ) puis SORTIE
     await expect(heading(page)).toContainText('Fiche de sécurité');
     const cadran = page.locator('.cadran').first();
+    // Personne n'est parti : la composition se corrige, un renoncement ne se note pas.
+    await expect(cadran.getByRole('button', { name: "N'a pas plongé" })).toHaveCount(0);
     await cadran.getByRole('button', { name: 'ENTRÉE' }).click();
     await page
       .getByRole('dialog', { name: /Première mise à l'eau/ })
       .getByRole('button', { name: "Confirmer l'entrée" })
       .click();
     await expect(cadran.locator('.cadran-state')).toContainText("À l'eau");
+    await expect(cadran.getByRole('button', { name: "N'a pas plongé" })).toBeVisible();
     await expect(nextBtn(page)).toBeDisabled();
     await cadran.getByRole('button', { name: 'SORTIE' }).click();
     const fin = page.getByRole('dialog', { name: /Sortie de l'eau/ });

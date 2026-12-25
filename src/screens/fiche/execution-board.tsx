@@ -2,23 +2,26 @@
 // palanquée (prévu en gros chiffres, chronomètre, ENTRÉE / SORTIE,
 // pressions de sortie).
 
-import type { Diver, DiversById, PalMembre, Palanquee, Realise, Tone } from '../../domain/types.ts';
+import type { Abandon, Abandons, DiversById, PalMembre, Palanquee, Realise, Tone } from '../../domain/types.ts';
+import type { ExitProgress } from '../../app/derive.ts';
 import React, { memo } from 'react';
-import { diverFullName } from '../../components/format.ts';
 import { Icon, StatusIcon } from '../../components/icons.tsx';
-import { formatPaliers, getPalType, PAL_TYPE_LABELS, sortMembresForFiche } from '../../domain/index.ts';
+import { Alert } from '../../components/ui.tsx';
+import {
+  abandonOf,
+  formatAbandon,
+  formatPaliers,
+  getPalType,
+  isPalAbandoned,
+  memberKey,
+  PAL_TYPE_LABELS,
+  sortMembresForFiche,
+} from '../../domain/index.ts';
 import { useNow } from '../home-parts.tsx';
+import { memberLabel } from './member-label.ts';
 import { elapsedSeconds, formatChrono } from './time.ts';
 
 const AIR_OUT = "panne d'air";
-
-export const pressureKey = (pal: Palanquee, m: PalMembre) => `${pal.id}-${m.diverId || m.id}`;
-
-function memberLabel(m: PalMembre, diversById: DiversById) {
-  if (m._bapteme) return { name: `${m.prenom || ''} ${(m.nom || '').toUpperCase()}`.trim(), sub: 'Baptême' };
-  const d: Partial<Diver> = diversById[m.diverId || ''] || {};
-  return { name: d.nom ? diverFullName(d) : '?', sub: d.licence || '' };
-}
 
 interface GaugeProps {
   label: string;
@@ -108,13 +111,25 @@ interface PressureRowProps {
   m: PalMembre;
   diversById: DiversById;
   value: string | undefined;
+  abandon: Abandon | undefined;
   onChange: (value: string) => void;
 }
 
-function PressureRow({ pal, m, diversById, value, onChange }: PressureRowProps) {
+function PressureRow({ pal, m, diversById, value, abandon, onChange }: PressureRowProps) {
   const { name, sub } = memberLabel(m, diversById);
+  if (abandon) {
+    return (
+      <div className="pressure-row is-none">
+        <span className="who">
+          <span className="who-apt">{m.aptitude || '—'}</span>
+          {name}
+        </span>
+        <span className="abandon-note">{formatAbandon(abandon)}</span>
+      </div>
+    );
+  }
   const airOut = value === AIR_OUT;
-  const id = `pr-${pressureKey(pal, m)}`;
+  const id = `pr-${memberKey(pal, m)}`;
   return (
     <div className={`pressure-row ${airOut ? 'is-air-out' : ''}`}>
       <label className="who" htmlFor={id}>
@@ -152,7 +167,8 @@ interface CadranState {
   label: string;
 }
 
-function stateOf(debut: string | undefined, fin: string | undefined, over: boolean): CadranState {
+function stateOf(none: boolean, debut: string | undefined, fin: string | undefined, over: boolean): CadranState {
+  if (none) return { cls: 'is-none', tone: 'muted', label: "N'a pas plongé" };
   if (fin) return { cls: 'is-out', tone: 'ok', label: 'Sortie' };
   if (debut) return { cls: `is-water${over ? ' is-overtime' : ''}`, tone: 'info', label: "À l'eau" };
   return { cls: 'is-surface', tone: 'muted', label: 'En surface' };
@@ -167,6 +183,12 @@ interface CadranProps {
   fin: string | undefined;
   real: Realise | undefined;
   pressions: Record<string, string>;
+  abandons: Abandons;
+  /** Palanquée restante devenue non conforme après un renoncement. */
+  alert: boolean | undefined;
+  /** Première palanquée partie : la composition est figée, un renoncement se note. */
+  started: boolean;
+  onAbandon: (palId: string) => void;
   onStart: (palId: string) => void;
   onEnd: (pal: Palanquee) => void;
   onPressure: (key: string, value: string) => void;
@@ -183,16 +205,26 @@ export const Cadran = memo(function Cadran({
   fin,
   real,
   pressions,
+  abandons,
+  alert,
+  started,
+  onAbandon,
   onStart,
   onEnd,
   onPressure,
 }: CadranProps) {
   const membres = sortMembresForFiche(pal.membres || []);
-  const now = useNow(15_000, !!debut && !fin);
-  const over =
-    !!debut && !fin && Number(pal.duree) > 0 && elapsedSeconds(debut, now, departAt) > Number(pal.duree) * 60;
-  const st = stateOf(debut, fin, over);
+  const none = isPalAbandoned(pal, abandons);
+  const inWater = !none && !!debut && !fin;
+  const now = useNow(15_000, inWater);
+  const over = inWater && Number(pal.duree) > 0 && elapsedSeconds(debut, now, departAt) > Number(pal.duree) * 60;
+  const st = stateOf(none, debut, fin, over);
   const titleId = `cadran-${pal.id}`;
+  const renounce = started && membres.length > 0 && (
+    <button type="button" className="btn cadran-abandon" onClick={() => onAbandon(pal.id)}>
+      {none ? "Modifier « N'a pas plongé »" : "N'a pas plongé"}
+    </button>
+  );
   // Teinte du type (PA / PE / formation), comme les cartes de l'écran Palanquées.
   const palType = membres.length > 0 ? getPalType(membres, pal.mode) : null;
   return (
@@ -203,7 +235,7 @@ export const Cadran = memo(function Cadran({
       <header className="cadran-head">
         <span className="cadran-id">P{index + 1}</span>
         <h2 id={titleId}>{pal.nom || `Palanquée ${index + 1}`}</h2>
-        {palType && <span className="cadran-type">{PAL_TYPE_LABELS[palType]}</span>}
+        {palType && !none && <span className="cadran-type">{PAL_TYPE_LABELS[palType]}</span>}
         <span className="cadran-state">
           <StatusIcon tone={st.tone} />
           {st.label}
@@ -212,10 +244,14 @@ export const Cadran = memo(function Cadran({
       <ul className="cadran-members" aria-label="Membres et aptitudes">
         {membres.map((m, i) => {
           const { name } = memberLabel(m, diversById);
+          const abandon = abandonOf(pal, m, abandons);
           return (
-            <li key={m.diverId || m.id || i}>
+            <li key={m.diverId || m.id || i} className={abandon ? 'is-none' : undefined}>
               <span className="apt">{m.aptitude || '—'}</span>
-              <span className="name">{name}</span>
+              <span className="name">
+                {name}
+                {abandon && <span className="abandon-note">{formatAbandon(abandon)}</span>}
+              </span>
             </li>
           );
         })}
@@ -225,8 +261,13 @@ export const Cadran = memo(function Cadran({
         <Gauge label="Durée" value={pal.duree} unit="min" real={real?.duree} />
         <Gauge label="DTR" value={pal.dtr} unit="min" real={real?.dtr} missing={pal.dtr == null} />
       </div>
-      <Chrono debut={debut} departAt={departAt} fin={fin} duree={pal.duree} real={real} />
-      {!fin && (
+      {alert && (
+        <Alert tone="err" className="cadran-alert" title="Reste de la palanquée non conforme">
+          {debut ? "Rappelez les plongeurs encore à l'eau." : 'Ne la laissez pas partir ainsi.'}
+        </Alert>
+      )}
+      {!none && <Chrono debut={debut} departAt={departAt} fin={fin} duree={pal.duree} real={real} />}
+      {!none && !fin && (
         <div className="cadran-actions">
           {!debut ? (
             <button type="button" className="btn go block" onClick={() => onStart(pal.id)}>
@@ -239,9 +280,10 @@ export const Cadran = memo(function Cadran({
               SORTIE
             </button>
           )}
+          {renounce}
         </div>
       )}
-      {fin && (
+      {!none && fin && (
         <div className="cadran-done">
           <div className="cadran-done-head">
             <StatusIcon tone="ok" />
@@ -260,19 +302,22 @@ export const Cadran = memo(function Cadran({
                 pal={pal}
                 m={m}
                 diversById={diversById}
-                value={pressions[pressureKey(pal, m)]}
-                onChange={(v) => onPressure(pressureKey(pal, m), v)}
+                value={pressions[memberKey(pal, m)]}
+                abandon={abandonOf(pal, m, abandons)}
+                onChange={(v) => onPressure(memberKey(pal, m), v)}
               />
             ))}
+            {renounce}
           </div>
         </div>
       )}
+      {none && <div className="cadran-none">{renounce}</div>}
     </article>
   );
 });
 
 interface ExecSummaryProps {
-  exit: { total: number; out: number; water: number };
+  exit: ExitProgress;
 }
 
 export function ExecSummary({ exit }: ExecSummaryProps) {
@@ -292,6 +337,12 @@ export function ExecSummary({ exit }: ExecSummaryProps) {
         <span className="num">{exit.total - exit.out - exit.water}</span>
         <span className="k">en surface</span>
       </span>
+      {exit.none > 0 && (
+        <span className="item">
+          <span className="num">{exit.none}</span>
+          <span className="k">{exit.none > 1 ? "n'ont" : "n'a"} pas plongé</span>
+        </span>
+      )}
     </div>
   );
 }

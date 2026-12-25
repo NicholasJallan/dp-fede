@@ -133,6 +133,20 @@ try {
     check($status($d['id'])['status'] === 'archived' && $row['ecarts'] !== null, 'partie et non conforme : archivée avec ses écarts (' . $row['ecarts'] . ')');
     check(str_contains(DivePdf::html($row, 'fiche', DivePdf::clubProfile($club)), 'Écarts relevés'), 'écarts imprimés sur la fiche');
 
+    section('« N\'a pas plongé » : un plongeur revenu, une palanquée au sec');
+    $duo = static fn(string $id): array => ['id' => $id, 'profMax' => 20, 'duree' => 40, 'melanges' => ['Air'],
+        'membres' => [['diverId' => "{$id}a", 'aptitude' => 'PA20'], ['diverId' => "{$id}b", 'aptitude' => 'PA20'], ['diverId' => "{$id}c", 'aptitude' => 'PA20']]];
+    $note = ['heure' => '10:09', 'motif' => 'Houle'];
+    $n = DiveService::create($club, '1', ['client_uuid' => uuid(), 'status' => 'prepared', 'answers' => $answers, 'palanquees' => [$duo('p1'), $duo('p2')]]);
+    DiveService::patch($club, $n['id'], ['status' => 'in_progress', 'started_at' => date('c'), 'render_state' => ['heuresDebut' => ['p1' => '10:04']]]);
+    DiveService::patch($club, $n['id'], ['status' => 'archived', 'render_state' => ['heuresDebut' => ['p1' => '10:04'], 'heuresFin' => ['p1' => '10:44'],
+        'abandons' => ['p1-p1b' => $note, 'p2-p2a' => $note, 'p2-p2b' => $note, 'p2-p2c' => $note]]], fn() => null);
+    DiveArchive::refreshParticipants($n['id']);
+    $dived = array_column(Db::all("SELECT palanquee FROM dive_participants WHERE dive_id=? AND role<>'dp'", [$n['id']]), 'palanquee');
+    check(array_map(intval(...), $dived) === [1, 1], 'seuls les deux plongeurs partis comptent');
+    $html = DivePdf::html(DivePdf::loadForClub($n['id'], $club), 'fiche', DivePdf::clubProfile($club));
+    check(substr_count($html, 'a pas plongé (10:09) : Houle') === 4 && str_contains($html, 'non effectuée'), 'renoncements imprimés sur la fiche');
+
     section('Verrou de ligne (SELECT … FOR UPDATE)');
     $other = new PDO(SOCKET . ';dbname=' . DB_NAME . ';charset=utf8mb4', 'root', '', $opts);
     $other->beginTransaction();

@@ -46,7 +46,12 @@ describe('check-list : compteurs par mode', () => {
 describe('exécution : avancement des palanquées', () => {
   test("compte les palanquées à l'eau et sorties", () => {
     const pals = [{ id: 'p1' }, { id: 'p2' }, { id: 'p3' }];
-    assert.deepEqual(exitProgress(pals, { p1: '10:00', p2: '10:05' }, { p1: '10:40' }), { total: 3, out: 1, water: 1 });
+    assert.deepEqual(exitProgress(pals, { p1: '10:00', p2: '10:05' }, { p1: '10:40' }), {
+      total: 3,
+      out: 1,
+      water: 1,
+      none: 0,
+    });
   });
 });
 

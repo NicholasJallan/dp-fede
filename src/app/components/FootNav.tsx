@@ -3,7 +3,7 @@
 // Le bouton URGENCE fait partie de la barre en mode exécution : toujours au
 // même endroit, sans chevaucher le contenu.
 
-import type { DiveMode } from '../derive.ts';
+import type { DiveMode, ExitProgress } from '../derive.ts';
 import React from 'react';
 import { STEPS, FICHE_IDX } from '../constants.ts';
 import { Icon, StatusIcon } from '../../components/icons.tsx';
@@ -23,7 +23,7 @@ interface FootNavProps {
   allPalanqueesFinished: boolean;
   goDecision: boolean;
   progress: Progress;
-  exit: { total: number; out: number; water: number };
+  exit: ExitProgress;
   onUrgence: () => void;
   onPrev: () => void;
   onNext: () => void;
@@ -61,7 +61,10 @@ function nextButton({
   if (screen === 'fiche') {
     return allPalanqueesFinished
       ? { label: 'Archiver' }
-      : { label: 'Archiver', blocked: "Toutes les palanquées doivent être sorties (bouton SORTIE) avant l'archivage." };
+      : {
+          label: 'Archiver',
+          blocked: "Avant l'archivage, chaque palanquée doit être sortie (SORTIE) ou notée « N'a pas plongé ».",
+        };
   }
   if (isLast) return archiveDone ? { label: 'Terminé', isLast } : { label: 'Terminé', isLast, disabled: true };
   return { label: 'Suivant' };

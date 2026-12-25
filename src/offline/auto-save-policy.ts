@@ -44,6 +44,7 @@ export function buildAutoSavePatch(s: DiveState): Partial<Dive> {
       heuresDebut: s.heuresDebut,
       departs: s.departs,
       heuresFin: s.heuresFin,
+      abandons: s.abandons,
     },
     ...summarize(s.answers),
   };

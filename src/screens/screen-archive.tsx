@@ -23,10 +23,11 @@ import { DiveDocuments } from './archives/dive-documents.tsx';
 import { useArchiveFlow, useAlreadyArchived } from './archive/use-archive-flow.ts';
 import { useDriveCopy, DriveCopyCard } from './archive/drive-copy.tsx';
 import { ConfirmationNotice } from './archive/confirmation-notice.tsx';
+import { activeMembers } from '../domain/index.ts';
 import { buildFilename } from './archive/archive-payload.ts';
 
 function ScreenArchive(props: ScreenArchiveProps) {
-  const { answers, palanquees, onStartNew, onBackToDive, diveId } = props;
+  const { answers, palanquees, abandons, onStartNew, onBackToDive, diveId } = props;
   const online = useOnline();
   const flow = useArchiveFlow(props);
   const already = useAlreadyArchived(diveId);
@@ -44,7 +45,8 @@ function ScreenArchive(props: ScreenArchiveProps) {
     if (flow.status === 'idle') flow.archive();
   }, [already.checked]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  const plongeurs = palanquees.reduce((n, p) => n + (p.membres || []).length, 0);
+  const inscrits = palanquees.reduce((n, p) => n + (p.membres || []).length, 0);
+  const plongeurs = palanquees.reduce((n, p) => n + activeMembers(p, abandons).length, 0);
 
   return (
     <div>
@@ -147,6 +149,7 @@ function ScreenArchive(props: ScreenArchiveProps) {
               <span className="v">
                 {palanquees.length} palanquée{palanquees.length > 1 ? 's' : ''}, {plongeurs} plongeur
                 {plongeurs > 1 ? 's' : ''}
+                {inscrits > plongeurs && `, ${inscrits - plongeurs} n'ayant pas plongé`}
               </span>
             </div>
           </div>

@@ -137,11 +137,13 @@ final class DiveService
      * Écarts à inscrire sur la fiche à l'archivage. Plongée réellement partie :
      * elle est archivée avec ses écarts, un refus la laisserait sans archive.
      * Jamais partie : refus 422, la préparation reste à corriger.
+     * Contrôle la composition réelle, sans les plongeurs qui n'ont pas plongé.
      * @return list<string>
      */
-    private static function deviations(array $palanquees, array $answers, string $clubId, bool $started): array
+    private static function deviations(array $palanquees, array $answers, string $clubId, bool $started, mixed $renderState): array
     {
-        $violations = self::ruleViolations($palanquees, $answers, $clubId);
+        $dived      = $started ? Abandons::without($palanquees, Abandons::fromState($renderState)) : $palanquees;
+        $violations = self::ruleViolations($dived, $answers, $clubId);
         if ($violations && !$started) throw new DiveRefusal(422, implode(' | ', $violations));
         return $violations;
     }
@@ -167,7 +169,7 @@ final class DiveService
         $started  = $status === 'in_progress' || DiveSafety::hasStarted(['status' => null] + $body);
         // Plongée créée archivée (synchro d'une session faite hors ligne).
         $ecarts = $archived
-            ? self::deviations((array)($body['palanquees'] ?? []), (array)($body['answers'] ?? []), $clubId, $started)
+            ? self::deviations((array)($body['palanquees'] ?? []), (array)($body['answers'] ?? []), $clubId, $started, $body['render_state'] ?? null)
             : [];
         $id = Db::uuid();
 
@@ -341,7 +343,8 @@ final class DiveService
         $input  = self::rulesInput((string)$row['status'], $newStatus, $body, $row);
         $ecarts = $input === null ? [] : self::deviations(
             $input['palanquees'], $input['answers'], (string)$row['club_id'],
-            $started || DiveSafety::hasStarted(['status' => null] + $body)
+            $started || DiveSafety::hasStarted(['status' => null] + $body),
+            $body['render_state'] ?? $state
         );
         if ($ecarts) {
             $sets[]   = 'ecarts=?';

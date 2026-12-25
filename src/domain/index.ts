@@ -37,6 +37,17 @@ export { CHECKLIST_RULES } from './checklist.ts';
 export { matchCondition } from './conditions.ts';
 export { getMilieuType, isMilieuNaturel, reglesMilieuNaturel } from './milieu.ts';
 export { sortMembresForFiche } from './fiche.ts';
+export {
+  MOTIF_MAX,
+  abandonOf,
+  activeMembers,
+  applyAbandons,
+  formatAbandon,
+  isPalAbandoned,
+  memberKey,
+  palAbandonHeure,
+  withoutAbandons,
+} from './abandons.ts';
 export { PALIER_DEPTHS, initialPaliers, paliersDone, paliersTotal, formatPaliers } from './paliers.ts';
 export {
   getEmergencyInfo,

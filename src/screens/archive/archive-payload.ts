@@ -1,6 +1,6 @@
 // Contenu archivé d'une plongée et nom des fichiers déposés.
 
-import type { Answers, Dive, Diver, Palanquee, Realise } from '../../domain/types.ts';
+import type { Abandons, Answers, Dive, Diver, Palanquee, Realise } from '../../domain/types.ts';
 
 // Noms de fichiers : date-heure en tête pour un tri naturel dans Drive.
 export function buildFilename(answers: Answers, type: string, siteNom?: string | null) {
@@ -32,6 +32,7 @@ export interface ScreenArchiveProps {
   heuresDebut: Record<string, string>;
   departs: Record<string, number>;
   heuresFin: Record<string, string>;
+  abandons: Abandons;
   checked: Record<string, boolean>;
   comments: Record<string, string>;
   diveId: string | null;
@@ -42,8 +43,19 @@ export interface ScreenArchiveProps {
 }
 
 export function archivePayload(props: ScreenArchiveProps): Partial<Dive> {
-  const { answers, palanquees, divers, pressions, realises, heuresDebut, departs, heuresFin, checked, comments } =
-    props;
+  const {
+    answers,
+    palanquees,
+    divers,
+    pressions,
+    realises,
+    heuresDebut,
+    departs,
+    heuresFin,
+    abandons,
+    checked,
+    comments,
+  } = props;
   return {
     status: 'archived',
     closed_at: new Date().toISOString(),
@@ -54,6 +66,6 @@ export function archivePayload(props: ScreenArchiveProps): Partial<Dive> {
     date_plongee: answers.date || '',
     answers,
     palanquees: enrichPalanquees(palanquees, divers),
-    render_state: { pressions, realises, heuresDebut, departs, heuresFin, checked, comments },
+    render_state: { pressions, realises, heuresDebut, departs, heuresFin, abandons, checked, comments },
   };
 }

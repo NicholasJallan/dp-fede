@@ -215,6 +215,16 @@ export interface Realise {
   confort?: PalierConfort;
 }
 
+/** Plongeur qui n'a pas plongé : resté à bord ou revenu aussitôt. */
+export interface Abandon {
+  /** Heure notée, « HH:MM ». */
+  heure: string;
+  motif?: string;
+}
+
+/** Par membre, clé « palanquée-plongeur » (cf. ./abandons.ts). */
+export type Abandons = Record<string, Abandon>;
+
 /** Suivi temps réel, par palanquée ou par item de check-list. */
 export interface RenderState {
   pressions?: Record<string, string>;
@@ -224,6 +234,7 @@ export interface RenderState {
   /** Instant exact (ms) de mise à l'eau, pour le chronomètre. */
   departs?: Record<string, number>;
   heuresFin?: Record<string, string>;
+  abandons?: Abandons;
   checked?: Record<string, boolean>;
   comments?: Record<string, string>;
 }

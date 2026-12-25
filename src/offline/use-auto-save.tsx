@@ -4,7 +4,7 @@
 //   const flushSave = useAutoSave({
 //     diveId, user, plongeeFigee,
 //     answers, palanquees, checked, comments,
-//     pressions, realises, heuresDebut, departs, heuresFin,
+//     pressions, realises, heuresDebut, departs, heuresFin, abandons,
 //   });
 //   // flushSave(diveId) force un envoi immédiat (avant unmount / navigation).
 //
@@ -54,6 +54,7 @@ export function useAutoSave(state: AutoSaveState) {
     heuresDebut,
     departs,
     heuresFin,
+    abandons,
   } = state;
 
   // Snapshot ref — mise à jour inline (PAS dans un useEffect) pour que
@@ -69,6 +70,7 @@ export function useAutoSave(state: AutoSaveState) {
     heuresDebut,
     departs,
     heuresFin,
+    abandons,
   };
   const stateRef = useRef(current);
   stateRef.current = current;
@@ -135,6 +137,7 @@ export function useAutoSave(state: AutoSaveState) {
     heuresDebut,
     departs,
     heuresFin,
+    abandons,
     diveId,
     user,
     plongeeFigee,

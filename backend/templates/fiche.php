@@ -57,8 +57,9 @@ $melangesLabel = $allMelanges ? implode(' · ', array_map($h, array_keys($allMel
 
 // Comptage aptitudes
 $aptUsage = [];
+$abandons = Abandons::fromState($renderState);
 foreach ($palanquees as $p) {
-    foreach ($p['membres'] ?? [] as $m) {
+    foreach (Abandons::activeMembers($p, $abandons) as $m) {
         $a = $m['aptitude'] ?? 'Sans';
         $aptUsage[$a] = ($aptUsage[$a] ?? 0) + 1;
     }
@@ -190,9 +191,10 @@ $heuresFin   = $renderState['heuresFin']   ?? [];
     <tbody>
 <?php foreach ($palanquees as $pi => $p):
   $sorted   = PdfRender::sortMembresForFiche($p['membres'] ?? []);
+  $nonPlongee = Abandons::isPalAbandoned($p, $abandons);
   $debut    = $heuresDebut[$p['id']] ?? null;
-  $fin      = $heuresFin[$p['id']]   ?? null;
-  $real     = $realises[$p['id']]    ?? null;
+  $fin      = $nonPlongee ? Abandons::palHeure($p, $abandons) : ($heuresFin[$p['id']] ?? null);
+  $real     = $nonPlongee ? null : ($realises[$p['id']] ?? null);
   $gpCount  = count(array_filter($sorted, fn($m) => ($m['aptitude'] ?? '') === 'GP'));
   $isSFPal  = $gpCount >= 2;
   $palType  = Aptitudes::getPalType($p['membres'] ?? [], $p['mode'] ?? null);
@@ -214,6 +216,8 @@ $heuresFin   = $renderState['heuresFin']   ?? [];
     $presLabel = $pres
         ? ($pres === "panne d'air" ? "panne d'air" : $h($pres) . ' bar')
         : '—';
+    $abandon = Abandons::of($p, $m, $abandons);
+    if ($abandon !== null) $presLabel = '—';
 ?>
       <tr class="<?= $rowCls ?>">
 <?php if ($mi === 0): ?>
@@ -222,6 +226,7 @@ $heuresFin   = $renderState['heuresFin']   ?? [];
         <td>
           <b><?= $fullName ?></b><br>
           <span class="muted mono" style="font-size:10px;"><?= $isBapt ? 'Baptême' : $h($d['licence'] ?? '—') ?></span>
+          <?php if ($abandon !== null): ?><br><b style="font-size:11px;"><?= $h(Abandons::label($abandon)) ?></b><?php endif; ?>
         </td>
         <td class="mono" style="font-size:11px;white-space:nowrap;">
           <?= $h($m['aptitude'] ?? '—') ?><?= $isSF ? ' <span class="muted">· SF</span>' : '' ?>
@@ -243,7 +248,7 @@ $heuresFin   = $renderState['heuresFin']   ?? [];
           <div class="label">Prévu</div><b><?= $h((string)($p['duree'] ?? '—')) ?> min</b>
           <div style="margin-top:6px;padding-top:4px;border-top:1px solid #e2e8f0;">
             <div class="label">Réalisé</div>
-            <b<?= $real ? '' : ' style="color:#94a3b8;"' ?>><?= $real ? $h($real['duree'] ?? '') . ' min' : '—' ?></b>
+            <b<?= $real || $nonPlongee ? '' : ' style="color:#94a3b8;"' ?>><?= $nonPlongee ? 'non effectuée' : ($real ? $h($real['duree'] ?? '') . ' min' : '—') ?></b>
             <?php if ($debut): ?><div style="font-size:10px;color:#94a3b8;margin-top:2px;font-family:monospace;"><?= $h($debut) ?><?= $fin ? ' → ' . $h($fin) : ' →…' ?></div><?php endif; ?>
           </div>
         </td>

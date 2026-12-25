@@ -11,8 +11,8 @@ declare(strict_types=1);
 final class DiveDayLoad
 {
     /**
-     * Une entrée par plongeur (hors baptême) et par palanquée, valeurs
-     * réalisées sinon prévues.
+     * Une entrée par plongeur (hors baptême et plongeurs qui n'ont pas plongé)
+     * et par palanquée, valeurs réalisées sinon prévues.
      * @return list<array{diveId: string, diverId: string, profMax: int|float, duree: int|float, trimix: bool}>
      */
     public static function entries(array $dive): array
@@ -22,6 +22,7 @@ final class DiveDayLoad
         if (!is_array($pals)) return [];
         $state = $dive['render_state'] ?? null;
         if (is_string($state)) $state = json_decode($state, true);
+        $abandons = Abandons::fromState($state);
         $realises = is_array($state) && is_array($state['realises'] ?? null) ? $state['realises'] : [];
 
         $out = [];
@@ -31,8 +32,8 @@ final class DiveDayLoad
             $profMax = self::num($real['profMax'] ?? $p['profMax'] ?? 0);
             $duree   = self::num($real['duree'] ?? $p['duree'] ?? 0);
             $trimix  = in_array('Tx', is_array($p['melanges'] ?? null) ? $p['melanges'] : [], true);
-            foreach (is_array($p['membres'] ?? null) ? $p['membres'] : [] as $m) {
-                if (!is_array($m) || empty($m['diverId']) || !empty($m['_bapteme']) || ($m['aptitude'] ?? '') === 'Baptême') continue;
+            foreach (Abandons::activeMembers($p, $abandons) as $m) {
+                if (empty($m['diverId']) || !empty($m['_bapteme']) || ($m['aptitude'] ?? '') === 'Baptême') continue;
                 $out[] = [
                     'diveId'  => (string)($dive['id'] ?? ''),
                     'diverId' => (string)$m['diverId'],

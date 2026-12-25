@@ -16,7 +16,7 @@ const baseURL = `http://127.0.0.1:${PORT}`;
 
 module.exports = defineConfig({
   testDir: 'tests-e2e',
-  testMatch: /local-(smoke|dive-safety|club-drive|tablet)\.spec\.js$/,
+  testMatch: /local-(smoke|dive-safety|club-drive|tablet|abandons)\.spec\.js$/,
   timeout: 30_000,
   expect: { timeout: 10_000 },
   // Chaque test a son contexte et son backend simulé : aucun état partagé.

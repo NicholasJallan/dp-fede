@@ -1,5 +1,5 @@
 // DP Assistant — Moments à ne jamais perdre : première mise à l'eau
-// (prepared → in_progress), chaque ENTRÉE / SORTIE, et mise en arrière-plan de
+// (prepared → in_progress), chaque ENTRÉE / SORTIE / renoncement, et mise en arrière-plan de
 // l'application. L'état complet est enregistré tout de suite, sans attendre
 // l'auto-save différé.
 
@@ -24,13 +24,13 @@ function startDive(id: string, startedAt: string) {
 }
 
 export function useDiveLifecycle(
-  { heuresDebut, heuresFin, currentDiveId, startedCountRef }: DiveSession,
+  { heuresDebut, heuresFin, abandons, currentDiveId, startedCountRef }: DiveSession,
   flushSave: FlushSave,
 ) {
-  const seenRef = useRef<{ diveId: string | null; marks: number }>({ diveId: null, marks: 0 });
+  const seenRef = useRef<{ diveId: string | null; marks: string }>({ diveId: null, marks: '' });
   useEffect(() => {
     const count = Object.keys(heuresDebut).length;
-    const marks = count + Object.keys(heuresFin).length;
+    const marks = JSON.stringify([count, Object.keys(heuresFin).length, abandons]);
     const seen = seenRef.current;
     seenRef.current = { diveId: currentDiveId, marks };
     if (startedCountRef.current === 0 && count > 0 && currentDiveId) {
@@ -38,7 +38,7 @@ export function useDiveLifecycle(
     }
     startedCountRef.current = count;
     if (currentDiveId && seen.diveId === currentDiveId && marks !== seen.marks) flushSave(currentDiveId);
-  }, [heuresDebut, heuresFin, currentDiveId, startedCountRef, flushSave]);
+  }, [heuresDebut, heuresFin, abandons, currentDiveId, startedCountRef, flushSave]);
 
   // Tablette verrouillée ou application changée : le système peut la fermer.
   useEffect(() => {

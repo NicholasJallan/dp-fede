@@ -264,7 +264,9 @@ Codes : `DP_QUAL_MILIEU`, `DP_MODE`, `DP_GAS`, `DP_DEPTH`, `DP_MISSING`, `DP_NOT
 
 - **Fiche (A322-72)** :
   - contenu : noms, prénoms, aptitudes et fonctions des plongeurs, paramètres **prévus et réalisés** ;
-  - conservation : **un an** par l'établissement.
+  - conservation : **un an** par l'établissement ;
+  - un plongeur qui n'a pas plongé (resté à bord ou revenu aussitôt) y reste inscrit, avec l'heure et le motif.
+    Les règles sont alors contrôlées sur la palanquée réellement à l'eau (`abandons.ts` ↔ `Abandons.php`).
 - **DTR** : **saisie par le DP**, jamais calculée par l'outil. Le Code du sport ne fixe aucune formule ; une valeur calculée affichée comme certaine sur la fiche serait trompeuse.
 - **Certificat médical** :
   - expiré à la date de la plongée (émission + 1 an) → `MEDICAL_EXPIRED` ;

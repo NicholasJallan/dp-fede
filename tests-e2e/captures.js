@@ -65,6 +65,17 @@ async function captureSize(browser, size) {
     .click();
   await page.locator('.cadran').first().waitFor();
   await shoot(page, size, '4-suivi');
+  // Un plongeur de P4 revenu, puis toute la palanquée P5 qui renonce.
+  const renounce = (n) => page.locator('.cadran').nth(n).getByRole('button', { name: "N'a pas plongé" }).click();
+  await renounce(3);
+  await page.getByRole('dialog').getByRole('checkbox').first().check();
+  await shoot(page, size, '5-renoncement');
+  await page.getByRole('button', { name: 'Enregistrer' }).click();
+  await renounce(4);
+  await page.getByRole('button', { name: 'Toute la palanquée' }).click();
+  await page.getByLabel(/Motif/).fill('Houle');
+  await page.getByRole('button', { name: 'Enregistrer' }).click();
+  await shoot(page, size, '6-suivi-renoncements');
   await context.close();
 }
 

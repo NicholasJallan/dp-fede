@@ -873,4 +873,38 @@ final class DiveServiceTest extends TestCase
             \Log::capture(null);
         }
     }
+
+    /** @return array<string, array{array<string, mixed>, bool, bool}> abandons, partie, écarts attendus */
+    public static function abandonCases(): array
+    {
+        $pair = ['p1-a' => ['heure' => '10:08'], 'p1-b' => ['heure' => '10:08']];
+        return [
+            'binôme resté seul en plongée : écart'      => [['p1-b' => ['heure' => '10:08']], true, true],
+            'palanquée entière au sec : aucun écart'    => [$pair, true, false],
+            'jamais partie : composition prévue'        => [['p1-b' => ['heure' => '10:08']], false, false],
+        ];
+    }
+
+    #[\PHPUnit\Framework\Attributes\DataProvider('abandonCases')]
+    public function testArchivingChecksWhoReallyDived(array $abandons, bool $started, bool $deviates): void
+    {
+        $diver = ['niveau_plongeur' => 'N3', 'niveau_encadrant' => null, 'aptitudes_sup' => '[]', 'qualifs' => '[]',
+                  'medical' => '2026-01-01', 'date_naissance' => '1990-01-01'];
+        $this->pdo->respond('/FOR UPDATE/', [[
+            'id' => 'd1', 'club_id' => self::CLUB, 'status' => $started ? 'in_progress' : 'prepared',
+            'answers'    => json_encode(['date' => '2026-10-25T10:00', 'milieu' => 'Lac']),
+            'palanquees' => json_encode([['id' => 'p1', 'profMax' => 20, 'duree' => 40, 'melanges' => ['Air'], 'membres' => [
+                ['diverId' => 'a', 'aptitude' => 'PA20'], ['diverId' => 'b', 'aptitude' => 'PA20'],
+            ]]]),
+        ]]);
+        $this->pdo->respond('/FROM clubs/', [['structure_type' => 'club']]);
+        $this->pdo->respond('/FROM divers\s+WHERE/i', [
+            ['id' => 'a', 'nom' => 'Un', 'prenom' => 'A'] + $diver, ['id' => 'b', 'nom' => 'Deux', 'prenom' => 'B'] + $diver,
+        ]);
+
+        \DiveService::patch(self::CLUB, 'd1', ['status' => 'archived', 'render_state' => ['abandons' => $abandons]], fn() => null);
+
+        $updates = $this->pdo->matching('/UPDATE dives SET .*ecarts=\?/');
+        $this->assertSame($deviates, $updates !== []);
+    }
 }

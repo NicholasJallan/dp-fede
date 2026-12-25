@@ -131,6 +131,23 @@
         { "diveId": "dive-6", "diverId": "guide", "profMax": 15, "duree": 35, "trimix": false },
         { "diveId": "dive-6", "diverId": "d2", "profMax": 15, "duree": 35, "trimix": false }
       ]
+    },
+    {
+      "desc": "Plongeur qui n'a pas plongé : hors quota, sa palanquée compte",
+      "dive": {
+        "id": "dive-ab",
+        "palanquees": [
+          {
+            "id": "p1", "profMax": 20, "duree": 40, "melanges": ["Air"],
+            "membres": [{ "diverId": "d1", "aptitude": "PA-20" }, { "diverId": "d2", "aptitude": "PA-20" }, { "diverId": "d3", "aptitude": "PA-20" }]
+          }
+        ],
+        "render_state": { "abandons": { "p1-d2": { "heure": "10:09", "motif": "" } } }
+      },
+      "expected": [
+        { "diveId": "dive-ab", "diverId": "d1", "profMax": 20, "duree": 40, "trimix": false },
+        { "diveId": "dive-ab", "diverId": "d3", "profMax": 20, "duree": 40, "trimix": false }
+      ]
     }
   ],
   "scenarios": [

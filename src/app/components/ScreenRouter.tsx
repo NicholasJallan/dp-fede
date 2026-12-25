@@ -105,6 +105,8 @@ function DiveStepScreen({
           setDeparts={s.setDeparts}
           heuresFin={s.heuresFin}
           setHeuresFin={s.setHeuresFin}
+          abandons={s.abandons}
+          setAbandons={s.setAbandons}
           diveId={s.currentDiveId}
           renderState={{ checked: s.checked, comments: s.comments }}
         />
@@ -120,6 +122,7 @@ function DiveStepScreen({
           heuresDebut={s.heuresDebut}
           departs={s.departs}
           heuresFin={s.heuresFin}
+          abandons={s.abandons}
           checked={s.checked}
           comments={s.comments}
           onStartNew={() => actions.startPreparation()}

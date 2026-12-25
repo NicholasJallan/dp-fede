@@ -1,0 +1,55 @@
+{
+  "_doc": "Plongeurs qui n'ont pas plongé (render_state.abandons) : cas communs à src/domain/abandons.ts et backend/lib/Abandons.php. Clé : « <palanquée>-<diverId ou id du membre> ». actifs = membres ayant plongé, par palanquée ; non_plongees = palanquées dont personne n'a plongé.",
+  "cases": [
+    {
+      "desc": "Aucun renoncement",
+      "palanquees": [{ "id": "p1", "membres": [{ "diverId": "a" }, { "diverId": "b" }] }],
+      "abandons": {},
+      "actifs": [["a", "b"]],
+      "non_plongees": []
+    },
+    {
+      "desc": "Un plongeur revient, sa palanquée continue",
+      "palanquees": [{ "id": "p1", "membres": [{ "diverId": "a" }, { "diverId": "b" }, { "diverId": "c" }] }],
+      "abandons": { "p1-b": { "heure": "10:09", "motif": "Matériel" } },
+      "actifs": [["a", "c"]],
+      "non_plongees": []
+    },
+    {
+      "desc": "Toute la palanquée renonce, l'autre plonge ; le même plongeur n'est écarté que de sa palanquée",
+      "palanquees": [
+        { "id": "p1", "membres": [{ "diverId": "a" }, { "diverId": "b" }] },
+        { "id": "p2", "membres": [{ "diverId": "a" }, { "diverId": "c" }] }
+      ],
+      "abandons": { "p2-a": { "heure": "10:20" }, "p2-c": { "heure": "10:22", "motif": "" } },
+      "actifs": [["a", "b"], []],
+      "non_plongees": ["p2"]
+    },
+    {
+      "desc": "Baptême identifié par l'id du membre",
+      "palanquees": [{ "id": "p1", "membres": [{ "diverId": "e" }, { "_bapteme": true, "id": "bapt-1" }] }],
+      "abandons": { "p1-bapt-1": { "heure": "14:02" } },
+      "actifs": [["e"]],
+      "non_plongees": []
+    },
+    {
+      "desc": "Palanquée vide : à terminer normalement",
+      "palanquees": [{ "id": "p1", "membres": [] }],
+      "abandons": {},
+      "actifs": [[]],
+      "non_plongees": []
+    },
+    {
+      "desc": "Tableau vide (objet JSON vide relu par PHP) et clés inconnues",
+      "palanquees": [{ "id": "p1", "membres": [{ "diverId": "a" }] }],
+      "abandons": [],
+      "actifs": [["a"]],
+      "non_plongees": []
+    }
+  ],
+  "libelles": [
+    { "abandon": { "heure": "10:09", "motif": "Matériel" }, "texte": "N'a pas plongé (10:09) : Matériel" },
+    { "abandon": { "heure": "10:09", "motif": "  " }, "texte": "N'a pas plongé (10:09)" },
+    { "abandon": { "heure": "10:09" }, "texte": "N'a pas plongé (10:09)" }
+  ]
+}

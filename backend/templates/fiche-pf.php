@@ -16,6 +16,7 @@ $realises    = $renderState['realises']    ?? [];
 $heuresDebut = $renderState['heuresDebut'] ?? [];
 $heuresFin   = $renderState['heuresFin']   ?? [];
 $checked     = $renderState['checked']     ?? [];
+$abandons    = Abandons::fromState($renderState);
 
 // DP : fonction DP la plus élevée et aptitudes aux mélanges (profil PF).
 $dpProfile  = is_array($dp ?? null) ? PfProfile::effective($dp) : null;
@@ -126,9 +127,10 @@ $palier = static function (?array $real, string $prof) use ($h): string {
 
 <?php foreach ($palanquees as $pi => $p):
     $sorted  = PdfRender::sortMembresForFiche($p['membres'] ?? []);
-    $real    = is_array($realises[$p['id'] ?? ''] ?? null) ? $realises[$p['id']] : null;
+    $nonPlongee = Abandons::isPalAbandoned($p, $abandons);
+    $real    = !$nonPlongee && is_array($realises[$p['id'] ?? ''] ?? null) ? $realises[$p['id']] : null;
     $debut   = $heuresDebut[$p['id'] ?? ''] ?? null;
-    $fin     = $heuresFin[$p['id'] ?? ''] ?? null;
+    $fin     = $nonPlongee ? Abandons::palHeure($p, $abandons) : ($heuresFin[$p['id'] ?? ''] ?? null);
     $encadrant = null;
     foreach ($sorted as $m) {
         if (PfRoles::isEncadrantRole((string)($m['aptitude'] ?? ''))) { $encadrant = $m; break; }
@@ -147,11 +149,12 @@ $palier = static function (?array $real, string $prof) use ($h): string {
 <?php foreach ($sorted as $mi => $m):
     $isBapt = !empty($m['_bapteme']);
     $d      = $isBapt ? $m : ($diversById[$m['diverId'] ?? ''] ?? []);
+    $abandon = Abandons::of($p, $m, $abandons);
     $nom    = $isBapt ? $h(($m['prenom'] ?? '') . ' ' . mb_strtoupper(PdfRender::toText($m['nom'] ?? ''))) : PdfRender::diverFullName($d);
 ?>
       <tr>
         <td class="mono"><?= $mi + 1 ?></td>
-        <td><b><?= $nom ?></b></td>
+        <td><b><?= $nom ?></b><?php if ($abandon !== null): ?><br><b style="font-size:11px;"><?= $h(Abandons::label($abandon)) ?></b><?php endif; ?></td>
         <td><?= $brevetOf($m, $d) ?></td>
         <td class="mono"><?= $h($m['aptitude'] ?? '—') ?></td>
       </tr>
@@ -167,7 +170,7 @@ $palier = static function (?array $real, string $prof) use ($h): string {
       </tr>
       <tr>
         <td>Profondeur réalisée : <b><?= $real ? $h((string)($real['profMax'] ?? '')) . ' m' : '—' ?></b></td>
-        <td>Durée réalisée : <b><?= $real ? $h((string)($real['duree'] ?? '')) . ' min' : '—' ?></b></td>
+        <td>Durée réalisée : <b><?= $nonPlongee ? 'non effectuée' : ($real ? $h((string)($real['duree'] ?? '')) . ' min' : '—') ?></b></td>
         <td>Heure de sortie : <b><?= $h($fin ?? '—') ?></b></td>
       </tr>
       <tr>

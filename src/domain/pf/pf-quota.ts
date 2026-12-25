@@ -4,6 +4,7 @@
 // appareil hors ligne. Charge du jour côté serveur : backend/lib/DiveDayLoad.php
 // (GET /api/dives/day-load), cas communs dans tests/fixtures/daily-quota.json.
 
+import { activeMembers } from '../abandons.ts';
 import type { Dive, Issue, Palanquee, RenderState } from '../types.ts';
 
 const PLONGEES_MAX = 3; // air ou nitrox, espace au-delà de 9 m
@@ -33,19 +34,19 @@ function parseState(state: unknown): RenderState {
 }
 
 /**
- * Charge d'une plongée : une entrée par plongeur (hors baptême) et par
- * palanquée, valeurs réalisées sinon prévues.
+ * Charge d'une plongée : une entrée par plongeur (hors baptême et plongeurs qui
+ * n'ont pas plongé) et par palanquée, valeurs réalisées sinon prévues.
  * @param dive { id, palanquees, render_state }
  */
 export function diveLoadEntries(dive: Partial<Dive> | null | undefined): LoadEntry[] {
   if (!dive || !Array.isArray(dive.palanquees)) return [];
-  const realises = parseState(dive.render_state).realises || {};
+  const { realises = {}, abandons } = parseState(dive.render_state);
   return dive.palanquees.flatMap((p: Partial<Palanquee>) => {
     const real = realises[p.id || ''] || {};
     const profMax = num(real.profMax ?? p.profMax);
     const duree = num(real.duree ?? p.duree);
     const trimix = (p.melanges || []).includes('Tx');
-    return (p.membres || [])
+    return activeMembers(p, abandons)
       .filter((m) => m.diverId && !m._bapteme && m.aptitude !== 'Baptême')
       .map((m) => ({ diveId: String(dive.id), diverId: String(m.diverId), profMax, duree, trimix }));
   });

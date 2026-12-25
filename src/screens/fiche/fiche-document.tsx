@@ -2,21 +2,26 @@
 // lisible en noir et blanc. Tableau complet des palanquées : prévu / réalisé.
 
 import type { User } from '../../api/types.ts';
-import type { Answers, Coords, Diver, DiversById, Palanquee, Realise } from '../../domain/types.ts';
+import type { Abandons, Answers, Coords, Diver, DiversById, Palanquee, Realise } from '../../domain/types.ts';
 import type { ReactNode } from 'react';
 import React from 'react';
 import { CdsLink, diverFullName, formatDateTime } from '../../components/components.tsx';
 import {
+  abandonOf,
+  activeMembers,
+  formatAbandon,
   formatPaliers,
   defaultUrgenceNumber,
   getEmergencyInfo,
   getPalType,
+  isPalAbandoned,
+  memberKey,
+  palAbandonHeure,
   REGLEMENTATION,
   structureLabel,
   sortMembresForFiche,
   withDecoO2,
 } from '../../domain/index.ts';
-import { pressureKey } from './execution-board.tsx';
 
 const TYPE_SHORT = { exploration: 'Explo.', guidee: 'Guidée', formation: 'Form.', bapteme: 'Bapt.' };
 const AIR_OUT = "panne d'air";
@@ -37,10 +42,12 @@ interface PrevuRealProps {
   prevu?: string | number | null;
   real?: string | number | null;
   unit: string;
+  /** Palanquée qui n'a pas plongé. */
+  none?: boolean;
   extra?: ReactNode;
 }
 
-function PrevuReal({ prevu, real, unit, extra }: PrevuRealProps) {
+function PrevuReal({ prevu, real, unit, none, extra }: PrevuRealProps) {
   return (
     <div className="pv">
       <span>
@@ -49,7 +56,7 @@ function PrevuReal({ prevu, real, unit, extra }: PrevuRealProps) {
       </span>
       <span>
         <span className="lbl">Réalisé </span>
-        <b className="num">{real != null && real !== '' ? `${real} ${unit}` : '—'}</b>
+        <b className="num">{none ? 'non effectuée' : real != null && real !== '' ? `${real} ${unit}` : '—'}</b>
       </span>
       {extra}
     </div>
@@ -64,14 +71,16 @@ interface PalRowsProps {
   heuresFin: Record<string, string>;
   realises: Record<string, Realise>;
   pressions: Record<string, string>;
+  abandons: Abandons;
 }
 
-function PalRows({ p, pi, diversById, heuresDebut, heuresFin, realises, pressions }: PalRowsProps) {
+function PalRows({ p, pi, diversById, heuresDebut, heuresFin, realises, pressions, abandons }: PalRowsProps) {
   const sorted = sortMembresForFiche(p.membres || []);
   const gas = withDecoO2(p);
-  const real = realises[p.id];
-  const debut = heuresDebut[p.id],
-    fin = heuresFin[p.id];
+  const none = isPalAbandoned(p, abandons);
+  const real = none ? undefined : realises[p.id];
+  const debut = heuresDebut[p.id];
+  const fin = none ? palAbandonHeure(p, abandons) : heuresFin[p.id];
   const isSFPal = sorted.filter((m) => m.aptitude === 'GP').length >= 2;
   const palType = getPalType(p.membres || [], p.mode);
   const rows = sorted.length || 1;
@@ -81,7 +90,8 @@ function PalRows({ p, pi, diversById, heuresDebut, heuresFin, realises, pression
         const d: Partial<Diver> = m._bapteme ? {} : diversById[m.diverId || ''] || {};
         const name = m._bapteme ? `${m.prenom || ''} ${(m.nom || '').toUpperCase()}` : d.nom ? diverFullName(d) : '?';
         const isSF = isSFPal && mi === sorted.length - 1 && m.aptitude === 'GP';
-        const pr = pressions[pressureKey(p, m)];
+        const abandon = abandonOf(p, m, abandons);
+        const pr = abandon ? undefined : pressions[memberKey(p, m)];
         return (
           <tr key={`${p.id}-${mi}`}>
             {mi === 0 && (
@@ -94,6 +104,12 @@ function PalRows({ p, pi, diversById, heuresDebut, heuresFin, realises, pression
               <b>{name}</b>
               <br />
               <span className="num muted">{m._bapteme ? 'Baptême' : d.licence || '—'}</span>
+              {abandon && (
+                <>
+                  <br />
+                  <b className="abandon-note">{formatAbandon(abandon)}</b>
+                </>
+              )}
             </td>
             <td className="num">
               {m.aptitude || '—'}
@@ -126,6 +142,7 @@ function PalRows({ p, pi, diversById, heuresDebut, heuresFin, realises, pression
                     prevu={p.duree}
                     real={real?.duree}
                     unit="min"
+                    none={none}
                     extra={
                       debut && (
                         <span className="num">
@@ -270,6 +287,7 @@ interface FicheDocumentProps {
   heuresFin: Record<string, string>;
   realises: Record<string, Realise>;
   pressions: Record<string, string>;
+  abandons: Abandons;
   observations: string;
 }
 
@@ -282,6 +300,7 @@ export function FicheDocument({
   heuresFin,
   realises,
   pressions,
+  abandons,
   observations,
 }: FicheDocumentProps) {
   const urgence = answers.urgence_num || defaultUrgenceNumber(answers.site_pays_code, user?.urgence_defaut);
@@ -291,7 +310,7 @@ export function FicheDocument({
   const allGas = [...new Set(palanquees.flatMap((p) => p.melanges || []))];
   const aptUsage: Record<string, number> = {};
   palanquees.forEach((p) =>
-    p.membres.forEach((m) => {
+    activeMembers(p, abandons).forEach((m) => {
       const a = m.aptitude || 'Sans';
       aptUsage[a] = (aptUsage[a] || 0) + 1;
     }),
@@ -376,6 +395,7 @@ export function FicheDocument({
               heuresFin={heuresFin}
               realises={realises}
               pressions={pressions}
+              abandons={abandons}
             />
           ))}
         </table>

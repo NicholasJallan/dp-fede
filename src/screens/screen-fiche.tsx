@@ -5,7 +5,7 @@
 // disponible (repliable) et est toujours imprimé (A4, noir et blanc).
 
 import { errorMessage } from '../api/errors.ts';
-import type { Answers, Diver, Palanquee, Realise, RenderState } from '../domain/types.ts';
+import type { Abandons, Answers, Diver, Palanquee, Realise, RenderState } from '../domain/types.ts';
 import type { Dispatch, SetStateAction } from 'react';
 import React, { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { useAuth } from '../auth/auth-context.tsx';
@@ -13,11 +13,13 @@ import { useToasts } from '../components/toast.tsx';
 import { Alert, CdsLink } from '../components/components.tsx';
 import { ConfirmDialog } from '../components/dialog.tsx';
 import { Icon } from '../components/icons.tsx';
-import { initialPaliers, isBassinDerogation, minDtr } from '../domain/index.ts';
+import { activeMembers, initialPaliers, isBassinDerogation, memberKey, minDtr } from '../domain/index.ts';
 import { api } from '../api/api.ts';
 import { exitProgress } from '../app/derive.ts';
 import { useWakeLock } from '../app/hooks/use-wake-lock.ts';
-import { Cadran, ExecSummary, pressureKey } from './fiche/execution-board.tsx';
+import { AbandonDialog } from './fiche/abandon-dialog.tsx';
+import { useAbandons } from './fiche/use-abandons.ts';
+import { Cadran, ExecSummary } from './fiche/execution-board.tsx';
 import { FinDialog } from './fiche/fin-dialog.tsx';
 import type { FinInfo } from './fiche/fin-dialog.tsx';
 import type { FinForm } from './fiche/fin-rules.ts';
@@ -42,6 +44,8 @@ interface ScreenFicheProps {
   setDeparts: Dispatch<SetStateAction<Record<string, number>>>;
   heuresFin: Record<string, string>;
   setHeuresFin: Dispatch<SetStateAction<Record<string, string>>>;
+  abandons: Abandons;
+  setAbandons: Dispatch<SetStateAction<Abandons>>;
   diveId: string | null;
   /** Check-list, jointe à l'état envoyé avant le PDF. */
   renderState: RenderState;
@@ -57,6 +61,7 @@ function useDiveTracking({
   realises,
   setRealises,
   setPressions,
+  abandons,
 }: ScreenFicheProps) {
   const [fin, setFin] = useState<FinInfo | null>(null);
   const [finForm, setFinForm] = useState<FinForm>({
@@ -115,8 +120,8 @@ function useDiveTracking({
     if (pal) {
       setPressions((prev) => {
         const next = { ...prev };
-        (pal.membres || []).forEach((m) => {
-          if (next[pressureKey(pal, m)] === undefined) next[pressureKey(pal, m)] = '50';
+        activeMembers(pal, abandons).forEach((m) => {
+          if (next[memberKey(pal, m)] === undefined) next[memberKey(pal, m)] = '50';
         });
         return next;
       });
@@ -149,6 +154,7 @@ function usePdfDownload({
   heuresDebut,
   departs,
   heuresFin,
+  abandons,
 }: ScreenFicheProps) {
   const { showToast } = useToasts();
   const [busy, setBusy] = useState(false);
@@ -162,7 +168,7 @@ function usePdfDownload({
       await api.dives.pushNow(diveId, {
         answers,
         palanquees,
-        render_state: { ...(renderState || {}), pressions, realises, heuresDebut, departs, heuresFin },
+        render_state: { ...(renderState || {}), pressions, realises, heuresDebut, departs, heuresFin, abandons },
       });
       const blob = await api.pdf.blob(diveId, 'fiche');
       const a = document.createElement('a');
@@ -207,8 +213,8 @@ function useCardHandlers(
 }
 
 function ScreenFiche(props: ScreenFicheProps) {
-  const { answers, palanquees, divers, setAnswer, pressions, setPressions, realises, heuresDebut, departs, heuresFin } =
-    props;
+  const { answers, palanquees, divers, setAnswer, pressions, setPressions, realises } = props;
+  const { heuresDebut, departs, heuresFin, abandons } = props;
   const { user } = useAuth();
   const diversById = useMemo(() => Object.fromEntries(divers.map((d) => [d.id, d])), [divers]);
   const [obs, setObs] = useState(answers.fiche_observations || '');
@@ -216,8 +222,9 @@ function ScreenFiche(props: ScreenFicheProps) {
   const track = useDiveTracking(props);
   const pdf = usePdfDownload(props);
   const handlers = useCardHandlers(track, setPressions);
-  const exit = exitProgress(palanquees, heuresDebut, heuresFin);
-  const started = exit.water + exit.out > 0;
+  const exit = exitProgress(palanquees, heuresDebut, heuresFin, abandons);
+  const started = Object.keys(heuresDebut).length > 0;
+  const renounce = useAbandons(props);
   useWakeLock(started && exit.out < exit.total);
 
   useEffect(() => {
@@ -225,7 +232,7 @@ function ScreenFiche(props: ScreenFicheProps) {
   }, [obs]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const finPal = track.fin ? palanquees.find((p) => p.id === track.fin?.palId) : null;
-  const finIdx = finPal ? palanquees.indexOf(finPal) : -1;
+  const palLabel = (pal: Palanquee) => `P${palanquees.indexOf(pal) + 1} ${pal.nom || ''}`.trim();
   const bassin = isBassinDerogation(answers, Math.max(0, ...palanquees.map((p) => Number(p.profMax) || 0)));
 
   return (
@@ -238,8 +245,8 @@ function ScreenFiche(props: ScreenFicheProps) {
           Fiche de sécurité <CdsLink art="A322-72" />
         </h1>
         <p>
-          Appuyez sur ENTRÉE à la mise à l'eau et sur SORTIE au retour de chaque palanquée. La fiche est à conserver un
-          an.
+          Appuyez sur ENTRÉE à la mise à l'eau et sur SORTIE au retour de chaque palanquée. Un plongeur ou une palanquée
+          qui renonce après le premier départ se note avec « N'a pas plongé ». La fiche est à conserver un an.
         </p>
         <div className="page-head-actions no-print">
           <button type="button" className="btn" title="Télécharger le PDF" onClick={pdf.download} disabled={pdf.busy}>
@@ -280,6 +287,10 @@ function ScreenFiche(props: ScreenFicheProps) {
               fin={heuresFin[p.id]}
               real={realises[p.id]}
               pressions={heuresFin[p.id] ? pressions : NO_PRESSURES}
+              abandons={abandons}
+              alert={renounce.alerts[p.id]}
+              started={started}
+              onAbandon={renounce.open}
               {...handlers}
             />
           ))}
@@ -318,19 +329,34 @@ function ScreenFiche(props: ScreenFicheProps) {
           heuresFin={heuresFin}
           realises={realises}
           pressions={pressions}
+          abandons={abandons}
           observations={obs}
         />
       </div>
 
       {track.fin && finPal && (
         <FinDialog
-          palLabel={`P${finIdx + 1} ${finPal.nom || ''}`.trim()}
+          palLabel={palLabel(finPal)}
           fin={track.fin}
           form={track.finForm}
           setForm={track.setFinForm}
           noDeco={!!finPal.no_deco}
           onCancel={() => track.setFin(null)}
           onConfirm={track.confirmFin}
+        />
+      )}
+
+      {renounce.pal && (
+        <AbandonDialog
+          key={renounce.pal.id}
+          pal={renounce.pal}
+          palLabel={palLabel(renounce.pal)}
+          diversById={diversById}
+          abandons={abandons}
+          stage={renounce.stage}
+          remainingErrors={renounce.remainingErrors}
+          onCancel={renounce.close}
+          onConfirm={renounce.confirm}
         />
       )}
 

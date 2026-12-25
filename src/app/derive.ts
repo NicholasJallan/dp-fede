@@ -1,8 +1,8 @@
 // DP Assistant — Valeurs dérivées de la plongée ouverte (pures, sans React).
 
-import type { Answers, ChecklistItem, Diver, DiversById, Issue, Palanquee, Tone } from '../domain/types.ts';
+import type { Abandons, Answers, ChecklistItem, Diver, DiversById, Issue, Palanquee, Tone } from '../domain/types.ts';
 import type { DiveRules } from '../domain/rules-for.ts';
-import { getMilieuType, isBassinDerogation, matchCondition, rulesFor } from '../domain/index.ts';
+import { getMilieuType, isBassinDerogation, isPalAbandoned, matchCondition, rulesFor } from '../domain/index.ts';
 
 /** 'prepare' : étapes 1 à 3 ; 'execute' : check-list phase 2, fiche, archivage. */
 export type DiveMode = 'prepare' | 'execute';
@@ -98,23 +98,34 @@ export function checklistProgress(
   return { total: items.length, doneCount: items.filter((it) => checked[it.id]).length };
 }
 
-// Avancement de l'exécution : palanquées à l'eau / sorties.
+export interface ExitProgress {
+  /** Palanquées qui plongent : celles qui y ont renoncé sont dans `none`. */
+  total: number;
+  out: number;
+  water: number;
+  none: number;
+}
+
+// Avancement de l'exécution : palanquées à l'eau, sorties, n'ayant pas plongé.
 export function exitProgress(
   palanquees: Palanquee[],
   heuresDebut: Record<string, string>,
   heuresFin: Record<string, string>,
-) {
-  const total = palanquees.length;
-  const out = palanquees.filter((p) => heuresDebut[p.id] && heuresFin[p.id]).length;
-  const water = palanquees.filter((p) => heuresDebut[p.id] && !heuresFin[p.id]).length;
-  return { total, out, water };
+  abandons: Abandons = {},
+): ExitProgress {
+  const diving = palanquees.filter((p) => !isPalAbandoned(p, abandons));
+  const out = diving.filter((p) => heuresDebut[p.id] && heuresFin[p.id]).length;
+  const water = diving.filter((p) => heuresDebut[p.id] && !heuresFin[p.id]).length;
+  return { total: diving.length, out, water, none: palanquees.length - diving.length };
 }
 
-// Toutes les palanquées ont une heure de début ET de fin.
+// Plongée commencée, dont chaque palanquée est sortie ou n'a pas plongé.
 export function areAllPalanqueesFinished(
   palanquees: Palanquee[],
   heuresDebut: Record<string, string>,
   heuresFin: Record<string, string>,
+  abandons: Abandons = {},
 ) {
-  return palanquees.length > 0 && palanquees.every((p) => heuresDebut[p.id] && heuresFin[p.id]);
+  const { total, out } = exitProgress(palanquees, heuresDebut, heuresFin, abandons);
+  return palanquees.length > 0 && Object.keys(heuresDebut).length > 0 && out === total;
 }

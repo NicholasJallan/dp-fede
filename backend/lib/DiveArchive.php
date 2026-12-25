@@ -27,7 +27,8 @@ class DiveArchive
     // ── Participants (pur) ─────────────────────────────────────────────────
 
     /**
-     * Lignes dive_participants d'une plongée (sans dive_id / club_id).
+     * Lignes dive_participants d'une plongée (sans dive_id / club_id), hors
+     * plongeurs qui n'ont pas plongé.
      *
      * @return list<array{diver_id:?string, palanquee:?int, pal_type:?string, role:string, aptitude:?string,
      *                    prof_max_prevue:?float, prof_max_realisee:?float, duree_realisee:?int}>
@@ -37,6 +38,7 @@ class DiveArchive
         $realises = is_array($renderState['realises'] ?? null) ? $renderState['realises'] : [];
         $debuts   = is_array($renderState['heuresDebut'] ?? null) ? $renderState['heuresDebut'] : [];
         $fins     = is_array($renderState['heuresFin'] ?? null) ? $renderState['heuresFin'] : [];
+        $abandons = Abandons::fromState($renderState);
         $out      = [];
 
         $dpId = $answers['dp_id'] ?? null;
@@ -58,7 +60,7 @@ class DiveArchive
                 ?? self::durationBetween($debuts[$palId] ?? null, $fins[$palId] ?? null);
             $palType = Aptitudes::getPalType($membres, is_string($p['mode'] ?? null) ? $p['mode'] : null);
 
-            foreach ($membres as $m) {
+            foreach (Abandons::activeMembers($p, $abandons) as $m) {
                 $isBapteme = !empty($m['_bapteme']);
                 $aptitude  = is_scalar($m['aptitude'] ?? null) ? (string)$m['aptitude'] : null;
                 $out[] = [

@@ -5,6 +5,12 @@ Dates en ISO 8601.
 
 ## [Unreleased]
 
+### « N'a pas plongé » (25/12/2026)
+
+- Après la première mise à l'eau, un plongeur ou une palanquée entière qui renonce, resté à bord ou revenu aussitôt, se note depuis sa carte, avec un motif facultatif ; annulable jusqu'à l'archivage. Une palanquée qui renonce ne bloque plus l'archivage.
+- Le reste de la palanquée est contrôlé aussitôt : sans son guide ou son binôme, elle est signalée non conforme.
+- Le plongeur reste sur la fiche de sécurité (écran, PDF français et polynésien) avec l'heure et le motif, mais ne compte ni dans les écarts relevés à l'archivage, ni dans les statistiques, ni dans le quota polynésien du jour.
+
 ### Import de l'annuaire VPDive (25/12/2026)
 
 - Export « Profil des membres » reconnu : titre avant l'en-tête, section des invités écartée, colonne CACI lue comme une fin de validité et convertie en date de certificat. Format à confirmer sur un export réel : `docs/import-plongeurs.md`.

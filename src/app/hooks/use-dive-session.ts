@@ -1,7 +1,7 @@
 // DP Assistant — État mémoire de la plongée ouverte (réponses, palanquées,
 // check-list, suivi temps réel) et ses mutateurs.
 
-import type { Answers, Palanquee, Realise } from '../../domain/types.ts';
+import type { Abandons, Answers, Palanquee, Realise } from '../../domain/types.ts';
 import type { DiveContent } from '../dive-content.ts';
 import { useState, useCallback, useRef } from 'react';
 
@@ -22,6 +22,8 @@ export function useDiveSession() {
   // Instant exact (ms) de chaque mise à l'eau : chronomètre à la seconde.
   const [departs, setDeparts] = useState<Record<string, number>>({});
   const [heuresFin, setHeuresFin] = useState<Record<string, string>>({});
+  // Plongeurs qui n'ont pas plongé (cf. domain/abandons.ts).
+  const [abandons, setAbandons] = useState<Abandons>({});
   const [plongeeFigee, setPlongeeFigee] = useState(false);
   const [confirmModal, setConfirmModal] = useState<ConfirmModal>(false);
   const [archiveDone, setArchiveDone] = useState(false);
@@ -44,6 +46,7 @@ export function useDiveSession() {
     setHeuresDebut({});
     setDeparts({});
     setHeuresFin({});
+    setAbandons({});
     setPlongeeFigee(false);
     setConfirmModal(false);
     setArchiveDone(false);
@@ -62,6 +65,7 @@ export function useDiveSession() {
     setHeuresDebut(rs.heuresDebut || {});
     setDeparts(rs.departs || {});
     setHeuresFin(rs.heuresFin || {});
+    setAbandons(rs.abandons || {});
     setPlongeeFigee(archived);
     startedCountRef.current = Object.keys(rs.heuresDebut || {}).length;
     setCurrentDiveId(clientUuid);
@@ -91,6 +95,8 @@ export function useDiveSession() {
     setDeparts,
     heuresFin,
     setHeuresFin,
+    abandons,
+    setAbandons,
     plongeeFigee,
     setPlongeeFigee,
     confirmModal,

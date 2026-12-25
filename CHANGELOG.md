@@ -5,6 +5,17 @@ Dates en ISO 8601.
 
 ## [Unreleased]
 
+### Import de l'annuaire VPDive (25/12/2026)
+
+- Export « Profil des membres » reconnu : titre avant l'en-tête, section des invités écartée, colonne CACI lue comme une fin de validité et convertie en date de certificat. Format à confirmer sur un export réel : `docs/import-plongeurs.md`.
+- Classeur Excel refusé avec la marche à suivre.
+
+### Modernisation à fonctions égales (25/12/2026)
+
+- Interface en TypeScript strict ; écrans et moteur de règles découpés en modules de moins de 300 lignes.
+- API : table unique des routes (`backend/routes.php`), droit et protection CSRF déclarés pour chacune et testés ; contrôleurs typés, règles du Code du sport dans `backend/lib/Cds`.
+- `deploy/recette-http.php` : toute l'API appelée avec sessions sur une base jetable, PDF compris, pour comparer deux versions.
+
 ### Tablette de bord (25/12/2026)
 
 - Suivi des palanquées en cartes compactes côte à côte : six palanquées visibles sans défilement sur 10 pouces, en portrait (2 colonnes) et en paysage (3), cibles d'au moins 48 px. Le téléphone garde sa présentation.

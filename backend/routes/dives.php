@@ -48,7 +48,7 @@ if ($method === 'GET' && $path === '/api/dives') {
                 d.planned_at, d.started_at, d.closed_at,
                 d.palanquees, d.deleted_at, d.updated_at, d.created_at,
                 d.user_id, u.prenom AS auteur_prenom, u.nom AS auteur_nom,
-                d.documents_status
+                d.documents_status, d.drive_status
            FROM dives d
            LEFT JOIN users u ON u.id = d.user_id
           WHERE {$whereStr}

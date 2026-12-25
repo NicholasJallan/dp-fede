@@ -221,6 +221,12 @@ export const api = {
       accept: (id, role) => apiFetch(`/club/join-requests/${enc(id)}/accept`, { method: 'POST', body: { role } }),
       refuse: (id) => apiFetch(`/club/join-requests/${enc(id)}/refuse`, { method: 'POST', body: {} }),
     },
+    // Google Drive du club : dépôt des fiches par le serveur.
+    drive: {
+      link: (code) => apiFetch('/club/drive', { method: 'POST', body: { code } }),
+      unlink: () => apiFetch('/club/drive', { method: 'DELETE', body: {} }),
+      retry: () => apiFetch('/club/drive/retry', { method: 'POST', body: {} }),
+    },
     alerts: (days = 30) => apiFetch(`/club/alerts${query({ days })}`),
     stats: ({ from, to } = {}) => apiFetch(`/club/stats${query({ from, to })}`),
     statsCsv: ({ from, to } = {}) => apiBlob(`/club/stats${query({ from, to, format: 'csv' })}`, 'statistiques.csv'),

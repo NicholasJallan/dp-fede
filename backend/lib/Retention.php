@@ -207,7 +207,7 @@ class Retention
         if ($dry) return self::countOrDelete(true, 'dives', $where, $params);
         $paths = DiveArchive::documentPathsWhere($where, $params);
         $n = Db::transaction(static function (PDO $pdo) use ($where, $params): int {
-            foreach (['dive_runtime_state', 'dive_participants', 'dive_documents', 'dive_events'] as $child) {
+            foreach (['dive_runtime_state', 'dive_participants', 'dive_documents', 'dive_events', 'drive_uploads'] as $child) {
                 $pdo->prepare("DELETE FROM {$child} WHERE dive_id IN (SELECT id FROM dives WHERE {$where})")
                     ->execute($params);
             }

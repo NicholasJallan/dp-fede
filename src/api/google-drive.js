@@ -98,6 +98,36 @@ export function getDriveToken({ explicit = false, timeoutMs = DEFAULT_TIMEOUT_MS
   });
 }
 
+// Autorisation DURABLE pour le Drive du club : la fenêtre Google renvoie un code
+// que seul le serveur peut échanger (POST /api/club/drive). Rien n'est gardé ici.
+export function requestDriveCode() {
+  return new Promise((resolve, reject) => {
+    if (!isGisAvailable()) {
+      reject(new Error('Google est indisponible : rechargez la page.'));
+      return;
+    }
+    const client = window.google.accounts.oauth2.initCodeClient({
+      client_id: window.GOOGLE_CLIENT_ID,
+      scope: DRIVE_SCOPE,
+      ux_mode: 'popup',
+      select_account: true,
+      callback: (resp) => {
+        if (resp.code) resolve(resp.code);
+        else reject(new Error("L'autorisation Google a été refusée."));
+      },
+      error_callback: (err) =>
+        reject(
+          new Error(
+            err?.type === 'popup_failed_to_open'
+              ? 'La fenêtre Google a été bloquée par le navigateur : autorisez-la, puis réessayez.'
+              : 'La fenêtre Google a été fermée avant la fin.',
+          ),
+        ),
+    });
+    client.requestCode();
+  });
+}
+
 // Lecture du cookie CSRF — utilisé par api.js, sync.js, offline-api.js,
 // screen-archive.jsx. Centralisé pour éviter 4 regex différentes.
 export function getCsrfToken() {

@@ -144,6 +144,7 @@ if (strpos($path, '/api/club') === 0) {
                 ? 'Vous êtes le seul responsable : confiez ce rôle à un autre membre ou supprimez le club'
                 : 'Le club doit garder au moins un responsable', 'LAST_RESPONSABLE');
         }
+        ClubDrive::unlinkUser($targetId, (string)$user['club_id']);
         Log::action('club.member_removed', ['club_id' => $user['club_id'], 'target_id' => $targetId, 'self' => $isSelf]);
         Json::ok(['user_id' => $targetId, 'removed' => true]);
     }
@@ -330,6 +331,7 @@ function clubPayload(array $user): array {
                 ? $count("SELECT COUNT(*) AS n FROM club_join_requests WHERE club_id=? AND status='pending'")
                 : null,
         ],
+        'drive'       => ClubDrive::state($clubId, $permissions['club.manage']),
         'clubs_count' => count(Club::membershipRoles((int)$user['id'])),
     ];
 }

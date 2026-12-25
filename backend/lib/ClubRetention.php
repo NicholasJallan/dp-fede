@@ -225,6 +225,8 @@ class ClubRetention
                 "DELETE FROM dive_runtime_state WHERE dive_id IN (SELECT id FROM dives WHERE club_id=?{$notId})",
                 [$clubId, ...$pId]
             ),
+            'drive_uploads'      => $run('DELETE FROM drive_uploads WHERE club_id=?', [$clubId]),
+            'club_drives'        => $run('DELETE FROM club_drives WHERE club_id=?', [$clubId]),
             'dive_events'        => $run(
                 "DELETE FROM dive_events WHERE dive_id IN (SELECT id FROM dives WHERE club_id=?{$notId})",
                 [$clubId, ...$pId]
@@ -263,10 +265,12 @@ class ClubRetention
     {
         $plan   = self::planForClub($clubId, new DateTimeImmutable('now'));
         $paths  = self::pathsToDelete($clubId, $plan);
+        $tokens = ClubDrive::tokens('club_id=?', [$clubId]);
         $counts = Db::transaction(static function (PDO $pdo) use ($clubId, $plan): array {
             DiveSafety::assertNoneInProgress([$clubId]);
             return self::retireClubRows($pdo, $clubId, $plan);
         });
+        ClubDrive::revoke($tokens);
         $counts['files'] = DiveArchive::unlinkDocuments($paths);
         if ($plan['count'] === 0) DiveArchive::removeClubDirectory($clubId);
         return ['counts' => $counts, 'retained' => ['count' => $plan['count'], 'until' => $plan['until']]];

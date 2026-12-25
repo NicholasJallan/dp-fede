@@ -9,11 +9,14 @@ import { DiveListSkeleton } from './home-parts.jsx';
 import { sortMembresForFiche } from '../domain/index.js';
 import { api } from '../api/api.js';
 import { DiveDocuments, documentStatus } from './archives/dive-documents.jsx';
-import { useDriveExport } from '../api/drive-preference.js';
+import { useClubDrive, usePersonalDriveCopy } from '../club/use-club-drive.js';
+import { DiveCycle } from '../components/dive-cycle.jsx';
+import { isDeposited } from '../club/drive-state.js';
 
 const parse = (v, fallback) => (typeof v === 'string' ? JSON.parse(v) : v) || fallback;
 
 function ArchiveDetail({ item, onBack }) {
+  const clubDrive = useClubDrive();
   const answers = parse(item.answers, {});
   const palanquees = parse(item.palanquees, []);
   const depart =
@@ -36,6 +39,7 @@ function ArchiveDetail({ item, onBack }) {
         </button>
         <p className="step-tag">Archive du {formatDateTime(item.date_plongee)}</p>
         <h1>{item.site_nom || 'Site non renseigné'}</h1>
+        <DiveCycle dive={{ ...item, status: 'archived' }} hasDrive={!!clubDrive?.linked} />
         {item.drive_link && (
           <div className="page-head-actions">
             <a className="btn" href={item.drive_link} target="_blank" rel="noopener noreferrer">
@@ -114,7 +118,8 @@ function ArchiveDetail({ item, onBack }) {
 const DOC_SHORT = { pending: 'PDF en cours', ok: 'PDF archivés', error: 'PDF en erreur' };
 
 function ArchiveState({ row, loading }) {
-  const [driveEnabled] = useDriveExport();
+  const [driveEnabled] = usePersonalDriveCopy();
+  const clubDrive = useClubDrive();
   if (loading)
     return (
       <span className="state">
@@ -143,6 +148,11 @@ function ArchiveState({ row, loading }) {
       {driveEnabled && row.synced && !row.drive_synced && !row.drive_link && (
         <span>
           <StatusIcon tone="info" /> Copie Drive à faire
+        </span>
+      )}
+      {clubDrive?.linked && !isDeposited(row) && (
+        <span>
+          <StatusIcon tone="info" /> Dépôt Drive en attente
         </span>
       )}
       {row.drive_link && (

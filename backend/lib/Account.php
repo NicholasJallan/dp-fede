@@ -238,6 +238,7 @@ class Account
             $paths = array_merge($paths, ClubRetention::pathsToDelete((string)$clubId, $plan));
         }
 
+        $tokens = ClubDrive::tokens('linked_by=?', [$userId]);
         $counts = Db::transaction(static function (PDO $pdo) use ($userId, $plans): array {
             DiveSafety::assertNoneInProgress(array_map(strval(...), array_keys($plans)));
             $out = ['clubs_deleted' => 0];
@@ -258,6 +259,10 @@ class Account
             $out['sites_anonymized']    = $run('UPDATE sites SET user_id=NULL, updated_at=updated_at WHERE user_id=?');
             $out['dives_anonymized']    = $run('UPDATE dives SET user_id=NULL, updated_at=updated_at WHERE user_id=?');
             $run('UPDATE dive_events SET user_id=NULL WHERE user_id=?');
+            // Son Drive personnel ne reçoit plus rien des clubs qu'il y avait reliés.
+            $run("UPDATE dives SET drive_status=NULL, updated_at=updated_at WHERE drive_status='pending' AND club_id IN (SELECT club_id FROM club_drives WHERE linked_by=?)");
+            $run("DELETE FROM drive_uploads WHERE status='pending' AND club_id IN (SELECT club_id FROM club_drives WHERE linked_by=?)");
+            $out['club_drives']         = ($out['club_drives'] ?? 0) + $run('DELETE FROM club_drives WHERE linked_by=?');
             $out['invitations_revoked'] = $run('UPDATE club_invitations SET revoked_at=NOW() WHERE invited_by=? AND accepted_at IS NULL AND revoked_at IS NULL');
             $out['join_requests']       = $run('DELETE FROM club_join_requests WHERE user_id=?');
             $out['join_decisions']      = $run('UPDATE club_join_requests SET decided_by=NULL WHERE decided_by=?');
@@ -267,6 +272,7 @@ class Account
             return $out;
         });
 
+        ClubDrive::revoke($tokens);
         $counts['files'] = DiveArchive::unlinkDocuments($paths);
         foreach ($plans as $clubId => $plan) {
             if ($plan['count'] === 0) DiveArchive::removeClubDirectory((string)$clubId);

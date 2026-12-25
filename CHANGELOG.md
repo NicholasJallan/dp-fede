@@ -5,6 +5,12 @@ Dates en ISO 8601.
 
 ## [Unreleased]
 
+### Archivage Google Drive par le serveur (25/12/2026)
+
+- Un responsable relie une fois le Google Drive du club (écran Club) ; le serveur y dépose ensuite la fiche et la check-list de chaque plongée archivée, vérifie leur empreinte et réessaie jusqu'au succès. Plus de dépendance au navigateur, au jeton d'une heure ni à l'appareil du DP.
+- Avancement affiché : préparée → en plongée → archivée → déposée sur Drive ; accès retiré par Google signalé au responsable dès l'accueil.
+- Jetons chiffrés, révoqués quand la personne quitte le club. Mise en service : `docs/deploy/drive.md`. Migration `016_club_drive.sql`.
+
 ### Une fiche de sécurité commencée ne se perd plus (25/12/2026)
 
 - Dès la première mise à l'eau, la fiche ne peut plus être supprimée (application, serveur, contrainte de la base) ; un club ou un compte ayant une plongée en cours ne peut pas être supprimé. Supprimée ailleurs avant le départ, elle est rétablie.

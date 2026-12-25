@@ -3,7 +3,8 @@
 import React, { useState, useEffect } from 'react';
 import { StatusIcon } from '../components/icons.jsx';
 import { formatDayMonth, formatTime } from '../components/format.js';
-import { useDriveExport } from '../api/drive-preference.js';
+import { useClubDrive, usePersonalDriveCopy } from '../club/use-club-drive.js';
+import { isDeposited } from '../club/drive-state.js';
 
 /** Heure courante rafraîchie toutes les `intervalMs` (horloge, chronomètres). */
 export function useNow(intervalMs = 1000, active = true) {
@@ -22,12 +23,19 @@ function plural(n, word) {
 }
 
 function SyncTags({ dive, archived }) {
-  const [driveEnabled] = useDriveExport();
+  const [driveEnabled] = usePersonalDriveCopy();
+  const clubDrive = useClubDrive();
   const tags = [];
   if (dive._pending) tags.push({ tone: 'warn', text: "En attente d'envoi" });
   // Copie Drive facultative (le serveur archive les PDF) : simple information.
   if (driveEnabled && archived && dive.synced && !dive.drive_synced && !dive.drive_link)
     tags.push({ tone: 'info', text: 'Copie Drive à faire' });
+  if (clubDrive?.linked && archived && !dive._pending)
+    tags.push(
+      isDeposited(dive)
+        ? { tone: 'ok', text: 'Déposée sur Drive' }
+        : { tone: 'info', text: 'Archivée, dépôt Drive en attente' },
+    );
   if (tags.length === 0) return null;
   return (
     <div className="dive-row-tags">

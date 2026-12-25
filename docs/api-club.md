@@ -146,6 +146,19 @@ REVISION_CONFLICT` si un **autre** appareil a changé le contenu depuis. Sans
   appareil) et versions refusées ; intermédiaires purgées 30 jours après leur
   écriture, une fois la fiche archivée.
 
+### Google Drive du club
+
+Relié une fois par un responsable ; le serveur dépose ensuite chaque fiche et
+check-list archivées, et réessaie jusqu'au succès ([deploy/drive.md](deploy/drive.md)).
+
+- `GET /api/club` contient `drive` ; `GET /api/club/drive` le renvoie seul :
+  `{ configured, linked, status: "linked"|"error", account, error, linked_at, pending, late, done }`
+  (nombres de plongées ; `account` et `error` : responsable seulement).
+- `POST /api/club/drive { code }` (code de `initCodeClient`), `DELETE /api/club/drive`,
+  `POST /api/club/drive/retry` : permission `club.manage`.
+- Plongées : `drive_status` = `null` (pas de Drive), `"pending"`, `"ok"` (les deux
+  PDF déposés, empreintes vérifiées ; `drive_link` = lien de la fiche).
+
 ### Plongée archivée : fiche figée (A322-72)
 
 | Requête sur une plongée `archived`                                                             | Réponse                           |
@@ -725,6 +738,10 @@ libellé.
 | 409  | `DOCUMENTS_PENDING`       | régénération refusée : génération en cours                                                                                                |
 | 409  | `REVISION_CONFLICT`       | PATCH d'une plongée fondé sur une version dépassée par un autre appareil (la version refusée est conservée dans `dive_events`)            |
 | 409  | `DIVES_IN_PROGRESS`       | suppression d'un club ou d'un compte alors qu'une plongée est en cours                                                                    |
+| 409  | `DRIVE_NOT_CONFIGURED`    | liaison du Drive demandée alors que le serveur n'a pas ses secrets Google                                                                 |
+| 409  | `DRIVE_CONSENT_NEEDED`    | Google n'a pas donné d'accès durable : retirer l'application du compte Google puis recommencer                                            |
+| 422  | `DRIVE_SCOPE_MISSING`     | case Google Drive non cochée dans la fenêtre Google                                                                                       |
+| 502  | `DRIVE_LINK_FAILED`       | échange du code refusé par Google                                                                                                         |
 | 422  | `DIVE_STARTED`            | suppression d'une plongée commencée                                                                                                       |
 | 422  | `ARCHIVED_IMMUTABLE`      | modification d'une plongée archivée (render_state, statut, suppression)                                                                   |
 | 410  | `WORKSPACES_REPLACED`     | ancienne route `/api/workspaces*` (structures de la production, remplacées par les clubs ; rejoindre un club = invitation du responsable) |

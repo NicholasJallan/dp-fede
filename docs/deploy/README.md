@@ -118,6 +118,10 @@ résultat dans son journal.
 Renseigner la section `retention` de `/etc/dp-fede/config.php` (modèle :
 `backend/config.example.php`) selon [../rgpd.md](../rgpd.md).
 
+### 9. Google Drive des clubs
+
+[drive.md](drive.md) : clé de chiffrement et secret du client Google.
+
 ## Déploiements courants
 
 ```bash

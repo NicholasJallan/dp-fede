@@ -13,5 +13,7 @@ MAILTO=""
 55 2 * * * root /usr/local/sbin/dp-fede-backup-upload /var/backups/dp-fede/documents-$(date +\%Y\%m\%d).tgz >> /var/log/dp-fede-backup.log 2>&1
 # Purge RGPD / sessions expirées
 15 3 * * * www-data /usr/bin/php8.6 /var/www/dp-fede-api/bin/purge.php >> /var/log/dp-fede-purge.log 2>&1
+# Dépôt des fiches archivées dans le Google Drive des clubs reliés
+*/2 * * * * www-data /usr/bin/php8.6 /var/www/dp-fede-api/bin/drive.php >> /var/log/dp-fede-documents.log 2>&1
 # Reprise des PDF d'archive en échec ou interrompus
 40 * * * * www-data /usr/bin/php8.6 /var/www/dp-fede-api/bin/documents.php --retry >> /var/log/dp-fede-documents.log 2>&1

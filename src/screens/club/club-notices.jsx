@@ -7,6 +7,7 @@ import { Notice } from '../../components/components.jsx';
 import { Icon } from '../../components/icons.jsx';
 import { useClub } from '../../club/club-context.jsx';
 import { isUnnamedClub } from '../../club/directory.js';
+import { driveProblem } from '../../club/drive-state.js';
 
 export function ClubHomeNotices({ onOpenClub }) {
   const club = useClub();
@@ -24,6 +25,13 @@ export function ClubHomeNotices({ onOpenClub }) {
           Demandez à rejoindre votre club dans l'annuaire, ou créez-le : ses plongeurs, sites et plongées seront
           partagés avec ses membres.
         </p>
+      </Notice>
+    );
+  }
+  if (driveProblem(club.info?.drive) === 'access' && club.can('club.manage')) {
+    return (
+      <Notice tone="warn" title="Google Drive du club à relier de nouveau" actions={openButton('Ouvrir le club')}>
+        <p>Google n'autorise plus le dépôt. Les fiches restent archivées et partiront dès que le Drive sera relié.</p>
       </Notice>
     );
   }

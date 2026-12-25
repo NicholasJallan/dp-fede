@@ -274,6 +274,7 @@ function summaryOf(d) {
     nb_palanquees: pals.length,
     nb_plongeurs: pals.reduce((n, p) => n + (p.membres?.length || 0), 0),
     documents_status: d.documents_status ?? null,
+    drive_status: d.drive_status ?? null,
   };
 }
 
@@ -307,6 +308,11 @@ function diveRoute(method, path, search, body, state) {
   const key = decodeURIComponent(path.slice('/api/dives/'.length));
   const dive = findDive(state, key);
   if (!dive) return fail(404, 'Plongée introuvable');
+  // Drive du club relié : le serveur dépose la fiche après l'archivage.
+  if (method === 'GET' && dive.status === 'archived' && state.drive.linked && !dive.drive_link) {
+    dive.drive_status = dive.drive_status ? 'ok' : 'pending';
+    if (dive.drive_status === 'ok') dive.drive_link = 'https://drive.google.com/file/d/depot';
+  }
   if (method === 'GET') return ok({ ...dive, ...summaryOf(dive), revision: dive.revision || 1 });
   if (method === 'PATCH') {
     if (state.rejectArchive && body.status === 'archived')
@@ -395,6 +401,7 @@ function clubPayload(state) {
       join_requests: state.role === 'responsable' ? state.joinRequests.length : null,
     },
     clubs_count: Object.keys(state.clubs).length,
+    drive: state.drive,
   };
 }
 
@@ -835,11 +842,34 @@ function apiResponse(method, path, search, body, state) {
   if (path === '/api/sync/state')
     return ok({ club_id: state.currentClub, club_role: state.role, divers: {}, sites: {}, dives: {} });
   if (path.startsWith('/api/dives')) return diveRoute(method, path, search, body, state);
+  if (path.startsWith('/api/club/drive')) {
+    if (method === 'DELETE') state.drive = { ...NO_DRIVE };
+    else if (path === '/api/club/drive') state.drive = { ...state.drive, ...LINKED_DRIVE, code: body.code };
+    return ok(state.drive);
+  }
   if (path.startsWith('/api/clubs')) return clubsRoute(method, path, body, state);
   if (path.startsWith('/api/club')) return clubRoute(method, path, search, body, state);
   if (path === '/api/account' || path === '/api/account/export') return accountRoute(method, state);
   return ok(null);
 }
+
+const NO_DRIVE = {
+  configured: true,
+  linked: false,
+  status: null,
+  account: null,
+  error: null,
+  pending: 0,
+  late: 0,
+  done: 0,
+};
+const LINKED_DRIVE = {
+  linked: true,
+  status: 'linked',
+  account: 'club@example.org',
+  linked_at: '2026-12-25T10:00:00',
+  error: null,
+};
 
 function newState() {
   return {
@@ -852,6 +882,7 @@ function newState() {
     clubs: seedClub(),
     currentClub: CLUB_ID,
     role: 'responsable',
+    drive: { ...NO_DRIVE },
     members: MEMBERS.map((mb) => ({ ...mb })),
     invitations: [
       {

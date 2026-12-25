@@ -565,6 +565,8 @@ class Club
             'dive_participants'  => $run('DELETE FROM dive_participants WHERE club_id=?'),
             'dive_documents'     => $run('DELETE FROM dive_documents WHERE club_id=?'),
             'dive_runtime_state' => $run('DELETE FROM dive_runtime_state WHERE dive_id IN (SELECT id FROM dives WHERE club_id=?)'),
+            'drive_uploads'      => $run('DELETE FROM drive_uploads WHERE club_id=?'),
+            'club_drives'        => $run('DELETE FROM club_drives WHERE club_id=?'),
             'dive_events'        => $run('DELETE FROM dive_events WHERE dive_id IN (SELECT id FROM dives WHERE club_id=?)'),
             'dives'              => $run('DELETE FROM dives WHERE club_id=?'),
             'divers'             => $run('DELETE FROM divers WHERE club_id=?'),

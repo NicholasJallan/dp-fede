@@ -128,6 +128,12 @@ logiciels).
   aussi les participants, les lignes `dive_documents` **et les fichiers PDF**.
   Les PDF ne figurent pas dans la sauvegarde MariaDB : les inclure dans la
   sauvegarde distante (cf. [deploy/club-socle.md](deploy/club-socle.md)).
+- **Google Drive du club** (facultatif, relié par un responsable) : Google reçoit
+  la fiche et la check-list de chaque plongée archivée. Le serveur garde
+  l'adresse du compte et un jeton **chiffré** (AES-256-GCM, clé hors base), limité
+  aux fichiers créés par l'application ; effacé et révoqué quand le Drive est
+  délié, ou quand la personne qui l'a relié quitte le club ou supprime son
+  compte. Les fichiers déposés relèvent ensuite du club.
 - Les PDF archivés sur le **Google Drive de l'utilisateur** (scope
   `drive.file`) sont hors de ce serveur : leur conservation relève de
   l'utilisateur ; la suppression du compte ne les efface pas.

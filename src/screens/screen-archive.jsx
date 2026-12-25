@@ -19,7 +19,8 @@ import { formatDateTime } from '../components/format.js';
 import { api } from '../api/api.js';
 import { getDriveToken, isGisAvailable } from '../api/google-drive.js';
 import { driveGetOrCreateFolder, driveUploadFileOnce } from '../api/drive-upload.js';
-import { useDriveExport } from '../api/drive-preference.js';
+import { useClubDrive, usePersonalDriveCopy } from '../club/use-club-drive.js';
+import { ClubDriveDeposit } from './archive/club-drive-deposit.jsx';
 import { useArchiveConfirmation } from './archive/use-archive-confirmation.js';
 import { DiveDocuments } from './archives/dive-documents.jsx';
 
@@ -300,7 +301,8 @@ function ScreenArchive(props) {
   const recorded = already.archived || flow.status === 'queued';
   const conf = useArchiveConfirmation(diveId, recorded);
   const confirmed = conf.state === 'confirmed';
-  const [driveEnabled, setDriveEnabled] = useDriveExport();
+  const [driveEnabled, setDriveEnabled] = usePersonalDriveCopy();
+  const clubDrive = useClubDrive();
   const copy = useDriveCopy({ diveId, confirmed, existingLink: conf.driveLink, enabled: driveEnabled, online });
 
   // Archivage automatique à l'arrivée (l'étape 4 a demandé confirmation),
@@ -320,8 +322,10 @@ function ScreenArchive(props) {
         </p>
         <h1>Archiver la plongée</h1>
         <p>
-          La fiche de sécurité et la check-list sont archivées en PDF par le serveur du club et conservées un an. Une
-          copie dans votre Google Drive est possible en complément.
+          La fiche de sécurité et la check-list sont archivées en PDF par le serveur du club et conservées un an
+          {clubDrive?.linked
+            ? ', puis déposées dans le Google Drive du club.'
+            : '. Une copie dans votre Google Drive est possible en complément.'}
         </p>
       </div>
 
@@ -366,13 +370,17 @@ function ScreenArchive(props) {
 
       {confirmed && <DiveDocuments dive={{ id: diveId, client_uuid: diveId, documents_status: 'pending' }} />}
 
-      <DriveCopyCard
-        copy={copy}
-        enabled={driveEnabled}
-        setEnabled={setDriveEnabled}
-        confirmed={confirmed}
-        online={online}
-      />
+      {clubDrive?.linked ? (
+        <ClubDriveDeposit diveId={diveId} confirmed={confirmed} online={online} />
+      ) : (
+        <DriveCopyCard
+          copy={copy}
+          enabled={driveEnabled}
+          setEnabled={setDriveEnabled}
+          confirmed={confirmed}
+          online={online}
+        />
+      )}
 
       <section className="card" aria-labelledby="archive-files">
         <div className="card-head">

@@ -13,7 +13,7 @@ import { finalizePendingDrive } from './screen-archive.jsx';
 import { DiveRow, DiveListSkeleton, useNow } from './home-parts.jsx';
 import { api } from '../api/api.js';
 import { getCachedToken, getDriveToken, isGisAvailable } from '../api/google-drive.js';
-import { useDriveExport } from '../api/drive-preference.js';
+import { usePersonalDriveCopy } from '../club/use-club-drive.js';
 import { offlineStore } from '../offline/offline-store.js';
 import { isOverdue } from '../offline/dive-safety.js';
 import { useClub } from '../club/club-context.jsx';
@@ -268,7 +268,7 @@ function ScreenHome({ onNew, onLoadDive, onStartExecution, onDeleteDive, onClone
   const canWrite = club.can('dives.write');
   const { showToast } = useToasts();
   const { dives, loadError, loadDives } = useDives();
-  const [driveEnabled, setDriveEnabled] = useDriveExport();
+  const [driveEnabled, setDriveEnabled] = usePersonalDriveCopy();
   const [driveAuth, handleNew] = useDriveAuth(online, onNew, driveEnabled);
   const drive = usePendingDrive(user, showToast, loadDives);
   const [busyId, setBusyId] = useState(null);

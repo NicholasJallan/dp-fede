@@ -18,6 +18,7 @@ import { ClubInfoCard } from './club-info.jsx';
 import { ClubMembersCard } from './club-members.jsx';
 import { ClubInvitationsCard } from './club-invitations.jsx';
 import { ClubSwitcherCard, useMemberships } from './club-switcher.jsx';
+import { ClubDriveCard } from './club-drive.jsx';
 import { ClubDangerZone } from './club-danger-zone.jsx';
 import { ClubJoinCard, useClubDirectory } from './club-directory.jsx';
 import { ClubCreateCard } from './club-create.jsx';
@@ -195,6 +196,7 @@ export function ScreenClub({ onNavigate }) {
       {club.club && (
         <ClubInfoCard key={club.club.id} club={club.club} canManage={canManage} online={online} onSaved={onSaved} />
       )}
+      <ClubDriveCard drive={club.info?.drive} canManage={canManage} online={online} onChanged={club.refresh} />
       {m.error && <Alert tone="warn">{describeApiError(m.error, 'voir les membres')}</Alert>}
       <ClubMembersCard
         members={m.members}

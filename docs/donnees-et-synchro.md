@@ -24,13 +24,13 @@ Résumé et règles : `CLAUDE.md`. Codes d'erreur stables et rôles : `docs/api-
 - **`render_state`** : `{ pressions, realises, heuresDebut, departs, heuresFin, abandons, checked, comments }` ;
   `departs[palId]` = instant exact (ms) de la mise à l'eau (chronomètre) ; `heuresDebut` en « HH:MM » pour la
   fiche ; `realises[palId]` = `{ duree, profMax, dtr, commentaire, paliers: {9,6,3}, confort: {on, profondeur,
-  duree} }` (paliers : `src/domain/paliers.ts` ↔ `PdfRender::formatPaliers`, `tests/fixtures/paliers.json`).
+duree} }` (paliers : `src/domain/paliers.ts` ↔ `PdfRender::formatPaliers`, `tests/fixtures/paliers.json`).
   Écrit dans **`dive_runtime_state`** `(dive_id PK FK, state MEDIUMTEXT, updated_at)` par PATCH : ne touche pas
   `dives.updated_at` (curseur de sync préservé) ; GET `/api/dives/:id` fait un LEFT JOIN (COALESCE avec
   `dives.render_state`, colonne gardée). Lu par les templates PHP (`fiche.php`, `checklist.php`) ;
   `finalizePendingDrive` fait un flush PATCH avant de demander le PDF.
 - **Auto-save** (`src/offline/use-auto-save.tsx`) : debounce 500 ms vers `api.dives.update(id, { answers,
-  palanquees, render_state })` ; flush immédiat au retour accueil (`flushSave`) et à `loadDive`.
+palanquees, render_state })` ; flush immédiat au retour accueil (`flushSave`) et à `loadDive`.
 - `diveMode` (`useAppController`, `src/app/App.tsx`) : `'prepare'` (étapes 1-3) ou `'execute'` (3-5) ; la
   check-list filtre ses phases selon le mode.
 - **Plan de secours** : `sites.acces_secours`, `sites.caisson` → `answers.site_acces_secours`, `site_caisson`,

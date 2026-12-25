@@ -19,6 +19,7 @@ Ne pas ajouter `sub_filter_types text/html;` (défaut ; nginx avertit « duplica
 envoie le placeholder tel quel. Garde avant commit : `git grep -E 'AIza[0-9A-Za-z_-]{35}'` doit être vide.
 
 Rotation (alerte Secret Scanning, compromission, audit) :
+
 1. GCP Console → APIs & Services → Credentials : nouvelle clé restreinte (referrer
    `https://dp-fede.bullesenvalais.ch/*`, APIs Maps JS + Places), supprimer l'ancienne.
 2. Sur le Pi : remplacer la valeur de la directive `sub_filter`, `sudo nginx -t && sudo systemctl reload nginx`.

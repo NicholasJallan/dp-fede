@@ -138,8 +138,15 @@
         "id": "dive-ab",
         "palanquees": [
           {
-            "id": "p1", "profMax": 20, "duree": 40, "melanges": ["Air"],
-            "membres": [{ "diverId": "d1", "aptitude": "PA-20" }, { "diverId": "d2", "aptitude": "PA-20" }, { "diverId": "d3", "aptitude": "PA-20" }]
+            "id": "p1",
+            "profMax": 20,
+            "duree": 40,
+            "melanges": ["Air"],
+            "membres": [
+              { "diverId": "d1", "aptitude": "PA-20" },
+              { "diverId": "d2", "aptitude": "PA-20" },
+              { "diverId": "d3", "aptitude": "PA-20" }
+            ]
           }
         ],
         "render_state": { "abandons": { "p1-d2": { "heure": "10:09", "motif": "" } } }

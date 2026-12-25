@@ -6,6 +6,7 @@ Raspberry Pi (règles communes : `~/.claude/CLAUDE.md`). Ne jamais modifier les 
 réglage global de php8.6-fpm. `composer.json` : `php >= 8.5` (`config.platform.php = 8.5.11`) ; CI en 8.6.
 
 Docs, à lire avant de toucher au domaine concerné :
+
 - `RULES.md` (règles métier et leurs sources), `docs/domaine.md` (catalogue du domaine, Polynésie), `doc/`
   (textes réglementaires) ;
 - `docs/donnees-et-synchro.md` (cycle de vie, `render_state`, outbox, hors ligne), `docs/api-club.md` (rôles,

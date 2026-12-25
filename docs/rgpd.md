@@ -103,6 +103,13 @@ logiciels).
 - **Participants** (`dive_participants`) : pour chaque plongée archivée,
   plongeur (identifiant), palanquée, rôle, aptitude, profondeurs prévue et
   réalisée, durée — base des statistiques du club (assemblée générale).
+- **Journal des versions** (`dive_events`) : contenu successif de la fiche,
+  auteur, identifiant aléatoire de l'appareil ; sert à retrouver une fiche en cas
+  de conflit ou d'accident. Supprimé avec la plongée ; versions intermédiaires
+  purgées après 30 jours une fois la fiche archivée ; auteur effacé avec son compte.
+- **Fiche commencée non envoyée** : à la déconnexion, l'appareil efface les
+  données locales **sauf** les fiches commencées pas encore reçues par le
+  serveur, gardées jusqu'à la reconnexion du même compte puis effacées après envoi.
 - **Base légale** : obligation légale (6.1.c).
 - **Intégrité** : une plongée archivée est figée — son état d'exécution
   (`render_state`) n'est plus modifiable (`422 ARCHIVED_IMMUTABLE`), seul le
@@ -130,7 +137,8 @@ logiciels).
 La conservation d'un an de la fiche de sécurité est une **obligation légale
 de l'établissement** : exception au droit à l'effacement (RGPD art. 17.3.b).
 À la suppression d'un club (directe, ou par la suppression du compte de son
-unique membre) :
+unique membre), refusée tant qu'une plongée est en cours (`409
+DIVES_IN_PROGRESS`) :
 
 | Données                                                                                                                                                   | Sort                                                                                                                                                                                                                                                                |
 | --------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |

@@ -16,11 +16,12 @@ const baseURL = `http://127.0.0.1:${PORT}`;
 
 module.exports = defineConfig({
   testDir: 'tests-e2e',
-  testMatch: /local-smoke\.spec\.js$/,
+  testMatch: /local-(smoke|dive-safety)\.spec\.js$/,
   timeout: 30_000,
   expect: { timeout: 10_000 },
-  fullyParallel: false,
-  workers: 1,
+  // Chaque test a son contexte et son backend simulé : aucun état partagé.
+  fullyParallel: true,
+  workers: 4,
   forbidOnly: !!process.env.CI,
   reporter: [['list']],
   use: {

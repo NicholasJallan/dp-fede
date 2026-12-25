@@ -78,24 +78,13 @@ final class DiveServiceTest extends TestCase
         ], $resCorrupt);
     }
 
-    public function testRulesInputTransitionToInProgressOnlyWhenPalanqueesInBody(): void
+    /** Les plongeurs sont déjà partis : aucune mise à l'eau n'est contrôlée, palanquées envoyées ou non. */
+    public function testRulesInputNeverChecksTransitionToInProgress(): void
     {
-        $stored = [
-            'answers'    => json_encode(['site' => 'Leman']),
-            'palanquees' => json_encode([['id' => 'p1', 'profMax' => 20]]),
-        ];
-
-        // Avec palanquees dans le body -> fusionné et retourné
-        $bodyWithPal = ['status' => 'in_progress', 'palanquees' => [['id' => 'p1', 'profMax' => 25]]];
-        $res = \DiveService::rulesInput('prepared', 'in_progress', $bodyWithPal, $stored);
-        $this->assertSame([
-            'palanquees' => [['id' => 'p1', 'profMax' => 25]],
-            'answers'    => ['site' => 'Leman'],
-        ], $res);
-
-        // Sans palanquees dans le body (ex. PATCH {status:'in_progress', started_at:...} seul) -> null (pas de validation bloquante)
-        $bodyWithoutPal = ['status' => 'in_progress', 'started_at' => '2026-10-25T10:00:00'];
-        $this->assertNull(\DiveService::rulesInput('prepared', 'in_progress', $bodyWithoutPal, $stored));
+        $stored = ['answers' => '{}', 'palanquees' => json_encode([['id' => 'p1', 'profMax' => 20]])];
+        $withPal = ['status' => 'in_progress', 'palanquees' => [['id' => 'p1', 'profMax' => 25]]];
+        $this->assertNull(\DiveService::rulesInput('prepared', 'in_progress', $withPal, $stored));
+        $this->assertNull(\DiveService::rulesInput('prepared', 'in_progress', ['status' => 'in_progress'], $stored));
     }
 
     public function testRulesInputTransitionToPreparedOrNullReturnsNull(): void
@@ -572,12 +561,7 @@ final class DiveServiceTest extends TestCase
         $this->assertSame('https://drive.google.com/updated', $res['drive_link']);
 
         // Vérifie qu'aucun answers ou palanquees n'apparaît dans l'UPDATE
-        $updateEntry = null;
-        foreach ($this->pdo->log as $entry) {
-            if (stripos($entry['sql'], 'UPDATE dives') !== false) {
-                $updateEntry = $entry;
-            }
-        }
+        $updateEntry = $this->pdo->matching('/^UPDATE dives SET/')[0] ?? null;
         $this->assertNotNull($updateEntry);
         $this->assertStringNotContainsString('answers', $updateEntry['sql']);
         $this->assertStringNotContainsString('palanquees', $updateEntry['sql']);
@@ -691,12 +675,7 @@ final class DiveServiceTest extends TestCase
         $this->assertTrue($commitDoneAtCall, '$onArchived doit être appelé APRÈS le COMMIT');
 
         // Vérifie que l'UPDATE a bien posé status='archived', closed_at=NOW() et documents_status='pending'
-        $updateEntry = null;
-        foreach ($this->pdo->log as $entry) {
-            if (stripos($entry['sql'], 'UPDATE dives') !== false) {
-                $updateEntry = $entry;
-            }
-        }
+        $updateEntry = $this->pdo->matching('/^UPDATE dives SET .*status=\?/')[0] ?? null;
         $this->assertNotNull($updateEntry);
         $this->assertStringContainsString('closed_at=NOW()', $updateEntry['sql']);
         $this->assertStringContainsString("documents_status='pending'", $updateEntry['sql']);

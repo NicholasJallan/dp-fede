@@ -18,6 +18,8 @@ export const STORAGE_KEYS = Object.freeze({
   TOUR_SEEN: 'dp-tour-seen',
   // Club courant (src/api/club-header.js) — en-tête X-DP-Club des items d'outbox
   CLUB_ID: 'dp-club-id',
+  // Identifiant aléatoire de l'appareil (src/offline/device-id.js)
+  DEVICE_ID: 'dp-device-id',
   // Dernier GET /api/club (src/club/club-context.jsx) — rôle et droits hors ligne
   CLUB_SNAPSHOT: 'dp-club',
   // Jeton d'invitation lu dans #invitation=… (sessionStorage, src/club/invitation.js)

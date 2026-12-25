@@ -15,6 +15,7 @@ import { api } from '../api/api.js';
 import { getCachedToken, getDriveToken, isGisAvailable } from '../api/google-drive.js';
 import { useDriveExport } from '../api/drive-preference.js';
 import { offlineStore } from '../offline/offline-store.js';
+import { isOverdue } from '../offline/dive-safety.js';
 import { useClub } from '../club/club-context.jsx';
 import { useClubAlerts } from '../club/use-club-alerts.js';
 import { roleLabel } from '../club/permissions.js';
@@ -91,12 +92,13 @@ function HomeConsole({ user, driveAuth, onNew, canWrite, role }) {
 
 function ResumeCard({ dives, onResume }) {
   const d = dives[0];
+  const overdue = isOverdue(d);
   return (
-    <section className="resume-card" aria-labelledby="resume-title">
+    <section className={`resume-card ${overdue ? 'is-overdue' : ''}`} aria-labelledby="resume-title">
       <div>
         <span className="label">
-          <StatusIcon tone="ok" />
-          Plongée en cours
+          <StatusIcon tone={overdue ? 'warn' : 'ok'} />
+          {overdue ? 'Fiche de sécurité à terminer et archiver' : 'Plongée en cours'}
         </span>
         <h2 id="resume-title">{d.site_nom || 'Site non renseigné'}</h2>
         <p>

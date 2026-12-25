@@ -6,7 +6,7 @@ import { ConfirmDialog, Dialog } from '../../components/dialog.jsx';
 import { formatDateTime } from '../../components/format.js';
 import { StatusIcon } from '../../components/icons.jsx';
 
-export function ConfirmLogoutModal({ count, onCancel, onConfirm }) {
+export function ConfirmLogoutModal({ count, startedDives = 0, onCancel, onConfirm }) {
   return (
     <ConfirmDialog
       title="Actions non envoyées"
@@ -22,6 +22,14 @@ export function ConfirmLogoutModal({ count, onCancel, onConfirm }) {
         <b className="num">{count}</b> action{count > 1 ? 's' : ''} n'{count > 1 ? 'ont' : 'a'} pas encore été envoyée
         {count > 1 ? 's' : ''} au serveur. Se déconnecter maintenant les efface de cet appareil.
       </p>
+      {startedDives > 0 && (
+        <p>
+          {startedDives > 1
+            ? `Sauf les ${startedDives} fiches de sécurité commencées : elles restent protégées ici et repartiront`
+            : 'Sauf la fiche de sécurité commencée : elle reste protégée ici et repartira'}{' '}
+          dès que vous vous reconnecterez avec ce compte sur cet appareil.
+        </p>
+      )}
     </ConfirmDialog>
   );
 }

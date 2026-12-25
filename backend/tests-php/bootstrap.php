@@ -47,6 +47,8 @@ require_once __DIR__ . '/../lib/DiverImportPlan.php';
 require_once __DIR__ . '/../lib/DivePdf.php';
 require_once __DIR__ . '/../lib/DiveDayLoad.php';
 require_once __DIR__ . '/../lib/DivePolicy.php';
+require_once __DIR__ . '/../lib/DiveSafety.php';
+require_once __DIR__ . '/../lib/DiveJournal.php';
 require_once __DIR__ . '/../lib/DiveStore.php';
 require_once __DIR__ . '/../lib/DiveDates.php';
 require_once __DIR__ . '/../lib/DiveRefusal.php';

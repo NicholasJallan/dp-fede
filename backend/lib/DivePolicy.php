@@ -100,6 +100,16 @@ class DivePolicy
     // ── Idempotence de POST /api/dives ─────────────────────────────────────
 
     /**
+     * Ce client_uuid n'existe dans le club que sous forme supprimée.
+     * @param list<array{id: string, club_id: ?string, deleted_at: ?string}> $rows
+     */
+    public static function isDeletedInClub(array $rows, string $clubId): bool
+    {
+        $own = array_filter($rows, static fn(array $r): bool => (string)($r['club_id'] ?? '') === $clubId);
+        return $own !== [] && array_filter($own, static fn(array $r): bool => empty($r['deleted_at'])) === [];
+    }
+
+    /**
      * Issue d'un POST portant un client_uuid, d'après TOUTES les plongées qui
      * le portent (tous clubs, supprimées comprises) :
      *   - ['duplicate', id] : plongée active du club → rejeu de l'outbox ;

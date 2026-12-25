@@ -12,15 +12,19 @@ export function DeviceDataPurgeButton({ className = 'btn', label = 'Supprimer le
   const auth = useAuth();
   const [open, setOpen] = useState(false);
   const [busy, setBusy] = useState(false);
+  const [error, setError] = useState('');
   const wipe = onWipe || auth?.wipeDevice;
 
   const confirm = async () => {
     setBusy(true);
+    setError('');
     try {
       await wipe?.();
+      setOpen(false);
+    } catch (err) {
+      setError(err.message);
     } finally {
       setBusy(false);
-      setOpen(false);
     }
   };
 
@@ -45,6 +49,11 @@ export function DeviceDataPurgeButton({ className = 'btn', label = 'Supprimer le
             Plongées, annuaire, sites et actions pas encore envoyées au serveur seront effacés de cet appareil. Les
             données déjà enregistrées sur le serveur ne sont pas touchées.
           </p>
+          <p>
+            Exception : une fiche de sécurité commencée et pas encore envoyée reste protégée ici, sans être affichée,
+            jusqu'à la reconnexion du compte qui l'a créée.
+          </p>
+          {error && <p role="alert">{error}</p>}
         </ConfirmDialog>
       )}
     </>

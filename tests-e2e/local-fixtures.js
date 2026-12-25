@@ -307,14 +307,19 @@ function diveRoute(method, path, search, body, state) {
   const key = decodeURIComponent(path.slice('/api/dives/'.length));
   const dive = findDive(state, key);
   if (!dive) return fail(404, 'Plongée introuvable');
-  if (method === 'GET') return ok({ ...dive, ...summaryOf(dive) });
+  if (method === 'GET') return ok({ ...dive, ...summaryOf(dive), revision: dive.revision || 1 });
   if (method === 'PATCH') {
     if (state.rejectArchive && body.status === 'archived')
       return fail(422, 'Palanquée P1 incomplète : heure de sortie manquante.');
     // Archivage : le serveur génère et conserve les PDF (A322-72).
     if (body.status === 'archived' && dive.status !== 'archived') body = { ...body, documents_status: 'ok' };
-    Object.assign(dive, body);
-    return ok({ id: dive.id });
+    // Révisions : une base dépassée par un autre appareil est refusée.
+    const { base_revision: base, device_id: device, ...content } = body;
+    const revision = dive.revision || 1;
+    if (base < revision && dive.revision_device !== device)
+      return fail(409, 'Plongée modifiée entre-temps sur un autre appareil', 'REVISION_CONFLICT');
+    Object.assign(dive, content, { revision: revision + 1, revision_device: device });
+    return ok({ id: dive.id, revision: dive.revision });
   }
   if (method === 'DELETE') {
     dive.deleted = true;

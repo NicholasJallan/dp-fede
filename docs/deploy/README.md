@@ -20,6 +20,7 @@ secret** ; les secrets vivent uniquement sur le Pi :
 | `recette-migration-clubs.php`                               | Rejoue la reprise structures → clubs (003 → 011) sur un MariaDB jetable : volumes de production, coupure à chaque instruction, idempotence                                                | lancé depuis le Mac                                          |
 | `deploy-frontend.sh`                                        | `npm run build` + rsync `dist/`                                                                                                                                                           | lancé depuis le Mac                                          |
 | `backup.sh` + `backup.env.example`                          | Sauvegarde MariaDB vérifiée + rétention + hooks                                                                                                                                           | `/usr/local/sbin/dp-fede-backup`, `/etc/dp-fede/backup.env`  |
+| `backup-upload-pcloud.sh`                                   | Hook : copie chiffrée sur pCloud, vérifiée, 7 jours glissants (outil commun `/usr/local/lib/pi-backup`)                                                                                   | `/usr/local/sbin/dp-fede-backup-upload`                      |
 | `backup-upload-rclone.sh`                                   | Hook : copie distante (pCloud, S3…)                                                                                                                                                       | `/usr/local/sbin/dp-fede-backup-upload`                      |
 | `backup-notify-mail.sh`                                     | Hook : e-mail de statut (remplace `backup_report.php`)                                                                                                                                    | `/usr/local/sbin/dp-fede-backup-notify`                      |
 | `restore.md`                                                | Procédure de restauration + journal des exercices                                                                                                                                         | —                                                            |
@@ -38,7 +39,7 @@ vérifications échouent.
 ```bash
 # Mac
 scp deploy/backup.sh deploy/backup.env.example deploy/backup-notify-mail.sh \
-    deploy/backup-upload-rclone.sh deploy/cron.example deploy/logrotate-dp-fede \
+    deploy/backup-upload-pcloud.sh deploy/cron.example deploy/logrotate-dp-fede \
     pi@bullesenvalais.ch:/tmp/
 # Pi
 sudo install -o root -g root -m 750 /tmp/backup.sh /usr/local/sbin/dp-fede-backup
@@ -133,7 +134,7 @@ appliquée. Le schéma n'est plus migré pendant les requêtes HTTP.
 
 - `pi-scripts/` (non versionné) contient en clair des cookies de session et un
   secret client pCloud : les révoquer (déconnexion des sessions pCloud,
-  régénération du secret) une fois `backup-upload-rclone.sh` en place.
+  régénération du secret) une fois `backup-upload-pcloud.sh` en place.
 - `pi-scripts/backup_report.php` inclut `lib/Smtp.php`, supprimé du dépôt.
   `deploy-backend.sh` protège ce fichier sur le Pi (filtre rsync `P`) en
   attendant le passage à `backup-notify-mail.sh` ; retirer ensuite le filtre et

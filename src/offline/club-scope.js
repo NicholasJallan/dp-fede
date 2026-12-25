@@ -8,10 +8,12 @@
 // données d'un club dans un autre.
 //
 // L'outbox n'est PAS purgée : chaque item porte le club de sa mise en file
-// (club_id) et repart vers ce club (en-tête X-DP-Club), cf. sync.js.
+// (club_id) et repart vers ce club (en-tête X-DP-Club), cf. sync.js. Les
+// plongées en attente sont consignées et reviennent avec leur club (dive-vault.js).
 
 import { STORAGE_KEYS } from '../api/storage-keys.js';
 import { setCurrentClubId } from '../api/club-header.js';
+import { parkPendingDives, unparkDives } from './dive-vault.js';
 
 export const CLUB_DATA_STORES = ['divers', 'sites', 'dives', 'archives'];
 const META_CLUB = 'club';
@@ -93,8 +95,11 @@ async function bindNow(store, clubId) {
   setCurrentClubId(clubId);
   const previous = await localClubId(store);
   if (previous === clubId) return false;
-  if (previous) await purgeClubData(store);
-  else await purgeSyncedClubData(store);
+  if (previous) {
+    await parkPendingDives(store, previous);
+    await purgeClubData(store);
+  } else await purgeSyncedClubData(store);
+  await unparkDives(store, clubId);
   await store.put('meta', META_CLUB, clubId);
   if (previous) {
     window.dispatchEvent(new CustomEvent('dp:clubChanged', { detail: { from: previous, to: clubId } }));

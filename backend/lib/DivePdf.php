@@ -87,6 +87,7 @@ class DivePdf
             'renderState' => is_array($renderState) ? $renderState : [],
             'diversById'  => self::diversById(is_array($palanquees) ? $palanquees : [], (string)$dive['club_id']),
             'user'        => $profile,
+            'ecarts'      => self::deviations($dive),
         ];
         $jurisdiction = self::jurisdictionFor($vars['answers'], $profile);
         $vars['checklistRules'] = $jurisdiction === 'PF' ? PfChecklistRules::class : ChecklistRules::class;
@@ -94,6 +95,13 @@ class DivePdf
         $file = __DIR__ . '/../templates/' . self::templateFor($type, $jurisdiction);
         $title = $type === 'fiche' && $jurisdiction === 'PF' ? 'Feuille de palanquée' : self::TITLES[$type];
         return PdfRender::buildHtml($title, self::renderTemplate($file, $vars));
+    }
+
+    /** Écarts aux règles relevés à l'archivage (dives.ecarts). @return list<string> */
+    private static function deviations(array $dive): array
+    {
+        $list = Account::decodeJson($dive['ecarts'] ?? null, []);
+        return is_array($list) ? array_values(array_filter($list, is_string(...))) : [];
     }
 
     /** DP de la plongée (profil polynésien pour le bloc DP de l'annexe XX). */

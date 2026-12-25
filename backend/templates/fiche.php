@@ -340,6 +340,8 @@ $heuresFin   = $renderState['heuresFin']   ?? [];
   </div>
   <?php endif; ?>
 
+  <?php require __DIR__ . '/partials/ecarts.php'; ?>
+
   <!-- Signatures -->
   <table style="margin-top:28px;table-layout:fixed;">
     <tbody>

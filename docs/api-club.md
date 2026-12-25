@@ -123,6 +123,29 @@ client ancien n'efface donc pas une donnée importée) ; `null` ou `""` l'efface
   (PATCH ou POST directement archivé) ; la valeur envoyée par le client est
   ignorée. C'est la date de référence de la conservation légale.
 
+### Plongée commencée : jamais perdue
+
+Une plongée est **commencée** dès la première mise à l'eau (`status`
+`in_progress` ou `archived`, `started_at`, ou une heure dans
+`render_state.heuresDebut`) : `DiveSafety::hasStarted` ↔ `src/offline/dive-safety.js`.
+
+- `DELETE` → `422 DIVE_STARTED` ; `DELETE /api/club` et `DELETE /api/account`
+  → `409 DIVES_IN_PROGRESS` tant qu'une plongée est en cours. La base refuse
+  aussi de masquer une plongée `in_progress` (contrainte `chk_dives_started_visible`).
+- Supprimée sur un appareil puis commencée sur un autre : le `PATCH` (ou le
+  `POST` avec le même `client_uuid`) la **rétablit**.
+- `status: "prepared"` et un second `started_at` sont ignorés.
+- Les règles ne bloquent plus son archivage : la fiche est archivée avec ses
+  **écarts** (`ecarts`, liste de textes, renvoyée par `GET /api/dives/:id` et
+  imprimée sur la fiche). Une plongée jamais partie reste refusée (`422`).
+- **Révisions** : `GET`, `POST` et `PATCH` renvoient `revision`. Le client envoie
+  `base_revision` (version lue) et `device_id` (UUID de l'appareil) ; `409
+REVISION_CONFLICT` si un **autre** appareil a changé le contenu depuis. Sans
+  ces champs (ancien client), pas de contrôle.
+- Journal `dive_events` : versions successives (au plus une par minute et par
+  appareil) et versions refusées ; intermédiaires purgées 30 jours après leur
+  écriture, une fois la fiche archivée.
+
 ### Plongée archivée : fiche figée (A322-72)
 
 | Requête sur une plongée `archived`                                                             | Réponse                           |
@@ -700,6 +723,9 @@ libellé.
 | 409  | `DIVE_NOT_ARCHIVED`       | documents demandés pour une plongée non archivée                                                                                          |
 | 409  | `DOCUMENTS_COMPLETE`      | régénération refusée : documents complets et intègres                                                                                     |
 | 409  | `DOCUMENTS_PENDING`       | régénération refusée : génération en cours                                                                                                |
+| 409  | `REVISION_CONFLICT`       | PATCH d'une plongée fondé sur une version dépassée par un autre appareil (la version refusée est conservée dans `dive_events`)            |
+| 409  | `DIVES_IN_PROGRESS`       | suppression d'un club ou d'un compte alors qu'une plongée est en cours                                                                    |
+| 422  | `DIVE_STARTED`            | suppression d'une plongée commencée                                                                                                       |
 | 422  | `ARCHIVED_IMMUTABLE`      | modification d'une plongée archivée (render_state, statut, suppression)                                                                   |
 | 410  | `WORKSPACES_REPLACED`     | ancienne route `/api/workspaces*` (structures de la production, remplacées par les clubs ; rejoindre un club = invitation du responsable) |
 

@@ -5,9 +5,12 @@ PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
 MAILTO=""
 
 # Sauvegarde MariaDB (dump vérifié, rétention : /etc/dp-fede/backup.env)
-30 2 * * * root /usr/local/sbin/dp-fede-backup >> /var/log/dp-fede-backup.log 2>&1
+# Toutes les heures : une fiche commencée ne doit pas dépendre du seul disque du Pi.
+5 * * * * root /usr/local/sbin/dp-fede-backup >> /var/log/dp-fede-backup.log 2>&1
 # Sauvegarde des fiches PDF archivées (hors base, A322-72), 30 jours
 45 2 * * * root tar czf /var/backups/dp-fede/documents-$(date +\%Y\%m\%d).tgz -C /var/lib/dp-fede documents && find /var/backups/dp-fede -name 'documents-*.tgz' -mtime +30 -delete
+# Copie chiffrée des fiches PDF hors du Pi (pCloud, 7 jours glissants)
+55 2 * * * root /usr/local/sbin/dp-fede-backup-upload /var/backups/dp-fede/documents-$(date +\%Y\%m\%d).tgz >> /var/log/dp-fede-backup.log 2>&1
 # Purge RGPD / sessions expirées
 15 3 * * * www-data /usr/bin/php8.6 /var/www/dp-fede-api/bin/purge.php >> /var/log/dp-fede-purge.log 2>&1
 # Reprise des PDF d'archive en échec ou interrompus

@@ -32,6 +32,8 @@
 import { offlineStore } from './offline-store.js';
 import { randomUUID } from './uuid.js';
 import { getCurrentClubId } from '../api/club-header.js';
+import { concernsDive, unsentStartedIds } from './dive-safety.js';
+import { REVISION_CONFLICT } from './dive-conflicts.js';
 
 const STORE = 'outbox';
 
@@ -144,6 +146,7 @@ export function createOutbox({ store, uuid = randomUUID, getClubId = () => null 
       ...cur,
       attempts: (cur.attempts || 0) + 1,
       lastError: String(error?.message || error || 'refusé'),
+      errorCode: error?.code || null,
       status: 'review',
     });
     window.dispatchEvent(new CustomEvent('dp:outboxChanged', { detail: { id, op: 'review' } }));
@@ -156,15 +159,25 @@ export function createOutbox({ store, uuid = randomUUID, getClubId = () => null 
   async function coalesce(kind, payload, match, merge) {
     const club = currentClub();
     if (!club) return await enqueue(kind, payload);
-    const all = await store.all(STORE);
+    let all;
+    try {
+      all = await store.all(STORE);
+    } catch (err) {
+      // File illisible : une entrée de plus vaut mieux qu'une saisie perdue.
+      console.warn('[outbox] fusion impossible :', err?.message || err);
+      return await enqueue(kind, payload);
+    }
     const target = all
       .filter((it) => it.kind === kind && it.status !== 'inflight' && (it.club_id || null) === club && match(it))
       .sort((a, b) => b.createdAt - a.createdAt)[0];
     if (!target) return await enqueue(kind, payload);
+    // Conflit entre deux appareils : la saisie continue de s'ajouter, mais rien
+    // ne repart avant le choix du DP (dive-conflicts.js).
+    const inConflict = target.status === 'review' && target.errorCode === REVISION_CONFLICT;
     const next = {
       ...target,
       payload: merge(target.payload, payload),
-      status: 'pending',
+      status: inConflict ? 'review' : 'pending',
       nextRetryAt: target.status === 'review' ? Date.now() : target.nextRetryAt,
     };
     await store.put(STORE, target.id, next);
@@ -195,12 +208,18 @@ export function createOutbox({ store, uuid = randomUUID, getClubId = () => null 
   // Club quitté (403 CLUB_NOT_MEMBER, départ, suppression) : les actions de ce
   // club ne pourront plus être envoyées. Par défaut seules celles « à revoir »
   // sont retirées (les autres le seront après leur refus) ; { all: true }
-  // retire aussi celles en attente. Retourne le nombre d'items retirés.
+  // retire aussi celles en attente. Une fiche commencée n'est JAMAIS retirée :
+  // elle attend sur l'appareil. Retourne le nombre d'items retirés.
   async function purgeClub(clubId, { all: everything = false } = {}) {
     if (!clubId) return 0;
     const items = await store.all(STORE);
+    const started = await unsentStartedIds(store);
     const doomed = items.filter(
-      (it) => it.club_id === clubId && it.status !== 'inflight' && (everything || it.status === 'review'),
+      (it) =>
+        it.club_id === clubId &&
+        it.status !== 'inflight' &&
+        (everything || it.status === 'review') &&
+        !concernsDive(it, started),
     );
     await Promise.all(doomed.map((it) => store.del(STORE, it.id)));
     if (doomed.length)

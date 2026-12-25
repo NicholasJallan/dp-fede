@@ -15,6 +15,7 @@
 import { offlineStore } from './offline-store.js';
 import { outbox as defaultOutbox } from './outbox.js';
 import { randomUUID } from './uuid.js';
+import { hasStarted, startedDiveIds } from './dive-safety.js';
 import { getCsrfToken } from '../api/google-drive.js';
 import { notifyIfAuthExpired } from '../api/auth-events.js';
 import { clubHeaders, getCurrentClubId } from '../api/club-header.js';
@@ -143,20 +144,21 @@ function localDiveSummary(row) {
     drive_link: row.drive_link || '',
     nb_palanquees: Array.isArray(row.palanquees) ? row.palanquees.length : 0,
     nb_plongeurs: Array.isArray(row.palanquees) ? row.palanquees.reduce((n, p) => n + (p.membres?.length || 0), 0) : 0,
-    _pending: !row.synced,
+    _pending: !!row._pending || !row.synced,
     synced: !!row.synced,
     drive_synced: !!row.drive_synced,
   };
 }
 
 // Persiste la liste serveur en local en conservant le contenu complet existant.
+// Une ligne en attente d'envoi garde ses valeurs : le serveur est en retard sur
+// elle (une plongée partie hors ligne y est encore « préparée »).
 async function persistServerDives(store, serverList, local) {
   for (const row of serverList) {
     const key = row.client_uuid || row.id;
     const cur = local.find((l) => l.server_id === row.id || l.client_uuid === row.client_uuid);
     const merged = {
-      ...(cur || {}),
-      ...row,
+      ...(cur?._pending ? { ...row, ...cur } : { ...(cur || {}), ...row }),
       server_id: row.id,
       client_uuid: cur?.client_uuid || row.client_uuid,
       synced: true,
@@ -180,8 +182,11 @@ function mergeDiveLists(serverList, local) {
   }
   for (const row of local) {
     const key = row.client_uuid || row.server_id || row.id;
-    if (byKey.has(key)) continue;
-    if (row.deleted) continue;
+    if (byKey.has(key) && !row._pending) continue;
+    if (row.deleted) {
+      byKey.delete(key);
+      continue;
+    }
     byKey.set(key, localDiveSummary(row));
   }
   return Array.from(byKey.values()).sort((a, b) => {
@@ -239,6 +244,7 @@ function decorateDiveReads(dives, ctx, original) {
             ...remote,
             client_uuid: key,
             server_id: remote.id,
+            content_revision: remote.revision,
             synced: true,
             drive_synced: !!remote.drive_link,
           });
@@ -288,8 +294,13 @@ function decorateDiveWrites(dives, ctx) {
 
   // update(client_uuid, patch) — optimistic + outbox
   dives.update = async (client_uuid, patch) => {
-    const cur = (await store.get('dives', client_uuid)) || {};
-    const merged = { ...cur, ...patch, _pending: true };
+    // Ligne locale illisible : enregistrer quand même ce qui vient d'être saisi.
+    const cur =
+      (await store.get('dives', client_uuid).catch((err) => {
+        console.warn('[offline-api] lecture locale :', err?.message || err);
+        return null;
+      })) || {};
+    const merged = { ...cur, ...patch, client_uuid, _pending: true };
     if (patch.status === 'archived') {
       merged.drive_synced = !!patch.drive_link || !!cur.drive_link;
     }
@@ -342,9 +353,13 @@ function decorateDiveWrites(dives, ctx) {
     return true;
   };
 
-  // delete(client_uuid) — optimistic soft-delete
+  // delete(client_uuid) — optimistic soft-delete. Jamais une plongée commencée
+  // (le serveur refuse aussi : DIVE_STARTED).
   dives.delete = async (client_uuid) => {
     const cur = await store.get('dives', client_uuid);
+    if (hasStarted(cur) || startedDiveIds(await outbox.pending()).has(client_uuid)) {
+      throw new Error('Plongée commencée : la fiche de sécurité ne peut plus être supprimée.');
+    }
     if (cur) await store.put('dives', client_uuid, { ...cur, deleted: true, _pending: true });
     await outbox.enqueue('dive.delete', { client_uuid });
     emitDataChanged('dives');

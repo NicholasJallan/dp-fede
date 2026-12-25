@@ -22,7 +22,7 @@ if (is_file(__DIR__ . '/vendor/autoload.php')) {
 // Load libs
 foreach (['Config','Json','Db','Auth','Csrf','Validate','SyncHelpers','RateLimit','Log','Account',
           'Club','ClubDirectory','ClubJoinRequest','ClubInvitation','ClubAlerts','ClubStats','Encadrement','LevelMapper','DiverImport','DiverImportPlan',
-          'DivePdf','DivePolicy','DiveStore','DiveDates','DiveRefusal','DiveStatus','DiveService','DiverValidation','DiveArchive','ClubRetention','LegacyWorkspaces'] as $cls) {
+          'DivePdf','DivePolicy','DiveSafety','DiveJournal','DiveStore','DiveDates','DiveRefusal','DiveStatus','DiveService','DiverValidation','DiveArchive','ClubRetention','LegacyWorkspaces'] as $cls) {
     require_once __DIR__ . "/lib/{$cls}.php";
 }
 
@@ -30,6 +30,8 @@ foreach (['Config','Json','Db','Auth','Csrf','Validate','SyncHelpers','RateLimit
 // non migré…) renvoie un JSON 500 générique et est journalisée côté serveur,
 // sans fuite de détail vers le client.
 set_exception_handler(static function (\Throwable $e): void {
+    // Refus métier levé par une bibliothèque (ex. DIVES_IN_PROGRESS) : réponse normale.
+    if ($e instanceof DiveRefusal) Json::abort($e->httpStatus, $e->getMessage(), $e->errorCode);
     error_log('[dp-fede] ' . get_class($e) . ': ' . $e->getMessage() . ' @ ' . $e->getFile() . ':' . $e->getLine());
     if (!headers_sent()) {
         header('Content-Type: application/json; charset=utf-8');

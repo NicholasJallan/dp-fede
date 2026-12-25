@@ -22,7 +22,11 @@ import { STORAGE_KEYS, TTL } from '../api/storage-keys.js';
 import { offlineStore } from '../offline/offline-store.js';
 import { outbox } from '../offline/outbox.js';
 import { bindLocalDataToClub } from '../offline/club-scope.js';
+import { restoreVault } from '../offline/dive-vault.js';
 import { purgeLocalData, wipeDeviceData } from './local-data.js';
+
+const PURGE_FAILED =
+  "Les données de cet appareil n'ont pas pu être effacées. Fermez les autres onglets de l'application puis réessayez.";
 
 const AuthContext = createContext(null);
 
@@ -81,14 +85,16 @@ async function prefetchUserData() {
 // Lie les données locales (IndexedDB, caches) à l'utilisateur courant.
 // Si un autre compte se connecte sur l'appareil, les données du précédent
 // (annuaire, plongées, outbox) sont purgées : elles ne doivent ni lui être
-// montrées ni être rejouées avec sa session.
+// montrées ni être rejouées avec sa session. Seules ses fiches commencées non
+// envoyées restent scellées, jusqu'à son retour (dive-vault.js).
 async function bindLocalDataToUser(u) {
   if (!u || !offlineStore) return;
   try {
     const owner = await offlineStore.get('meta', 'owner');
-    if (owner && owner !== u.id) await purgeLocalData();
+    if (owner && owner !== u.id && !(await purgeLocalData())) throw new Error(PURGE_FAILED);
     await offlineStore.put('meta', 'owner', u.id);
     if (u.club_id) await bindLocalDataToClub(offlineStore, u.club_id);
+    await restoreVault(offlineStore, u.id);
     // Session (re)confirmée : les actions en attente repartent immédiatement.
     if (outbox?.retryNow) await outbox.retryNow();
   } catch (err) {
@@ -184,17 +190,18 @@ function AuthProvider({ children }) {
   const logout = useCallback(async ({ keepLocal = false } = {}) => {
     await api.auth.logout().catch((err) => console.warn('[auth] logout serveur :', err?.message));
     clearLastUser();
-    if (!keepLocal) await purgeLocalData();
+    const purged = keepLocal || (await purgeLocalData());
     setUser(null);
     setAuthMode('online');
-    window.location.reload();
+    if (purged) window.location.reload();
+    else setLoginNotice({ tone: 'err', title: 'Données encore présentes sur cet appareil', message: PURGE_FAILED });
   }, []);
 
   // « Supprimer les données de cet appareil » : plongées, annuaire, actions
   // en attente, caches, instantané hors ligne. La page est rechargée : une
   // session encore valide resynchronise le club courant depuis le serveur.
   const wipeDevice = useCallback(async () => {
-    await wipeDeviceData();
+    if (!(await wipeDeviceData())) throw new Error(PURGE_FAILED);
     window.location.reload();
   }, []);
 

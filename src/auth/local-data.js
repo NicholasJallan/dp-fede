@@ -6,6 +6,7 @@
 // expirée, club quitté, changement de compte Google).
 
 import { offlineStore } from '../offline/offline-store.js';
+import { sealStartedDives } from '../offline/dive-vault.js';
 import { STORAGE_KEYS } from '../api/storage-keys.js';
 import { setCurrentClubId } from '../api/club-header.js';
 
@@ -32,12 +33,19 @@ export async function hasLocalData(store = offlineStore) {
   }
 }
 
-/** Efface toutes les données locales de l'application (outbox comprise). */
+/**
+ * Efface toutes les données locales de l'application (outbox comprise), après
+ * avoir scellé les fiches commencées non envoyées (dive-vault.js). Si ce
+ * scellement échoue, rien n'est effacé : une fiche ne se perd pas.
+ * @returns {Promise<boolean>} false si les données n'ont pas pu être effacées
+ */
 export async function purgeLocalData({ store = offlineStore } = {}) {
   try {
-    if (store?.clearAll) await store.clearAll();
+    await sealStartedDives(store);
+    await store.clearAll();
   } catch (err) {
     console.error('[auth] purge IndexedDB :', err?.message || err);
+    return false;
   }
   try {
     LOCAL_KEYS.forEach((k) => localStorage.removeItem(k));
@@ -53,6 +61,7 @@ export async function purgeLocalData({ store = offlineStore } = {}) {
   } catch {
     /* Cache API indisponible */
   }
+  return true;
 }
 
 /**
@@ -62,10 +71,11 @@ export async function purgeLocalData({ store = offlineStore } = {}) {
  * depuis le serveur).
  */
 export async function wipeDeviceData({ store = offlineStore } = {}) {
-  await purgeLocalData({ store });
+  const purged = await purgeLocalData({ store });
   try {
     localStorage.removeItem(STORAGE_KEYS.LAST_USER);
   } catch {
     /* stockage indisponible */
   }
+  return purged;
 }

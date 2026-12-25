@@ -21,7 +21,7 @@ import { useDirectory } from './hooks/use-directory.js';
 import { useDiveDivers } from './hooks/use-dive-divers.js';
 import { useDiveRules } from './hooks/use-dive-rules.js';
 import { useDiveSession } from './hooks/use-dive-session.js';
-import { useDiveLifecycle } from './hooks/use-dive-lifecycle.js';
+import { useDiveLifecycle, useReplacedDive } from './hooks/use-dive-lifecycle.js';
 import { useDiveActions } from './hooks/use-dive-actions.js';
 import { useStepNavigation, stepFlags } from './hooks/use-step-navigation.js';
 import { useTheme } from './hooks/use-theme.js';
@@ -36,6 +36,10 @@ import {
   GO_DECISION_ID,
 } from './derive.js';
 import { AuthExpiredBanner, ReviewBanner, ClubLostBanner } from './components/AuthExpiredBanner.jsx';
+import { SaveFailureBanner, DiveConflictBanner } from './components/DiveSafetyBanners.jsx';
+import { conflictedDiveIds } from '../offline/dive-conflicts.js';
+import { startedDiveIds } from '../offline/dive-safety.js';
+import { getCurrentClubId } from '../api/club-header.js';
 import { Topbar } from './components/Topbar.jsx';
 import { DiveStepper } from './components/DiveStepper.jsx';
 import { AdminNav } from './components/AdminNav.jsx';
@@ -124,7 +128,8 @@ function useAppController() {
     departs: session.departs,
     heuresFin: session.heuresFin,
   });
-  useDiveLifecycle(session);
+  useDiveLifecycle(session, flushSave);
+  useReplacedDive(session);
   useCloseDiveOnClubChange(session, setScreen, setDiveMode);
 
   const actions = useDiveActions({
@@ -196,7 +201,12 @@ function AppHeader({ ctl }) {
     if (session.currentDiveId) ctl.flushSave(session.currentDiveId);
     setScreen('home');
   };
-  const reviewCount = outboxItems.filter((it) => it.status === 'review').length;
+  // Un conflit entre appareils a son propre bandeau (choix du DP), dans son club.
+  const clubId = getCurrentClubId();
+  const conflicts = conflictedDiveIds(outboxItems.filter((it) => it.club_id === clubId));
+  const reviewCount = outboxItems.filter(
+    (it) => it.status === 'review' && !conflicts.includes(it.payload?.client_uuid),
+  ).length;
   const club = useClub();
   return (
     <>
@@ -219,6 +229,10 @@ function AppHeader({ ctl }) {
       {/* keepLocal : l'outbox est rejouée après reconnexion ; le bandeau propose aussi de tout effacer. */}
       {ctl.authExpired && <AuthExpiredBanner onReconnect={() => ctl.logout({ keepLocal: true })} />}
       {club.lostClub && <ClubLostBanner lost={club.lostClub} onDismiss={club.dismissLostClub} />}
+      <SaveFailureBanner />
+      {conflicts.map((id) => (
+        <DiveConflictBanner key={id} diveId={id} online={ctl.online} />
+      ))}
       {reviewCount > 0 && <ReviewBanner count={reviewCount} onOpen={() => ctl.setDrawerOpen(true)} />}
       {flags.isStepScreen && (
         <DiveStepper
@@ -242,6 +256,7 @@ function AppOverlays({ ctl }) {
       {ctl.confirmLogout && (
         <ConfirmLogoutModal
           count={outboxItems.length}
+          startedDives={startedDiveIds(outboxItems).size}
           onCancel={() => ctl.setConfirmLogout(false)}
           onConfirm={() => {
             ctl.setConfirmLogout(false);

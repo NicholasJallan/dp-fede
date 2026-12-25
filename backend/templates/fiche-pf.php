@@ -186,6 +186,8 @@ $palier = static function (?array $real, string $prof) use ($h): string {
     <div>• Caisson / hôpital de référence : <b><?= $h($answers['site_caisson'] ?? '—') ?></b></div>
   </div>
 
+  <?php require __DIR__ . '/partials/ecarts.php'; ?>
+
   <table style="margin-top:24px;table-layout:fixed;">
     <tbody>
       <tr>

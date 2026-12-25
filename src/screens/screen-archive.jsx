@@ -76,6 +76,18 @@ function ConfirmationNotice({ conf, onRearchive, onStartNew, onBackToDive }) {
             La fiche de sécurité et la check-list sont archivées en PDF par le club (conservation d'un an, art.
             A322-72).
           </p>
+          {conf.ecarts?.length > 0 && (
+            <>
+              <p>
+                <b>Écarts aux règles inscrits sur la fiche :</b>
+              </p>
+              <ul>
+                {conf.ecarts.map((e) => (
+                  <li key={e}>{e}</li>
+                ))}
+              </ul>
+            </>
+          )}
         </Notice>
       );
     case 'review':
@@ -175,7 +187,10 @@ function useAlreadyArchived(diveId) {
       let archived = false;
       if (diveId) {
         try {
-          archived = (await api.dives.get(diveId))?.status === 'archived';
+          // Statut seul : relire le contenu ici ferait passer celui d'un autre
+          // appareil pour déjà connu (révision, dive-handlers.js).
+          const local = await offlineStore.get('dives', diveId);
+          archived = (local?._pending ? local : await api.dives.getRemote(diveId))?.status === 'archived';
         } catch (err) {
           console.warn("[DP] état d'archivage indisponible :", err.message);
         }

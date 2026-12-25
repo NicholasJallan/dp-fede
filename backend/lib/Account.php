@@ -222,7 +222,8 @@ class Account
      *   - ses contributions aux clubs partagés RESTENT au club : l'auteur
      *     (user_id) est remis à NULL.
      * L'appelant vérifie au préalable clubBlockers() (seul responsable d'un
-     * club partagé). Suppressions explicites : ne dépendent pas des FK.
+     * club partagé) ; une plongée en cours dans un club supprimé bloque tout
+     * (409 DIVES_IN_PROGRESS). Suppressions explicites : ne dépendent pas des FK.
      *
      * @return array{counts: array<string,int>, retained: array{fiches:int, until:?string, clubs:int}}
      */
@@ -238,6 +239,7 @@ class Account
         }
 
         $counts = Db::transaction(static function (PDO $pdo) use ($userId, $plans): array {
+            DiveSafety::assertNoneInProgress(array_map(strval(...), array_keys($plans)));
             $out = ['clubs_deleted' => 0];
             foreach ($plans as $clubId => $plan) {
                 foreach (ClubRetention::retireClubRows($pdo, (string)$clubId, $plan) as $table => $n) {
@@ -255,6 +257,7 @@ class Account
             $out['divers_anonymized']   = $run('UPDATE divers SET user_id=NULL, updated_at=updated_at WHERE user_id=?');
             $out['sites_anonymized']    = $run('UPDATE sites SET user_id=NULL, updated_at=updated_at WHERE user_id=?');
             $out['dives_anonymized']    = $run('UPDATE dives SET user_id=NULL, updated_at=updated_at WHERE user_id=?');
+            $run('UPDATE dive_events SET user_id=NULL WHERE user_id=?');
             $out['invitations_revoked'] = $run('UPDATE club_invitations SET revoked_at=NOW() WHERE invited_by=? AND accepted_at IS NULL AND revoked_at IS NULL');
             $out['join_requests']       = $run('DELETE FROM club_join_requests WHERE user_id=?');
             $out['join_decisions']      = $run('UPDATE club_join_requests SET decided_by=NULL WHERE decided_by=?');

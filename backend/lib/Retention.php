@@ -9,7 +9,9 @@ declare(strict_types=1);
  *   - clubs supprimés dont la conservation légale (A322-72, 365 jours) est
  *     échue : suppression définitive des fiches conservées (lignes + PDF) ;
  *   - invitations de club utilisées, annulées ou expirées depuis plus de
- *     30 jours (elles contiennent une adresse e-mail).
+ *     30 jours (elles contiennent une adresse e-mail) ;
+ *   - versions intermédiaires (dive_events 'saved') des fiches archivées,
+ *     après 30 jours.
  * Actif par défaut, paramétrable (0 = désactivé) :
  *   - lignes soft-deleted (divers, sites, plongées non archivées) depuis
  *     plus de N jours (défaut 180). La rétention temporaire sert à propager
@@ -134,6 +136,13 @@ class Retention
                 "status <> 'pending' AND decided_at < ?",
                 [self::cutoff($now, ClubJoinRequest::RECENT_DAYS, 'days')]
             ),
+            // Versions intermédiaires d'une fiche archivée : le PDF fait foi.
+            'dive_events_saved' => self::countOrDelete(
+                $dry,
+                'dive_events',
+                "kind='saved' AND created_at < ? AND dive_id IN (SELECT id FROM dives WHERE status='archived')",
+                [self::cutoff($now, DiveJournal::SAVED_RETENTION_DAYS, 'days')]
+            ),
         ];
 
         if ($opts['soft_deleted_days'] > 0) {
@@ -198,7 +207,7 @@ class Retention
         if ($dry) return self::countOrDelete(true, 'dives', $where, $params);
         $paths = DiveArchive::documentPathsWhere($where, $params);
         $n = Db::transaction(static function (PDO $pdo) use ($where, $params): int {
-            foreach (['dive_runtime_state', 'dive_participants', 'dive_documents'] as $child) {
+            foreach (['dive_runtime_state', 'dive_participants', 'dive_documents', 'dive_events'] as $child) {
                 $pdo->prepare("DELETE FROM {$child} WHERE dive_id IN (SELECT id FROM dives WHERE {$where})")
                     ->execute($params);
             }
@@ -227,7 +236,9 @@ class Retention
         );
         // Seul responsable d'un club partagé : le compte est conservé (le club
         // ne doit pas se retrouver sans responsable).
-        $ids = array_values(array_filter($ids, static fn(array $row): bool => !Account::clubBlockers((int)$row['id'])));
+        // Plongée en cours dans un de ses clubs : jamais effacée.
+        $ids = array_values(array_filter($ids, static fn(array $row): bool => !Account::clubBlockers((int)$row['id'])
+            && DiveSafety::countInProgress(Account::soloClubIds((int)$row['id'])) === 0));
         if ($dry) return count($ids);
         $done = 0;
         foreach ($ids as $row) {

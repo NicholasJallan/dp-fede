@@ -95,6 +95,9 @@ if ($method === 'GET' && preg_match('#^/api/dives/([^/]+)$#', $path, $m)) {
     $row['answers']      = json_decode($row['answers']      ?? '{}', true) ?? [];
     $row['palanquees']   = json_decode($row['palanquees']   ?? '[]', true) ?? [];
     $row['render_state'] = json_decode($row['render_state'] ?? '{}', true) ?? [];
+    $row['ecarts']       = json_decode($row['ecarts']       ?? '[]', true) ?? [];
+    $row['revision']     = (int)$row['revision'];
+    unset($row['revision_device']);
     $row['date_plongee'] = normalizeDiveDate($row['date_plongee'] ?? null);
     $row['planned_at']   = normalizeDiveDate($row['planned_at']   ?? null);
     $row['started_at']   = normalizeDiveDate($row['started_at']   ?? null);
@@ -120,9 +123,13 @@ if ($method === 'POST' && $path === '/api/dives') {
     $clientUuid = isset($body['client_uuid']) && SyncHelpers::isValidUuid((string)$body['client_uuid'])
         ? (string)$body['client_uuid'] : null;
 
-    if ($clientUuid) respondIfClientUuidKnown($clientUuid, $clubId);
-
     try {
+        // Commencée sur un appareil, supprimée depuis un autre : rétablie.
+        if ($clientUuid && DiveSafety::hasStarted($body)
+            && DivePolicy::isDeletedInClub(DiveStore::rowsByClientUuid($clientUuid), $clubId)) {
+            Json::ok(DiveService::patch($clubId, $clientUuid, $body) + ['duplicate' => false]);
+        }
+        if ($clientUuid) respondIfClientUuidKnown($clientUuid, $clubId);
         $created = DiveService::create($clubId, (string)$user['id'], $body);
     } catch (DiveRefusal $e) {
         Json::abort($e->httpStatus, $e->getMessage(), $e->errorCode);
@@ -132,7 +139,7 @@ if ($method === 'POST' && $path === '/api/dives') {
         if ($clientUuid && (string)$e->getCode() === '23000') respondIfClientUuidKnown($clientUuid, $clubId);
         throw $e;
     }
-    Json::ok(['id' => $created['id'], 'duplicate' => false, 'documents_status' => $created['documents_status']], 201);
+    Json::ok(['id' => $created['id'], 'duplicate' => false, 'documents_status' => $created['documents_status'], 'revision' => $created['revision']], 201);
 }
 
 /**
@@ -171,21 +178,20 @@ if ($method === 'PATCH' && preg_match('#^/api/dives/([^/]+)$#', $path, $m)) {
 }
 
 // ── DELETE /api/dives/:id ───────────────────────────────────────────────────
-// Suppression logique (soft-delete). Refusée si status = 'archived'.
+// Suppression logique (soft-delete). Refusée si la plongée est archivée
+// (ARCHIVED_IMMUTABLE) ou commencée (DIVE_STARTED).
 if ($method === 'DELETE' && preg_match('#^/api/dives/([^/]+)$#', $path, $m)) {
     Csrf::verify();
     $user = Auth::require();
     Club::requirePermission($user, 'dives.write');
 
-    $row = DiveStore::findActive($m[1], (string)$user['club_id']);
-    if (!$row) Json::abort(404, 'Plongée introuvable');
-    if ($row['status'] === 'archived') {
-        Json::abort(422, 'Impossible de supprimer une plongée archivée', DivePolicy::ARCHIVED_IMMUTABLE);
+    try {
+        $id = DiveService::delete((string)$user['club_id'], $m[1]);
+    } catch (DiveRefusal $e) {
+        Json::abort($e->httpStatus, $e->getMessage(), $e->errorCode);
     }
-
-    Db::q("UPDATE dives SET deleted_at=NOW() WHERE id=? AND club_id=? AND status<>'archived'", [$row['id'], $user['club_id']]);
-    Log::action('dive.deleted', ['dive_id' => $row['id']]);
-    Json::ok(['id' => $row['id'], 'deleted' => true]);
+    Log::action('dive.deleted', ['dive_id' => $id]);
+    Json::ok(['id' => $id, 'deleted' => true]);
 }
 
 // ── Documents archivés (A322-72) ───────────────────────────────────────────

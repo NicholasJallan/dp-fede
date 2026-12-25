@@ -76,20 +76,15 @@ describe('dive lifecycle — transitions de statut', () => {
   test('dive.update échoue si server_id manquant (create pas encore synced)', async () => {
     const client_uuid = '33333333-3333-4333-8333-333333333333';
     await win.offlineStore.put('dives', client_uuid, { client_uuid, status: 'prepared', _pending: true });
-    await win.outbox.enqueue('dive.update', {
+    const item = await win.outbox.enqueue('dive.update', {
       client_uuid,
       patch: { answers: { site_id: 'abc' } },
     });
+    await win.outbox.enqueue('dive.create', { client_uuid, status: 'prepared' });
 
     const calls = mockFetch([]);
-    await win.sync._drainOutbox();
-
-    // Aucun appel réseau (pas de server_id → erreur avant fetch)
+    await assert.rejects(() => win.sync._defaultHandlers['dive.update'](item), /server_id inconnu/);
     assert.equal(calls.length, 0);
-    // L'item est encore dans l'outbox (markFailed appelé)
-    assert.equal(await win.outbox.size(), 1);
-    const items = await win.outbox.pending();
-    assert.equal(items[0].attempts, 1);
   });
 
   test('dive.delete DELETE /api/dives/:id', async () => {

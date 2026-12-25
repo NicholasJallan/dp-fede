@@ -5,6 +5,17 @@ Dates en ISO 8601.
 
 ## [Unreleased]
 
+### Une fiche de sécurité commencée ne se perd plus (25/12/2026)
+
+- Dès la première mise à l'eau, la fiche ne peut plus être supprimée (application, serveur, contrainte de la base) ; un club ou un compte ayant une plongée en cours ne peut pas être supprimé. Supprimée ailleurs avant le départ, elle est rétablie.
+- Enregistrement immédiat à chaque ENTRÉE / SORTIE et quand l'application passe en arrière-plan ; échec d'enregistrement signalé et réessayé ; stockage local renforcé (reconnexion IndexedDB, débordement vers localStorage relu).
+- Déconnexion ou changement de club hors ligne : la fiche commencée reste protégée sur l'appareil et repart au retour du même compte.
+- Deux appareils sur la même plongée : plus d'écrasement silencieux ; choix « Garder ma version » / « Prendre l'autre version », version refusée conservée (`dive_events`).
+- Archivage d'une plongée effectuée mais non conforme : acceptée, avec les écarts inscrits sur la fiche (elle restait bloquée sans archive).
+- Accueil : les fiches parties non archivées sont signalées en tête.
+- Sauvegarde de la base toutes les heures et copie chiffrée hors du Pi (`deploy/backup-upload-pcloud.sh`).
+- Migration `015_dive_safety.sql`.
+
 ### Production en PHP 8.6 (04/12/2026)
 
 - Le Pi passe de PHP 8.5 à **PHP 8.6** (pool `dp-fede` sur `php8.6-fpm`, socket `/run/php/php8.6-fpm-dp-fede.sock`,

@@ -225,6 +225,10 @@ class ClubRetention
                 "DELETE FROM dive_runtime_state WHERE dive_id IN (SELECT id FROM dives WHERE club_id=?{$notId})",
                 [$clubId, ...$pId]
             ),
+            'dive_events'        => $run(
+                "DELETE FROM dive_events WHERE dive_id IN (SELECT id FROM dives WHERE club_id=?{$notId})",
+                [$clubId, ...$pId]
+            ),
             'dives'              => $run("DELETE FROM dives WHERE club_id=?{$notId}", [$clubId, ...$pId]),
             'divers'             => $run("DELETE FROM divers WHERE club_id=?{$notDiver}", [$clubId, ...$pDiver]),
             'sites'              => $run("DELETE FROM sites WHERE club_id=?{$notSite}", [$clubId, ...$pSite]),
@@ -251,6 +255,7 @@ class ClubRetention
 
     /**
      * Suppression d'un club avec conservation légale (transaction + fichiers).
+     * Refusée (409 DIVES_IN_PROGRESS) tant qu'une plongée est en cours.
      *
      * @return array{counts: array<string,int>, retained: array{count:int, until:?string}}
      */
@@ -258,7 +263,10 @@ class ClubRetention
     {
         $plan   = self::planForClub($clubId, new DateTimeImmutable('now'));
         $paths  = self::pathsToDelete($clubId, $plan);
-        $counts = Db::transaction(static fn(PDO $pdo): array => self::retireClubRows($pdo, $clubId, $plan));
+        $counts = Db::transaction(static function (PDO $pdo) use ($clubId, $plan): array {
+            DiveSafety::assertNoneInProgress([$clubId]);
+            return self::retireClubRows($pdo, $clubId, $plan);
+        });
         $counts['files'] = DiveArchive::unlinkDocuments($paths);
         if ($plan['count'] === 0) DiveArchive::removeClubDirectory($clubId);
         return ['counts' => $counts, 'retained' => ['count' => $plan['count'], 'until' => $plan['until']]];

@@ -9,6 +9,8 @@ import { readPendingInvitation } from '../club/invitation.js';
 import { RetainedFacts } from './club/retained-facts.jsx';
 import { DeviceDataPurgeButton } from '../components/device-data-purge.jsx';
 import { hasLocalData } from '../auth/local-data.js';
+import { countVaultedDives } from '../offline/dive-vault.js';
+import { offlineStore } from '../offline/offline-store.js';
 
 // Message de fin de session (ex. compte supprimé) : texte du serveur et
 // fiches de sécurité conservées (art. A322-72), s'il y en a.
@@ -37,12 +39,28 @@ function useLeftoverData() {
   return left;
 }
 
+// Fiches commencées, scellées à la déconnexion de leur auteur.
+function useVaultedDives() {
+  const [count, setCount] = useState(0);
+  useEffect(() => {
+    let cancelled = false;
+    countVaultedDives(offlineStore)
+      .then((n) => !cancelled && setCount(n))
+      .catch((err) => console.warn('[auth] coffre illisible :', err?.message || err));
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+  return count;
+}
+
 function ScreenLogin() {
   const { handleGoogleCredential, loginNotice } = useAuth();
   const invitation = readPendingInvitation();
   const btnRef = useRef(null);
   const online = useOnline();
   const leftover = useLeftoverData();
+  const vaulted = useVaultedDives();
   const [configError, setConfigError] = useState(false);
 
   useEffect(() => {
@@ -109,6 +127,16 @@ function ScreenLogin() {
           <Notice tone="warn" title="Hors ligne">
             La première connexion demande internet. Si vous vous êtes connecté récemment sur cet appareil, rechargez la
             page une fois en ligne.
+          </Notice>
+        )}
+        {vaulted > 0 && (
+          <Notice
+            tone="warn"
+            title={
+              vaulted > 1 ? `${vaulted} fiches de sécurité à envoyer` : 'Une fiche de sécurité commencée est à envoyer'
+            }
+          >
+            Reconnectez-vous sur cet appareil avec le compte qui l'a saisie : elle sera rouverte et envoyée au club.
           </Notice>
         )}
         {leftover && (

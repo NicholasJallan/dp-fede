@@ -104,6 +104,12 @@
   font-weight: 700;
   color: var(--c-ok);
 }
+.resume-card.is-overdue {
+  border-color: var(--c-warn);
+}
+.resume-card.is-overdue .label {
+  color: var(--c-warn);
+}
 .resume-card h2 {
   font-size: var(--fs-lg);
   margin-top: 2px;

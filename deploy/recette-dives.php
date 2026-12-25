@@ -88,13 +88,50 @@ try {
     check($dup instanceof PDOException && (string)$dup->getCode() === '23000', 'client_uuid rejoué : index unique (23000), rattrapé par la route');
     check((int)Db::row('SELECT COUNT(*) n FROM dives')['n'] === 1, 'rejeu : aucune ligne de plus (transaction annulée)');
 
-    section('Mise à l\'eau puis archivage refusé');
-    $r = DiveService::patch($club, $c['id'], ['status' => 'in_progress', 'started_at' => date('c')]);
-    check($r['status'] === 'in_progress', 'in_progress envoyé seul accepté malgré une palanquée invalide (jamais de refus à la mise à l\'eau)');
+    section('Archivage refusé avant toute mise à l\'eau');
     $e = refusal(fn() => DiveService::patch($club, $c['id'], ['status' => 'archived'], fn() => null));
-    check($e instanceof DiveRefusal && $e->httpStatus === 422, 'PATCH {status: archived} seul, palanquée stockée invalide → 422 (' . ($e ? $e->getMessage() : 'aucun refus') . ')');
-    check(($status($c['id'])['status'] ?? null) === 'in_progress' && $status($c['id'])['closed_at'] === null, 'refus : statut et closed_at inchangés (rollback réel)');
+    check($e instanceof DiveRefusal && $e->httpStatus === 422, 'jamais partie, palanquée stockée invalide → 422 (' . ($e ? $e->getMessage() : 'aucun refus') . ')');
+    check(($status($c['id'])['status'] ?? null) === 'prepared' && $status($c['id'])['closed_at'] === null, 'refus : statut et closed_at inchangés (rollback réel)');
     check(!$pdo->inTransaction(), 'aucune transaction laissée ouverte');
+
+    section('Mise à l\'eau : la fiche ne peut plus disparaître');
+    $dev1 = uuid();
+    $dev2 = uuid();
+    $live = ['heuresDebut' => ['p1' => '10:04']];
+    $r = DiveService::patch($club, $c['id'], ['status' => 'in_progress', 'started_at' => date('c'), 'palanquees' => $solo,
+        'render_state' => $live, 'device_id' => $dev1, 'base_revision' => 1]);
+    check($r['status'] === 'in_progress' && $r['revision'] === 2, 'acceptée avec une palanquée invalide, révision 2');
+    $e = refusal(fn() => DiveService::delete($club, $c['id']));
+    check($e instanceof DiveRefusal && $e->errorCode === 'DIVE_STARTED', 'suppression refusée (DIVE_STARTED)');
+    $e = refusal(fn() => $pdo->exec("UPDATE dives SET deleted_at=NOW() WHERE id=" . $pdo->quote($c['id'])));
+    check($e instanceof PDOException, 'masquage direct en SQL refusé par la contrainte de la base');
+    $e = refusal(fn() => ClubRetention::retire($club));
+    check($e instanceof DiveRefusal && $e->errorCode === 'DIVES_IN_PROGRESS', 'suppression du club refusée (DIVES_IN_PROGRESS)');
+    $e = refusal(fn() => Account::deleteUserData(1));
+    check($e instanceof DiveRefusal && Db::row('SELECT id FROM users WHERE id=1') !== null, 'suppression du compte refusée, rien effacé');
+
+    section('Deux appareils sur la même fiche');
+    $before = Db::row('SELECT updated_at FROM dives WHERE id=?', [$c['id']])['updated_at'];
+    sleep(1);
+    $r = DiveService::patch($club, $c['id'], ['render_state' => $live + ['pressions' => ['a' => '80']], 'device_id' => $dev1, 'base_revision' => 2]);
+    check($r['revision'] === 3, 'suivi enregistré, révision 3');
+    check(Db::row('SELECT updated_at FROM dives WHERE id=?', [$c['id']])['updated_at'] === $before, 'updated_at (curseur de synchro) préservé pour un suivi seul');
+    $e = refusal(fn() => DiveService::patch($club, $c['id'], ['render_state' => $live, 'device_id' => $dev2, 'base_revision' => 2]));
+    check($e instanceof DiveRefusal && $e->errorCode === 'REVISION_CONFLICT', 'version dépassée d\'un autre appareil refusée (REVISION_CONFLICT)');
+    $ev = Db::row("SELECT state FROM dive_events WHERE dive_id=? AND kind='refused'", [$c['id']]);
+    check($ev !== null && str_contains((string)gzdecode((string)$ev['state']), 'heuresDebut'), 'version refusée conservée dans le journal');
+    $r = DiveService::patch($club, $c['id'], ['render_state' => $live, 'device_id' => $dev2, 'base_revision' => 3]);
+    check($r['revision'] === 4, 'choix du DP (révision à jour) accepté');
+
+    section('Supprimée ailleurs, puis commencée');
+    $d = DiveService::create($club, '1', ['client_uuid' => uuid(), 'status' => 'prepared', 'answers' => $answers]);
+    DiveService::delete($club, $d['id']);
+    $r = DiveService::patch($club, $d['id'], ['status' => 'in_progress', 'started_at' => date('c')]);
+    check($r['status'] === 'in_progress' && Db::row('SELECT deleted_at FROM dives WHERE id=?', [$d['id']])['deleted_at'] === null, 'rétablie');
+    DiveService::patch($club, $d['id'], ['status' => 'archived', 'palanquees' => $solo], fn() => null);
+    $row = DivePdf::loadForClub($d['id'], $club);
+    check($status($d['id'])['status'] === 'archived' && $row['ecarts'] !== null, 'partie et non conforme : archivée avec ses écarts (' . $row['ecarts'] . ')');
+    check(str_contains(DivePdf::html($row, 'fiche', DivePdf::clubProfile($club)), 'Écarts relevés'), 'écarts imprimés sur la fiche');
 
     section('Verrou de ligne (SELECT … FOR UPDATE)');
     $other = new PDO(SOCKET . ';dbname=' . DB_NAME . ';charset=utf8mb4', 'root', '', $opts);

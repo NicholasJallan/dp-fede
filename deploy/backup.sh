@@ -16,7 +16,8 @@
 #     (refusé s'il n'est pas en mode 600/400) ; le mot de passe passe par un
 #     fichier d'options temporaire 600, jamais en ligne de commande ;
 #   - hooks optionnels : BACKUP_UPLOAD_HOOK (copie distante),
-#     BACKUP_NOTIFY_HOOK (notification, appelé en cas de succès ET d'échec) ;
+#     BACKUP_NOTIFY_HOOK (notification, en cas d'échec ; aussi en cas de succès
+#     si BACKUP_NOTIFY_ON=always) ;
 #   - code de sortie ≠ 0 au moindre échec (cron / supervision).
 #
 # Usage : dp-fede-backup            (variable DP_FEDE_BACKUP_ENV pour un autre fichier)
@@ -38,6 +39,7 @@ fail() { STEP="$1"; log "ERREUR : $1" >&2; exit 1; }
 notify() {
   local status="$1" message="$2"
   [[ -n "${BACKUP_NOTIFY_HOOK:-}" ]] || return 0
+  [[ "$status" != "OK" || "${BACKUP_NOTIFY_ON:-failure}" == "always" ]] || return 0
   if [[ ! -x "$BACKUP_NOTIFY_HOOK" ]]; then
     log "ATTENTION : BACKUP_NOTIFY_HOOK non exécutable : $BACKUP_NOTIFY_HOOK" >&2
     return 0

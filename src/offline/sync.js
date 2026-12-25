@@ -33,6 +33,8 @@ import { getCsrfToken } from '../api/google-drive.js';
 import { notifyIfAuthExpired } from '../api/auth-events.js';
 import { clubHeaders } from '../api/club-header.js';
 import { bindLocalDataToClub, isInLocalScope } from './club-scope.js';
+import { createDiveHandlers } from './dive-handlers.js';
+import { recoverUnqueuedDives } from './dive-recovery.js';
 import { REQUEST_TIMEOUT_MS, timeoutSignal } from '../api/fetch-timeout.js';
 
 // 400/404/409/422 : refus métier (un 409 d'idempotence est traité à part,
@@ -138,70 +140,7 @@ export function createSync({ store, outbox, getNetStatus, timeoutMs = REQUEST_TI
 
   // ── Handlers par défaut (HTTP-only) ─────────────────────────────────────
   const DEFAULT_HANDLERS = {
-    'dive.create': async (item) => {
-      const res = await http('POST', '/api/dives', item.payload, item.club_id);
-      if (!(await inScope(item))) return;
-      const local = await store.get('dives', item.payload.client_uuid);
-      await store.put('dives', item.payload.client_uuid, {
-        ...(local || {}),
-        ...(item.payload || {}),
-        client_uuid: item.payload.client_uuid,
-        server_id: res.id,
-        synced: true,
-      });
-      window.dispatchEvent(
-        new CustomEvent('dp:diveSynced', {
-          detail: { client_uuid: item.payload.client_uuid, server_id: res.id },
-        }),
-      );
-    },
-
-    'dive.update': async (item) => {
-      const { client_uuid, patch } = item.payload;
-      const local = await store.get('dives', client_uuid);
-      // Plongée absente du store (données d'un autre club purgées) : le
-      // serveur accepte aussi le client_uuid comme identifiant.
-      const target = local ? local.server_id : client_uuid;
-      if (!target) {
-        throw new Error(`dive.update: server_id inconnu pour ${client_uuid} — create pas encore synced`);
-      }
-      try {
-        await http('PATCH', `/api/dives/${encodeURIComponent(target)}`, patch, item.club_id);
-      } catch (err) {
-        // 409 EMPTY_OVERWRITE_REFUSED = patch qui aurait vidé la plongée : on
-        // lève le flag local pour que le prochain pull rapatrie la vraie
-        // version (l'item part en revue).
-        if (err.status === 409 && local) {
-          const cur = await store.get('dives', client_uuid);
-          if (cur) await store.put('dives', client_uuid, { ...cur, _pending: false });
-          const meta = (await store.get('meta', 'sync')) || {};
-          await store.put('meta', 'sync', { ...meta, dives: null });
-        }
-        throw err;
-      }
-      const updated = await store.get('dives', client_uuid);
-      if (updated) {
-        // Saisie poursuivie pendant l'envoi : un autre PATCH attend, la fiche
-        // reste _pending (sinon le pull écraserait ce qui n'est pas encore parti).
-        const stillQueued = (await outbox.pending()).some(
-          (i) => i.id !== item.id && i.kind === 'dive.update' && i.payload?.client_uuid === client_uuid,
-        );
-        await store.put('dives', client_uuid, { ...updated, ...patch, _pending: stillQueued });
-      }
-      window.dispatchEvent(new CustomEvent('dp:dataChanged', { detail: { store: 'dives' } }));
-    },
-
-    'dive.delete': async (item) => {
-      const { client_uuid } = item.payload;
-      const local = await store.get('dives', client_uuid);
-      // Jamais synchronisée (pas de server_id) : rien à supprimer côté serveur.
-      const target = local ? local.server_id : client_uuid;
-      if (target) {
-        await http('DELETE', `/api/dives/${encodeURIComponent(target)}`, {}, item.club_id);
-      }
-      await store.del('dives', client_uuid);
-      window.dispatchEvent(new CustomEvent('dp:dataChanged', { detail: { store: 'dives' } }));
-    },
+    ...createDiveHandlers({ store, outbox, http, inScope }),
 
     'diver.create': async (item) => {
       const res = await http('POST', '/api/divers', item.payload, item.club_id);
@@ -476,7 +415,8 @@ export function createSync({ store, outbox, getNetStatus, timeoutMs = REQUEST_TI
     // Premier cycle au démarrage, après avoir remis en file les items laissés
     // 'inflight' par une fermeture d'onglet en plein envoi.
     Promise.resolve(outbox.recoverInflight ? outbox.recoverInflight() : 0)
-      .catch(() => 0)
+      .then(() => recoverUnqueuedDives({ store, outbox }))
+      .catch((err) => console.warn('[sync] reprise au démarrage :', err?.message || err))
       .then(() => trigger('boot'));
   }
 

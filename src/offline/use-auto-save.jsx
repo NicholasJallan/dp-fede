@@ -20,7 +20,10 @@
 
 import { useEffect, useRef, useCallback } from 'react';
 import { api } from '../api/api.js';
+import { reportSave } from './save-state.js';
 import { autoSaveAction, flushAction, buildAutoSavePatch } from './auto-save-policy.js';
+
+const RETRY_MS = 5000;
 
 function serialize(s) {
   return JSON.stringify(s);
@@ -55,11 +58,34 @@ export function useAutoSave(state) {
   // { diveId, json } du dernier état connu côté stockage (chargé ou envoyé).
   const savedRef = useRef({ diveId: null, json: null });
 
-  const send = useCallback((id, s, json) => {
+  // Échec : l'état n'est PAS tenu pour enregistré, l'utilisateur est prévenu
+  // (SaveFailureBanner) et l'essai reprend avec l'état du moment.
+  const send = useCallback(async (id, s, json) => {
     savedRef.current = { diveId: id, json };
-    return api.dives
-      .update(id, buildAutoSavePatch(s))
-      .catch((err) => console.error('[DP] auto-save :', err?.message || err));
+    try {
+      await api.dives.update(id, buildAutoSavePatch(s));
+      reportSave(true);
+    } catch (err) {
+      reportSave(false, err);
+      if (savedRef.current.diveId !== id) return;
+      savedRef.current = { diveId: id, json: null };
+      if (timerRef.current) clearTimeout(timerRef.current);
+      timerRef.current = setTimeout(() => {
+        if (savedRef.current.diveId === id && !figeeRef.current) {
+          send(id, stateRef.current, serialize(stateRef.current));
+        }
+      }, RETRY_MS);
+    }
+  }, []);
+
+  // Version de l'autre appareil adoptée : l'état rechargé devient la référence.
+  useEffect(() => {
+    const onReplaced = () => {
+      if (timerRef.current) clearTimeout(timerRef.current);
+      savedRef.current = { diveId: null, json: null };
+    };
+    window.addEventListener('dp:diveReplaced', onReplaced);
+    return () => window.removeEventListener('dp:diveReplaced', onReplaced);
   }, []);
 
   // Debounce 500 ms vers le serveur.

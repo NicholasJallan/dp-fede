@@ -5,271 +5,238 @@
 //                                     nextRetryAt, createdAt, status }
 //   - divers   : snapshot local des plongeurs (avec flag _pending)
 //   - sites    : snapshot local des sites
-//   - archives : snapshot local des archives (résumé + détail si présent)
-//   - meta     : curseurs de sync, lastSyncAt, etc.
+//   - archives : ancien store, vidé dans « dives » (archives-migration.js)
+//   - dives    : plongées, contenu complet
+//   - meta     : curseurs de sync, propriétaire, coffre (dive-vault.js)
 //
-// Cibles compat : Safari iOS 14+, Chrome 90+, Firefox 90+. IndexedDB est
-// universel sur ces cibles. Fallback localStorage uniquement si IndexedDB
-// est explicitement KO (Safari mode privé sur iOS < 16 ouvre IDB mais
-// refuse l'écriture — on detect cela à la première erreur d'écriture).
+// Aucune écriture ne doit disparaître : si IndexedDB refuse (Safari privé,
+// connexion perdue à la mise en veille, disque plein), la connexion est
+// rouverte une fois, puis la valeur part dans le débordement localStorage
+// (local-overflow.js). Les lectures fusionnent les deux, et le débordement est
+// reversé dès qu'IndexedDB accepte de nouveau les écritures.
+//
+// DB_VERSION n'est pas à augmenter à la légère : une montée de version attend
+// la fermeture des autres onglets (onblocked).
+
+import * as overflow from './local-overflow.js';
+import { migrateArchivesToDives } from './archives-migration.js';
+import { VAULT_PREFIX } from './dive-safety.js';
 
 const DB_NAME = 'dp-offline';
 const DB_VERSION = 2;
 const STORES = ['outbox', 'divers', 'sites', 'archives', 'dives', 'meta'];
+// Écritures poussées jusqu'au disque avant d'être confirmées : une tablette
+// qui s'éteint batterie vide ne perd pas la dernière saisie.
+const DURABLE_STORES = new Set(['outbox', 'dives']);
 
-// Fabrique : une instance par appel (état de connexion IDB / fallback isolé).
-// L'application utilise le singleton `offlineStore` ; les tests créent une
-// instance neuve par cas. Les globaux (indexedDB, localStorage, window) sont
-// lus à l'appel, jamais au chargement du module.
+const requestResult = (req) =>
+  new Promise((resolve, reject) => {
+    req.onsuccess = () => resolve(req.result);
+    req.onerror = () => reject(req.error);
+  });
+
+function assertStore(name) {
+  if (!STORES.includes(name)) throw new Error(`Store inconnu : ${name}`);
+}
+
+function connect(onLost) {
+  return new Promise((resolve, reject) => {
+    if (!window.indexedDB) {
+      reject(new Error('IndexedDB indisponible'));
+      return;
+    }
+    const req = indexedDB.open(DB_NAME, DB_VERSION);
+    req.onupgradeneeded = (e) => {
+      const db = e.target.result;
+      STORES.filter((name) => !db.objectStoreNames.contains(name)).forEach((name) => db.createObjectStore(name));
+    };
+    req.onsuccess = () => {
+      const db = req.result;
+      db.onclose = onLost;
+      db.onversionchange = () => {
+        db.close();
+        onLost();
+      };
+      migrateArchivesToDives(db);
+      resolve(db);
+    };
+    req.onerror = () => reject(req.error || new Error('IDB open failed'));
+    req.onblocked = () => reject(new Error('IDB open blocked'));
+  });
+}
+
+async function writeTo(db, name, action) {
+  const options = DURABLE_STORES.has(name) ? { durability: 'strict' } : undefined;
+  const t = db.transaction(name, 'readwrite', options);
+  const done = new Promise((resolve, reject) => {
+    t.oncomplete = resolve;
+    t.onabort = () => reject(t.error || new Error('tx aborted'));
+    t.onerror = () => reject(t.error || new Error('tx error'));
+  });
+  action(t.objectStore(name));
+  await done;
+}
+
+const readFrom = (db, name, action) => requestResult(action(db.transaction(name, 'readonly').objectStore(name)));
+
+// Une plongée mise à l'abri pendant qu'IndexedDB était illisible peut n'être
+// que partielle : elle complète la ligne d'origine au lieu de la remplacer.
+function combine(name, base, spilled) {
+  return name === 'dives' && base ? { ...base, ...spilled } : spilled;
+}
+
+// Fabrique : une instance par appel (état de connexion isolé). L'application
+// utilise le singleton `offlineStore` ; les tests créent une instance neuve
+// par cas. Les globaux (indexedDB, localStorage, window) sont lus à l'appel,
+// jamais au chargement du module.
 export function createOfflineStore() {
-  let _dbPromise = null;
-  let _fallback = null; // sera initialisé en lazy si IDB plante
+  let connection = null; // Promise<IDBDatabase|null>
+  let localOnly = false; // tests : localStorage seul
+  let writing = 0; // écritures en cours : aucun reversement pendant ce temps
+
+  const forget = () => {
+    connection = null;
+  };
 
   function openDb() {
-    if (_dbPromise) return _dbPromise;
-    _dbPromise = new Promise((resolve, reject) => {
-      if (!window.indexedDB) {
-        reject(new Error('IndexedDB indisponible'));
-        return;
+    if (localOnly) return Promise.resolve(null);
+    if (connection) return connection;
+    const opening = connect(forget).then(
+      async (db) => {
+        await drainOverflow(db);
+        return db;
+      },
+      (err) => {
+        console.warn('[offline-store] IndexedDB indisponible → localStorage :', err.message);
+        if (connection === opening) forget(); // nouvel essai à la prochaine opération
+        return null;
+      },
+    );
+    connection = opening;
+    return opening;
+  }
+
+  // Exécute `run(db)` ; connexion morte : la rouvrir et réessayer une fois.
+  // null (sans exécuter) si IndexedDB ne s'ouvre pas.
+  async function withDb(run) {
+    const db = await openDb();
+    if (!db) return null;
+    try {
+      return { value: await run(db) };
+    } catch (err) {
+      console.warn('[offline-store] opération IndexedDB relancée :', err?.message || err);
+      forget();
+      const fresh = await openDb();
+      if (!fresh) throw err;
+      return { value: await run(fresh) };
+    }
+  }
+
+  // Reverse le débordement. Interrompu dès qu'une écriture commence : elle
+  // serait sinon écrasée par une version plus ancienne.
+  async function drainOverflow(db) {
+    try {
+      for (const name of STORES) {
+        for (const key of overflow.keys(name)) {
+          if (writing > 0) return;
+          const raw = overflow.rawOf(name, key);
+          const spilled = overflow.read(name, key);
+          if (spilled === undefined) continue;
+          const base = name === 'dives' ? await readFrom(db, name, (s) => s.get(key)) : null;
+          if (writing > 0) return;
+          await writeTo(db, name, (s) =>
+            overflow.isDeleted(spilled) ? s.delete(key) : s.put(combine(name, base, spilled), key),
+          );
+          overflow.dropIfSame(name, key, raw);
+        }
       }
-      const req = indexedDB.open(DB_NAME, DB_VERSION);
-      req.onupgradeneeded = (e) => {
-        const db = e.target.result;
-        STORES.forEach((name) => {
-          if (!db.objectStoreNames.contains(name)) {
-            db.createObjectStore(name);
-          }
-        });
-      };
-      req.onsuccess = () => {
-        const db = req.result;
-        // Migration data : copie archives → dives (best-effort, en arrière-plan)
-        migrateArchivesToDivesRaw(db);
-        resolve(db);
-      };
-      req.onerror = () => reject(req.error || new Error('IDB open failed'));
-      req.onblocked = () => reject(new Error('IDB open blocked'));
-    }).catch((err) => {
-      console.warn('[offline-store] IDB indispo → fallback localStorage :', err.message);
-      _fallback = createLocalStorageFallback();
-      return null;
-    });
-    return _dbPromise;
-  }
-
-  function tx(db, storeName, mode) {
-    const t = db.transaction(storeName, mode);
-    const store = t.objectStore(storeName);
-    return {
-      store,
-      done: new Promise((res, rej) => {
-        t.oncomplete = res;
-        t.onabort = () => rej(t.error || new Error('tx aborted'));
-        t.onerror = () => rej(t.error || new Error('tx error'));
-      }),
-    };
-  }
-
-  async function get(storeName, key) {
-    if (!STORES.includes(storeName)) throw new Error(`Store inconnu : ${storeName}`);
-    const db = await openDb();
-    if (!db) return _fallback.get(storeName, key);
-    const { store } = tx(db, storeName, 'readonly');
-    return await new Promise((res, rej) => {
-      const r = store.get(key);
-      r.onsuccess = () => res(r.result ?? null);
-      r.onerror = () => rej(r.error);
-    });
-  }
-
-  async function put(storeName, key, value) {
-    if (!STORES.includes(storeName)) throw new Error(`Store inconnu : ${storeName}`);
-    const db = await openDb();
-    if (!db) return _fallback.put(storeName, key, value);
-    try {
-      const { store, done } = tx(db, storeName, 'readwrite');
-      store.put(value, key);
-      await done;
     } catch (err) {
-      // Premier put en lecture seule (Safari iOS privé) → bascule fallback.
-      console.warn('[offline-store] put failed → fallback :', err.message);
-      _fallback = _fallback || createLocalStorageFallback();
-      return _fallback.put(storeName, key, value);
+      console.warn('[offline-store] débordement conservé :', err?.message || err);
     }
   }
 
-  async function del(storeName, key) {
-    if (!STORES.includes(storeName)) throw new Error(`Store inconnu : ${storeName}`);
-    const db = await openDb();
-    if (!db) return _fallback.del(storeName, key);
-    const { store, done } = tx(db, storeName, 'readwrite');
-    store.delete(key);
-    await done;
+  async function mutate(name, key, action, spill) {
+    assertStore(name);
+    const raw = overflow.rawOf(name, key);
+    writing += 1;
+    let written = false;
+    try {
+      written = (await withDb((db) => writeTo(db, name, action))) !== null;
+    } catch (err) {
+      console.warn('[offline-store] écriture IndexedDB refusée → localStorage :', err?.message || err);
+    } finally {
+      writing -= 1;
+    }
+    if (!written) {
+      spill();
+      return;
+    }
+    overflow.dropIfSame(name, key, raw);
+    if (writing === 0 && STORES.some((n) => overflow.keys(n).length > 0)) {
+      const db = await openDb();
+      if (db) await drainOverflow(db);
+    }
   }
 
-  async function all(storeName) {
-    if (!STORES.includes(storeName)) throw new Error(`Store inconnu : ${storeName}`);
-    const db = await openDb();
-    if (!db) return _fallback.all(storeName);
-    const { store } = tx(db, storeName, 'readonly');
-    return await new Promise((res, rej) => {
-      const r = store.getAll();
-      r.onsuccess = () => res(r.result || []);
-      r.onerror = () => rej(r.error);
+  const put = (name, key, value) =>
+    mutate(
+      name,
+      key,
+      (s) => s.put(value, key),
+      () => overflow.write(name, key, value),
+    );
+
+  const del = (name, key) =>
+    mutate(
+      name,
+      key,
+      (s) => s.delete(key),
+      () => (localOnly || !window.indexedDB ? overflow.drop(name, key) : overflow.bury(name, key)),
+    );
+
+  async function get(name, key) {
+    assertStore(name);
+    const base = (await withDb((db) => readFrom(db, name, (s) => s.get(key))))?.value ?? null;
+    const spilled = overflow.read(name, key);
+    if (spilled === undefined) return base;
+    return overflow.isDeleted(spilled) ? null : combine(name, base, spilled);
+  }
+
+  // Clés et valeurs d'un store, débordement compris.
+  async function entries(name) {
+    assertStore(name);
+    const stored = await withDb(async (db) => {
+      const s = db.transaction(name, 'readonly').objectStore(name);
+      const [ids, rows] = await Promise.all([requestResult(s.getAllKeys()), requestResult(s.getAll())]);
+      return ids.map((id, i) => [id, rows[i]]);
     });
+    const merged = new Map(stored?.value || []);
+    for (const key of overflow.keys(name)) {
+      const spilled = overflow.read(name, key);
+      if (spilled === undefined) continue;
+      if (overflow.isDeleted(spilled)) merged.delete(key);
+      else merged.set(key, combine(name, merged.get(key), spilled));
+    }
+    return merged;
   }
 
-  async function allKeys(storeName) {
-    if (!STORES.includes(storeName)) throw new Error(`Store inconnu : ${storeName}`);
-    const db = await openDb();
-    if (!db) return _fallback.allKeys(storeName);
-    const { store } = tx(db, storeName, 'readonly');
-    return await new Promise((res, rej) => {
-      const r = store.getAllKeys();
-      r.onsuccess = () => res(r.result || []);
-      r.onerror = () => rej(r.error);
-    });
+  const all = async (name) => [...(await entries(name)).values()];
+  const allKeys = async (name) => [...(await entries(name)).keys()];
+
+  async function clear(name) {
+    assertStore(name);
+    overflow.clear(name);
+    await withDb((db) => writeTo(db, name, (s) => s.clear()));
   }
 
-  async function clear(storeName) {
-    if (!STORES.includes(storeName)) throw new Error(`Store inconnu : ${storeName}`);
-    const db = await openDb();
-    if (!db) return _fallback.clear(storeName);
-    const { store, done } = tx(db, storeName, 'readwrite');
-    store.clear();
-    await done;
-  }
-
-  // Vide tous les stores (logout, changement d'utilisateur sur l'appareil).
+  // Vide tous les stores (déconnexion, changement d'utilisateur), sauf le
+  // coffre des fiches commencées non envoyées (dive-vault.js).
   async function clearAll() {
-    for (const name of STORES) {
-      await clear(name);
+    for (const name of STORES.filter((n) => n !== 'meta')) await clear(name);
+    for (const key of await allKeys('meta')) {
+      if (!String(key).startsWith(VAULT_PREFIX)) await del('meta', key);
     }
   }
-
-  // ── Fallback localStorage ──────────────────────────────────────────────
-  // Utilisé uniquement si IndexedDB est KO. Limité à ~5 Mo, mais ça reste
-  // largement suffisant pour outbox + snapshots annuaire. Préfixe les clés
-  // par `dp-fb:{store}:{key}` pour éviter les collisions.
-  function createLocalStorageFallback() {
-    const PREFIX = 'dp-fb:';
-    function k(store, key) {
-      return `${PREFIX}${store}:${key}`;
-    }
-    return {
-      get(store, key) {
-        try {
-          const raw = localStorage.getItem(k(store, key));
-          return raw ? JSON.parse(raw) : null;
-        } catch {
-          return null;
-        }
-      },
-      put(store, key, value) {
-        try {
-          localStorage.setItem(k(store, key), JSON.stringify(value));
-        } catch (err) {
-          // Quota dépassé : on remonte l'erreur, l'appelant doit savoir que
-          // la donnée n'est PAS persistée (sinon perte silencieuse d'outbox).
-          window.dispatchEvent(new CustomEvent('dp:storageError', { detail: { store, message: err.message } }));
-          throw err;
-        }
-      },
-      del(store, key) {
-        try {
-          localStorage.removeItem(k(store, key));
-        } catch {
-          /* stockage indisponible */
-        }
-      },
-      all(store) {
-        const out = [];
-        for (let i = 0; i < localStorage.length; i++) {
-          const fullKey = localStorage.key(i);
-          if (fullKey && fullKey.startsWith(`${PREFIX}${store}:`)) {
-            try {
-              out.push(JSON.parse(localStorage.getItem(fullKey)));
-            } catch {
-              /* entrée corrompue ignorée */
-            }
-          }
-        }
-        return out;
-      },
-      allKeys(store) {
-        const out = [];
-        const pfx = `${PREFIX}${store}:`;
-        for (let i = 0; i < localStorage.length; i++) {
-          const fullKey = localStorage.key(i);
-          if (fullKey && fullKey.startsWith(pfx)) out.push(fullKey.slice(pfx.length));
-        }
-        return out;
-      },
-      clear(store) {
-        const pfx = `${PREFIX}${store}:`;
-        const toDel = [];
-        for (let i = 0; i < localStorage.length; i++) {
-          const fullKey = localStorage.key(i);
-          if (fullKey && fullKey.startsWith(pfx)) toDel.push(fullKey);
-        }
-        toDel.forEach((k) => localStorage.removeItem(k));
-      },
-    };
-  }
-
-  // ── Migration IDB : archives → dives ──────────────────────────────────
-  // Copie les données de l'ancien store 'archives' vers 'dives' (une seule fois).
-  // Opération raw IDB pour éviter la dépendance circulaire avec openDb().
-  function migrateArchivesToDivesRaw(db) {
-    try {
-      const markTx = db.transaction('meta', 'readonly');
-      const checkReq = markTx.objectStore('meta').get('archivesMigrated');
-      checkReq.onsuccess = () => {
-        if (checkReq.result) return; // déjà fait
-        try {
-          const readTx = db.transaction('archives', 'readonly');
-          const keysReq = readTx.objectStore('archives').getAllKeys();
-          keysReq.onsuccess = () => {
-            const keys = keysReq.result || [];
-            if (keys.length === 0) {
-              try {
-                const markTx2 = db.transaction('meta', 'readwrite');
-                markTx2.objectStore('meta').put(true, 'archivesMigrated');
-              } catch (err) {
-                console.warn('[offline-store] migration archives → dives :', err.message);
-              }
-              return;
-            }
-            try {
-              const readTx2 = db.transaction('archives', 'readonly');
-              const allReq = readTx2.objectStore('archives').getAll();
-              allReq.onsuccess = () => {
-                const items = allReq.result || [];
-                try {
-                  const writeTx = db.transaction(['dives', 'archives', 'meta'], 'readwrite');
-                  items.forEach((item, i) => {
-                    writeTx.objectStore('dives').put(item, keys[i]);
-                  });
-                  writeTx.objectStore('archives').clear();
-                  writeTx.objectStore('meta').put(true, 'archivesMigrated');
-                } catch (err) {
-                  console.warn('[offline-store] migration archives → dives :', err.message);
-                }
-              };
-            } catch (err) {
-              console.warn('[offline-store] migration archives → dives :', err.message);
-            }
-          };
-        } catch (err) {
-          console.warn('[offline-store] migration archives → dives :', err.message);
-        }
-      };
-    } catch (err) {
-      console.warn('[offline-store] migration archives → dives :', err.message);
-    }
-  }
-
-  // ── API publique ───────────────────────────────────────────────────────
 
   return {
     get,
@@ -279,10 +246,9 @@ export function createOfflineStore() {
     allKeys,
     clear,
     clearAll,
-    // Exposé pour les tests : permet de forcer le fallback en CI.
+    // Exposé pour les tests : localStorage seul.
     _useFallback: () => {
-      _fallback = createLocalStorageFallback();
-      _dbPromise = Promise.resolve(null);
+      localOnly = true;
     },
   };
 }

@@ -29,7 +29,8 @@ async function readState(diveId) {
   if (!online) return { state: 'offline', error: '' };
   try {
     const remote = await api.dives.getRemote(diveId);
-    if (remote?.status === 'archived') return { state: 'confirmed', driveLink: remote.drive_link || '' };
+    if (remote?.status === 'archived')
+      return { state: 'confirmed', driveLink: remote.drive_link || '', ecarts: remote.ecarts || [] };
     return { state: 'rejected', error: "Le serveur indique que la plongée n'est pas archivée." };
   } catch (err) {
     return { state: 'pending', error: err.message };

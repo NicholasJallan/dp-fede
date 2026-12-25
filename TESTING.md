@@ -47,6 +47,7 @@ tests/                 ← modules ES (tests/package.json : "type": "module")
 tests-e2e/             ← Playwright (CommonJS)
   0x-*.spec.js         ← golden paths contre la prod (cookies de session)
   local-smoke.spec.js  ← build local + API simulée (playwright.local.config.js)
+  local-dive-safety.spec.js ← fiche commencée : hors ligne, déconnexion, deux appareils
 ```
 
 ### Pourquoi `node --test` plutôt que Jest/Vitest ?
@@ -105,7 +106,9 @@ describe('Ma nouvelle règle', () => {
 
 ## Couverture
 
-État actuel : **391 tests JS** (node 20+), **407 tests PHPUnit** (PHP 8.6 en CI), **42 tests e2e locaux** (Playwright, API simulée).
+État actuel : **956 tests JS** (node 20+), **859 tests PHPUnit** (PHP 8.6 en CI), **56 tests e2e locaux** (Playwright, API simulée, 4 en parallèle).
+
+Fiche commencée jamais perdue : `tests/dive-safety.test.js`, `DiveSafetyTest.php`, `local-dive-safety.spec.js`, et `deploy/recette-dives.php` sur MariaDB (base jetable).
 
 Recette de la migration des structures de production en clubs, sur un MariaDB jetable : `php deploy/recette-migration-clubs.php` (variables `DP_RECETTE_DSN`, `DP_RECETTE_USER`, `DP_RECETTE_PASS`).
 

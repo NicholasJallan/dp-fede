@@ -366,7 +366,7 @@ class Club
     public static function publicClub(array $club): array
     {
         unset(
-            $club['auto_created_for'], $club['legacy_workspace_id'], $club['deleted_at'], $club['retention_until'],
+            $club['auto_created_for'], $club['deleted_at'], $club['retention_until'],
             $club['nom_unique'], $club['numero_unique'], $club['siret_unique']
         );
         foreach (['created_at', 'updated_at'] as $k) {

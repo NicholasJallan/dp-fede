@@ -5,6 +5,12 @@ Dates en ISO 8601.
 
 ## [Unreleased]
 
+### Fin du stage BEPPA d'Hendaye (25/12/2026)
+
+- Club « BEPPA Hendaye 2026 » fermé : accès retirés, ses fiches archivées restent conservées un an (A322-72). Le diplôme BEPPA reste dans les règles.
+- Anciennes structures partagées retirées (code, tables, compte technique) : migration `017_drop_workspaces.sql`.
+- `backend/bin/close-club.php` : bilan, export complet (JSON et PDF vérifiés) puis fermeture d'un club par l'exploitant.
+
 ### Archivage Google Drive par le serveur (25/12/2026)
 
 - Un responsable relie une fois le Google Drive du club (écran Club) ; le serveur y dépose ensuite la fiche et la check-list de chaque plongée archivée, vérifie leur empreinte et réessaie jusqu'au succès. Plus de dépendance au navigateur, au jeton d'une heure ni à l'appareil du DP.

@@ -22,7 +22,7 @@ if (is_file(__DIR__ . '/vendor/autoload.php')) {
 // Load libs
 foreach (['Config','Json','Db','Auth','Csrf','Validate','SyncHelpers','RateLimit','Log','Account',
           'Club','ClubDirectory','ClubJoinRequest','ClubInvitation','ClubAlerts','ClubStats','Encadrement','LevelMapper','DiverImport','DiverImportPlan',
-          'DivePdf','DivePolicy','DiveSafety','DiveJournal','DiveStore','DiveDates','DiveRefusal','DiveStatus','DiveService','DiverValidation','DiveArchive','DriveSecrets','GoogleDrive','ClubDrive','ClubRetention','LegacyWorkspaces'] as $cls) {
+          'DivePdf','DivePolicy','DiveSafety','DiveJournal','DiveStore','DiveDates','DiveRefusal','DiveStatus','DiveService','DiverValidation','DiveArchive','DriveSecrets','GoogleDrive','ClubDrive','ClubRetention'] as $cls) {
     require_once __DIR__ . "/lib/{$cls}.php";
 }
 
@@ -95,7 +95,7 @@ if (in_array($method, $writeMethods, true)) {
 }
 
 // Router — load matching route file
-foreach (['auth','account','club-drive','club','clubs','divers','sites','users','dives','sync','pdf','proxy','csp','legacy'] as $r) {
+foreach (['auth','account','club-drive','club','clubs','divers','sites','users','dives','sync','pdf','proxy','csp'] as $r) {
     $file = __DIR__ . "/routes/{$r}.php";
     require $file;
 }

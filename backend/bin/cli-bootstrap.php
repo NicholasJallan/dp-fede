@@ -26,7 +26,7 @@ if (is_file($root . '/vendor/autoload.php')) {
 }
 foreach (['Config', 'Json', 'Db', 'Auth', 'Csrf', 'Validate', 'SyncHelpers', 'RateLimit', 'Log', 'Account', 'Migrator', 'Retention',
           'Club', 'ClubDirectory', 'ClubJoinRequest', 'ClubInvitation', 'ClubAlerts', 'ClubStats', 'LevelMapper', 'DiverImport', 'DiverImportPlan',
-          'DivePdf', 'DivePolicy', 'DiveSafety', 'DiveJournal', 'DiveStore', 'DiveArchive', 'DriveSecrets', 'GoogleDrive', 'ClubDrive', 'ClubRetention', 'LegacyWorkspaces'] as $cls) {
+          'DivePdf', 'DivePolicy', 'DiveSafety', 'DiveJournal', 'DiveStore', 'DiveArchive', 'DriveSecrets', 'GoogleDrive', 'ClubDrive', 'ClubRetention'] as $cls) {
     require_once $root . "/lib/{$cls}.php";
 }
 

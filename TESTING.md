@@ -106,37 +106,36 @@ describe('Ma nouvelle règle', () => {
 
 ## Couverture
 
-État actuel : **960 tests JS** (node 20+), **869 tests PHPUnit** (PHP 8.6 en CI), **59 tests e2e locaux** (Playwright, API simulée, 4 en parallèle).
+État actuel : **960 tests JS** (node 20+), **860 tests PHPUnit** (PHP 8.6 en CI), **59 tests e2e locaux** (Playwright, API simulée, 4 en parallèle).
 
-Fiche commencée jamais perdue : `tests/dive-safety.test.js`, `DiveSafetyTest.php`, `local-dive-safety.spec.js`, et `deploy/recette-dives.php` sur MariaDB (base jetable). Drive du club : `drive-state.test.js`, `ClubDriveTest.php`, `local-club-drive.spec.js`, `deploy/recette-drive.php`.
+Fiche commencée jamais perdue : `tests/dive-safety.test.js`, `DiveSafetyTest.php`, `local-dive-safety.spec.js`, et `deploy/recette-dives.php` sur MariaDB (base jetable). Drive du club : `drive-state.test.js`, `ClubDriveTest.php`, `local-club-drive.spec.js`, `deploy/recette-drive.php`. Fermeture d’un club sur copie de la production : `deploy/recette-fermeture.sh`.
 
 Recette de la migration des structures de production en clubs, sur un MariaDB jetable : `php deploy/recette-migration-clubs.php` (variables `DP_RECETTE_DSN`, `DP_RECETTE_USER`, `DP_RECETTE_PASS`).
 
 Modules couverts :
 
-| Module                                        | Fonction                                                                                      | Tests                                                                                                   |
-| --------------------------------------------- | --------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------- |
-| `src/domain/pal-rules.js`                     | `validatePal`                                                                                 | fixtures partagées PHP : taille, profondeur, GP, encadrants, PA, baptêmes, débutants, médical, mélanges |
-| `src/domain/depth-clamp.js`                   | `computePalHardLimit`, `clampProfMax`                                                         | bornes session / DP / aptitudes                                                                         |
-| `src/offline/outbox.js`                       | `enqueue`, `ready`, `markFailed`, `coalesce` (backoff)                                        | FIFO, backoff exp, nextWakeMs, revue                                                                    |
-| `src/offline/offline-store.js`                | `put`, `get`, `all`, `del`                                                                    | fallback localStorage                                                                                   |
-| `src/offline/sync.js`                         | `drainOutbox`, `pullIncremental`, handlers `dive.*` / `diver.*`                               | succès, 409 idempotent, offline guard, ordre par entité                                                 |
-| `src/offline/offline-api.js`                  | `dives.get`, `dives.update`                                                                   | persistance hors-ligne, fusion d'outbox                                                                 |
-| `src/api/google-drive.js`                     | `getDriveToken`, `getCsrfToken`                                                               | cache-first, timeout, scope                                                                             |
-| `src/domain/aptitudes.js`                     | `getDpMaxDepth`                                                                               | E1→E4, N5, extensions PTH-120                                                                           |
-| `src/domain/aptitudes.js`                     | `getAvailableMelanges`                                                                        | filtrage Air / Nx / Tx selon qualif DP                                                                  |
-| `src/domain/aptitudes.js`                     | `getDiverAptitudes`                                                                           | par niveau, bonus formation                                                                             |
-| `src/domain/aptitudes.js`                     | `aptitudeMaxDepth`                                                                            | toutes les aptitudes + fallback                                                                         |
-| `src/domain/milieu.js`                        | `getMilieuType`, `isMilieuNaturel`                                                            | normalisation mer/lac/piscine/fosse                                                                     |
-| `src/domain/aptitudes.js`                     | `getPalType`                                                                                  | priorité baptême > formation > guidée > exploration                                                     |
-| `src/domain/fiche.js`                         | `sortMembresForFiche`                                                                         | ordre canonique + serre-file                                                                            |
-| `src/domain/questions.js`, `checklist.js`     | filtrage milieu / phase                                                                       | items conditionnels piscine/fosse/mer                                                                   |
-| Dive lifecycle                                | transitions prepared → in_progress → archived                                                 | refus rétrograde, auto-save flush                                                                       |
-| Home buckets                                  | groupement par statut + tri                                                                   | ordre date, pending Drive                                                                               |
-| `src/offline/*` (synchro terrain)             | `recoverInflight`, `nextWakeMs`, `listWithFallback`, `purgeSyncedClubData`                    | `tests/sync-terrain.test.js`                                                                            |
-| `src/domain/paliers.js`, `fiche/fin-rules.js` | `formatPaliers`, bornes de saisie                                                             | `tests/paliers.test.js` (fixtures `tests/fixtures/paliers.json` partagées avec PHPUnit)                 |
-| `src/api/drive-preference.js`                 | copie Drive facultative                                                                       | `tests/drive-preference.test.js`                                                                        |
-| Backend `LegacyWorkspaces` + `007_clubs.sql`  | reprise des structures (règles, plan sur volumes de production, ordre SQL via `RecordingPdo`) | `LegacyWorkspacesTest.php`, `MigratorTest.php`                                                          |
+| Module                                        | Fonction                                                                   | Tests                                                                                                   |
+| --------------------------------------------- | -------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------- |
+| `src/domain/pal-rules.js`                     | `validatePal`                                                              | fixtures partagées PHP : taille, profondeur, GP, encadrants, PA, baptêmes, débutants, médical, mélanges |
+| `src/domain/depth-clamp.js`                   | `computePalHardLimit`, `clampProfMax`                                      | bornes session / DP / aptitudes                                                                         |
+| `src/offline/outbox.js`                       | `enqueue`, `ready`, `markFailed`, `coalesce` (backoff)                     | FIFO, backoff exp, nextWakeMs, revue                                                                    |
+| `src/offline/offline-store.js`                | `put`, `get`, `all`, `del`                                                 | fallback localStorage                                                                                   |
+| `src/offline/sync.js`                         | `drainOutbox`, `pullIncremental`, handlers `dive.*` / `diver.*`            | succès, 409 idempotent, offline guard, ordre par entité                                                 |
+| `src/offline/offline-api.js`                  | `dives.get`, `dives.update`                                                | persistance hors-ligne, fusion d'outbox                                                                 |
+| `src/api/google-drive.js`                     | `getDriveToken`, `getCsrfToken`                                            | cache-first, timeout, scope                                                                             |
+| `src/domain/aptitudes.js`                     | `getDpMaxDepth`                                                            | E1→E4, N5, extensions PTH-120                                                                           |
+| `src/domain/aptitudes.js`                     | `getAvailableMelanges`                                                     | filtrage Air / Nx / Tx selon qualif DP                                                                  |
+| `src/domain/aptitudes.js`                     | `getDiverAptitudes`                                                        | par niveau, bonus formation                                                                             |
+| `src/domain/aptitudes.js`                     | `aptitudeMaxDepth`                                                         | toutes les aptitudes + fallback                                                                         |
+| `src/domain/milieu.js`                        | `getMilieuType`, `isMilieuNaturel`                                         | normalisation mer/lac/piscine/fosse                                                                     |
+| `src/domain/aptitudes.js`                     | `getPalType`                                                               | priorité baptême > formation > guidée > exploration                                                     |
+| `src/domain/fiche.js`                         | `sortMembresForFiche`                                                      | ordre canonique + serre-file                                                                            |
+| `src/domain/questions.js`, `checklist.js`     | filtrage milieu / phase                                                    | items conditionnels piscine/fosse/mer                                                                   |
+| Dive lifecycle                                | transitions prepared → in_progress → archived                              | refus rétrograde, auto-save flush                                                                       |
+| Home buckets                                  | groupement par statut + tri                                                | ordre date, pending Drive                                                                               |
+| `src/offline/*` (synchro terrain)             | `recoverInflight`, `nextWakeMs`, `listWithFallback`, `purgeSyncedClubData` | `tests/sync-terrain.test.js`                                                                            |
+| `src/domain/paliers.js`, `fiche/fin-rules.js` | `formatPaliers`, bornes de saisie                                          | `tests/paliers.test.js` (fixtures `tests/fixtures/paliers.json` partagées avec PHPUnit)                 |
+| `src/api/drive-preference.js`                 | copie Drive facultative                                                    | `tests/drive-preference.test.js`                                                                        |
 
 ## Backend PHP (Sprint 2)
 

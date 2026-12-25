@@ -71,8 +71,7 @@ deploy/deploy-backend.sh
 Le script applique les migrations **003** (date de naissance), **004** (repli
 du schéma inline), **005** (FK + suppression des orphelins — d'où la
 sauvegarde automatique juste avant), **006** (`users.last_seen_at`), puis
-**007 → 011** (socle club, dont la reprise des structures de production,
-encadrée par `bin/workspaces-plan.php`, cf. [club-socle.md](club-socle.md)).
+**007 → 011** (socle club, cf. [club-socle.md](club-socle.md)).
 Ensuite :
 
 ```bash

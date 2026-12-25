@@ -715,36 +715,35 @@ Erreurs : `409 DIVE_NOT_ARCHIVED` plongée non archivée ·
 Champ `code` de la réponse d'erreur. Le client teste le code, jamais le
 libellé.
 
-| HTTP | `code`                    | Cas                                                                                                                                       |
-| ---- | ------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------- |
-| 403  | `CSRF_INVALID`            | jeton CSRF absent ou invalide (transitoire : nouvel essai)                                                                                |
-| 403  | `ORIGIN_FORBIDDEN`        | origine de la requête refusée (transitoire)                                                                                               |
-| 403  | `CLUB_ROLE_FORBIDDEN`     | rôle insuffisant dans le club                                                                                                             |
-| 403  | `CLUB_NOT_MEMBER`         | `X-DP-Club` désigne un club dont l'utilisateur n'est pas (plus) membre → resynchroniser le club courant                                   |
-| 404  | `MEMBER_NOT_FOUND`        | membre du club introuvable                                                                                                                |
-| 404  | `CLUB_NOT_FOUND`          | club de l'annuaire introuvable (supprimé, ou personnel sans nom)                                                                          |
-| 404  | `JOIN_REQUEST_NOT_FOUND`  | demande d'adhésion introuvable, déjà traitée ou retirée                                                                                   |
-| 409  | `CLIENT_UUID_CONFLICT`    | `client_uuid` d'une plongée d'un autre club ou supprimée                                                                                  |
-| 409  | `EMPTY_OVERWRITE_REFUSED` | PATCH qui viderait une plongée existante (answers et palanquees vides)                                                                    |
-| 409  | `LAST_RESPONSABLE`        | le club doit garder un responsable (rôle, retrait, suppression de compte)                                                                 |
-| 409  | `LAST_ADMIN`              | seul administrateur de l'application                                                                                                      |
-| 409  | `ALREADY_MEMBER`          | invitation (ou demande d'adhésion) d'une personne déjà membre                                                                             |
-| 409  | `JOIN_REQUEST_PENDING`    | une demande d'adhésion est déjà en attente pour ce club                                                                                   |
-| 409  | `CLUB_NAME_TAKEN`         | nom déjà porté par un autre club actif (sans casse ni accents)                                                                            |
-| 409  | `CLUB_NUMBER_TAKEN`       | numéro de club (FFESSM, agrément SCA, FPESSM) déjà enregistré pour un autre club                                                          |
-| 409  | `CLUB_SIRET_TAKEN`        | SIRET ou N° TAHITI déjà enregistré pour un autre club                                                                                     |
-| 409  | `DIVE_NOT_ARCHIVED`       | documents demandés pour une plongée non archivée                                                                                          |
-| 409  | `DOCUMENTS_COMPLETE`      | régénération refusée : documents complets et intègres                                                                                     |
-| 409  | `DOCUMENTS_PENDING`       | régénération refusée : génération en cours                                                                                                |
-| 409  | `REVISION_CONFLICT`       | PATCH d'une plongée fondé sur une version dépassée par un autre appareil (la version refusée est conservée dans `dive_events`)            |
-| 409  | `DIVES_IN_PROGRESS`       | suppression d'un club ou d'un compte alors qu'une plongée est en cours                                                                    |
-| 409  | `DRIVE_NOT_CONFIGURED`    | liaison du Drive demandée alors que le serveur n'a pas ses secrets Google                                                                 |
-| 409  | `DRIVE_CONSENT_NEEDED`    | Google n'a pas donné d'accès durable : retirer l'application du compte Google puis recommencer                                            |
-| 422  | `DRIVE_SCOPE_MISSING`     | case Google Drive non cochée dans la fenêtre Google                                                                                       |
-| 502  | `DRIVE_LINK_FAILED`       | échange du code refusé par Google                                                                                                         |
-| 422  | `DIVE_STARTED`            | suppression d'une plongée commencée                                                                                                       |
-| 422  | `ARCHIVED_IMMUTABLE`      | modification d'une plongée archivée (render_state, statut, suppression)                                                                   |
-| 410  | `WORKSPACES_REPLACED`     | ancienne route `/api/workspaces*` (structures de la production, remplacées par les clubs ; rejoindre un club = invitation du responsable) |
+| HTTP | `code`                    | Cas                                                                                                                            |
+| ---- | ------------------------- | ------------------------------------------------------------------------------------------------------------------------------ |
+| 403  | `CSRF_INVALID`            | jeton CSRF absent ou invalide (transitoire : nouvel essai)                                                                     |
+| 403  | `ORIGIN_FORBIDDEN`        | origine de la requête refusée (transitoire)                                                                                    |
+| 403  | `CLUB_ROLE_FORBIDDEN`     | rôle insuffisant dans le club                                                                                                  |
+| 403  | `CLUB_NOT_MEMBER`         | `X-DP-Club` désigne un club dont l'utilisateur n'est pas (plus) membre → resynchroniser le club courant                        |
+| 404  | `MEMBER_NOT_FOUND`        | membre du club introuvable                                                                                                     |
+| 404  | `CLUB_NOT_FOUND`          | club de l'annuaire introuvable (supprimé, ou personnel sans nom)                                                               |
+| 404  | `JOIN_REQUEST_NOT_FOUND`  | demande d'adhésion introuvable, déjà traitée ou retirée                                                                        |
+| 409  | `CLIENT_UUID_CONFLICT`    | `client_uuid` d'une plongée d'un autre club ou supprimée                                                                       |
+| 409  | `EMPTY_OVERWRITE_REFUSED` | PATCH qui viderait une plongée existante (answers et palanquees vides)                                                         |
+| 409  | `LAST_RESPONSABLE`        | le club doit garder un responsable (rôle, retrait, suppression de compte)                                                      |
+| 409  | `LAST_ADMIN`              | seul administrateur de l'application                                                                                           |
+| 409  | `ALREADY_MEMBER`          | invitation (ou demande d'adhésion) d'une personne déjà membre                                                                  |
+| 409  | `JOIN_REQUEST_PENDING`    | une demande d'adhésion est déjà en attente pour ce club                                                                        |
+| 409  | `CLUB_NAME_TAKEN`         | nom déjà porté par un autre club actif (sans casse ni accents)                                                                 |
+| 409  | `CLUB_NUMBER_TAKEN`       | numéro de club (FFESSM, agrément SCA, FPESSM) déjà enregistré pour un autre club                                               |
+| 409  | `CLUB_SIRET_TAKEN`        | SIRET ou N° TAHITI déjà enregistré pour un autre club                                                                          |
+| 409  | `DIVE_NOT_ARCHIVED`       | documents demandés pour une plongée non archivée                                                                               |
+| 409  | `DOCUMENTS_COMPLETE`      | régénération refusée : documents complets et intègres                                                                          |
+| 409  | `DOCUMENTS_PENDING`       | régénération refusée : génération en cours                                                                                     |
+| 409  | `REVISION_CONFLICT`       | PATCH d'une plongée fondé sur une version dépassée par un autre appareil (la version refusée est conservée dans `dive_events`) |
+| 409  | `DIVES_IN_PROGRESS`       | suppression d'un club ou d'un compte alors qu'une plongée est en cours                                                         |
+| 409  | `DRIVE_NOT_CONFIGURED`    | liaison du Drive demandée alors que le serveur n'a pas ses secrets Google                                                      |
+| 409  | `DRIVE_CONSENT_NEEDED`    | Google n'a pas donné d'accès durable : retirer l'application du compte Google puis recommencer                                 |
+| 422  | `DRIVE_SCOPE_MISSING`     | case Google Drive non cochée dans la fenêtre Google                                                                            |
+| 502  | `DRIVE_LINK_FAILED`       | échange du code refusé par Google                                                                                              |
+| 422  | `DIVE_STARTED`            | suppression d'une plongée commencée                                                                                            |
+| 422  | `ARCHIVED_IMMUTABLE`      | modification d'une plongée archivée (render_state, statut, suppression)                                                        |
 
 **Outbox hors-ligne** (`src/offline/sync.js`) : un `409` n'est compté comme
 succès (rejeu idempotent) que si la réponse porte `duplicate: true` ou le code

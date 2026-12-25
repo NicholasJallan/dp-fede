@@ -6,10 +6,7 @@ namespace DpFede\Tests;
 use DpFede\Tests\Support\RecordingPdo;
 use PHPUnit\Framework\TestCase;
 
-/**
- * Auth::current — session valide, mais compte-structure (migration 002) :
- * jamais connectable, même avec une session forgée en base.
- */
+/** Auth::current — une session valide ne vaut que si son compte existe encore. */
 final class AuthSessionTest extends TestCase
 {
     private RecordingPdo $pdo;
@@ -30,15 +27,15 @@ final class AuthSessionTest extends TestCase
         RecordingPdo::uninstall();
     }
 
-    public function testTechnicalAccountSessionIsRejected(): void
+    public function testSessionWithoutAccountIsRejected(): void
     {
-        $this->pdo->respond('/FROM users/', [['id' => 14, 'kind' => 'workspace', 'email' => 'structure+x@dp-fede.invalid']]);
+        $this->pdo->respond('/FROM users/', []);
         $this->assertNull(\Auth::current());
     }
 
-    public function testPersonSessionIsAccepted(): void
+    public function testSessionWithAccountIsAccepted(): void
     {
-        $this->pdo->respond('/FROM users/', [['id' => 2, 'kind' => 'person', 'email' => 'dp@example.com']]);
+        $this->pdo->respond('/FROM users/', [['id' => 2]]);
         $this->assertSame(2, (int)(\Auth::current()['id'] ?? 0));
     }
 }

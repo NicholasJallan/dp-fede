@@ -51,9 +51,9 @@ perdre les fiches que le club doit conserver un an.
 
 Les fichiers sont idempotents (rejouables après un échec partiel ; pour 007,
 vérifié sur MariaDB en coupant la migration après chacune de ses instructions
-de données). `deploy/deploy-backend.sh` encadre la reprise par
-`bin/workspaces-plan.php` (plan enregistré avant, comparé après : un écart
-bloque la bascule du code).
+de données).
+La reprise des structures (007) est faite depuis octobre 2026 ; ses tables et
+ses outils ont été retirés par la migration 017.
 Vérifications après déploiement :
 
 ```bash
@@ -63,10 +63,7 @@ sudo mysql dp_fede -e "SELECT COUNT(*) FROM users WHERE current_club_id IS NULL;
                        SELECT COUNT(*) FROM divers WHERE club_id IS NULL;"
 ```
 
-Attendu : 0 utilisateur sans club courant (le compte-structure, `kind =
-'workspace'`, n'en a pas et n'est pas compté s'il est filtré :
-`WHERE kind = 'person'`), autant de responsables que de comptes personnes
-plus un par structure (production : 18 + 1), 0 plongeur sans club.
+Attendu : 0 utilisateur sans club courant, au moins un responsable par club, 0 plongeur sans club.
 
 > Les colonnes `users.club_*` sont conservées (lecture seule) et pourront être
 > supprimées par une migration ultérieure, une fois le nouveau front en place.

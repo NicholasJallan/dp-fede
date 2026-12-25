@@ -1,5 +1,8 @@
 # Intégration de la branche de production (`origin/main`, juin → 5 septembre 2026)
 
+> **Historique.** Les anciennes structures partagées (`workspaces`, `LegacyWorkspaces`,
+> `workspaces-plan.php`) ont été retirées le 25/12/2026 (migration 017).
+
 `origin/main` contient 9 commits poussés en production pendant la refonte
 (`60399fe..origin/main`, ≈ 2 700 lignes, 52 fichiers), absents de
 `feat/integration-prod`. Fusion : commit `merge: intègre origin/main`. Le

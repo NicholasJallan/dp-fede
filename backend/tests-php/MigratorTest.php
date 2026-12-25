@@ -3,6 +3,7 @@ declare(strict_types=1);
 
 namespace DpFede\Tests;
 
+use DpFede\Tests\Support\RecordingPdo;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
@@ -81,9 +82,9 @@ final class MigratorTest extends TestCase
             $versions[] = $v;
         }
         $this->assertSame(count($versions), count(array_unique($versions)), 'Versions en double');
-        // 000 → 016 sans trou ; 002 = workspaces, déjà appliquée en production.
+        // 000 → 017 sans trou ; 002 = workspaces, déjà appliquée en production.
         sort($versions, SORT_STRING);
-        $this->assertSame(array_map(static fn(int $n): string => sprintf('%03d', $n), range(0, 16)), $versions);
+        $this->assertSame(array_map(static fn(int $n): string => sprintf('%03d', $n), range(0, 17)), $versions);
     }
 
     /**
@@ -209,5 +210,60 @@ final class MigratorTest extends TestCase
             strpos($joined, 'CREATE INDEX IF NOT EXISTS idx_dives_author ON dives (user_id)')
         );
         $this->assertStringContainsString('ALTER TABLE dives ADD COLUMN IF NOT EXISTS participants_at DATETIME NULL', $joined);
+    }
+
+    /**
+     * Base à l'état de production d'origine (000, 001, 002) : les migrations
+     * passent dans l'ordre, sous verrou, chacune marquée après ses instructions.
+     */
+    public function testMigrationsRunInOrderAfterTheProductionOnes(): void
+    {
+        $pdo = new RecordingPdo();
+        $pdo->respond('/GET_LOCK/', [['l' => 1]]);
+        $pdo->respond('/FROM schema_migrations/', [['version' => '000'], ['version' => '001'], ['version' => '002']]);
+        $expected = array_map(static fn(int $n): string => sprintf('%03d', $n), range(3, 17));
+
+        $this->assertSame($expected, \Migrator::run($pdo));
+
+        $marks = [];
+        foreach ($pdo->log as $i => $e) {
+            if (str_starts_with($e['sql'], 'INSERT IGNORE INTO schema_migrations')) $marks['v' . $e['params'][0]] = $i;
+        }
+        $this->assertSame(array_map(static fn(string $v): string => "v{$v}", $expected), array_keys($marks));
+
+        $log = $pdo->statements();
+        $this->assertStringStartsWith('SELECT GET_LOCK', $log[0]);
+        $this->assertStringStartsWith('SELECT RELEASE_LOCK', (string)end($log));
+
+        // Toutes les instructions de 007 entre la marque 006 et la marque 007.
+        $first = $this->indexOf($log, '/^INSERT IGNORE INTO clubs .*FROM users u WHERE u\.kind = \'person\'/');
+        $last  = $this->indexOf($log, '/^UPDATE dives v JOIN workspaces w ON w\.data_user_id = v\.user_id LEFT JOIN users a/');
+        $this->assertGreaterThan($marks['v006'], $first);
+        $this->assertLessThan($marks['v007'], $last);
+        // 011 (index unique par club) passe après la reprise des auteurs de 007.
+        $this->assertGreaterThan($marks['v007'], $this->indexOf($log, '/^CREATE UNIQUE INDEX IF NOT EXISTS uq_dives_club_client/'));
+        // Les structures ne sont retirées (017) qu'une fois reprises.
+        $this->assertGreaterThan($marks['v016'], $this->indexOf($log, '/^DROP TABLE IF EXISTS workspace_members/'));
+    }
+
+    /** Le retrait des structures ne touche ni plongée, ni plongeur, ni document. */
+    public function testDropWorkspacesOnlyTouchesTheOldStructures(): void
+    {
+        $stmts = \Migrator::splitStatements((string)file_get_contents(self::DIR . '/017_drop_workspaces.sql'));
+        $this->assertCount(7, $stmts);
+        foreach ($stmts as $stmt) {
+            $this->assertMatchesRegularExpression(
+                "/^(DROP TABLE IF EXISTS workspace(s|_members)|DELETE FROM users WHERE kind = 'workspace'"
+                . '|ALTER TABLE (users|sessions|clubs) DROP (COLUMN|INDEX) IF EXISTS \w+)$/',
+                $stmt
+            );
+        }
+    }
+
+    /** @param list<string> $log */
+    private function indexOf(array $log, string $regex): int
+    {
+        foreach ($log as $i => $sql) if (preg_match($regex, $sql)) return $i;
+        $this->fail("instruction absente : {$regex}");
     }
 }
